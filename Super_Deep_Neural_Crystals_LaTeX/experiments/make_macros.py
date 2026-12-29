@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Turn the numbers of the experiments into LaTeX macros.
+
+Reads results_structure.json, results_learning.json and results_two_node.json (next to this file) and
+prints one \\newcommand per number that the document quotes.  Usage:  python3 make_macros.py > macros.tex
+"""
+import json, math, os, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+S = json.load(open(os.path.join(HERE, "results_structure.json")))
+L = json.load(open(os.path.join(HERE, "results_learning.json")))
+T = json.load(open(os.path.join(HERE, "results_two_node.json")))
+out = []
+
+
+def put(name, value):
+    assert name.isalpha(), name
+    out.append("\\newcommand{\\exp%s}{%s}" % (name, value))
+
+
+def sci(x):
+    """a . 10^b with two significant digits"""
+    if x == 0:
+        return "$0$"
+    e = int(math.floor(math.log10(abs(x))))
+    m = x / 10 ** e
+    if round(m, 1) >= 10:
+        m, e = m / 10, e + 1
+    return "$%.1f \\cdot 10^{%d}$" % (m, e)
+
+
+def f(x, n):
+    return ("%." + str(n) + "f") % x
+
+
+def pm(mean, sd, n=3):
+    return "$%s \\pm %s$" % (f(mean, n), f(sd, n))
+
+
+# ------------------------------------------------------------------ structure
+A1 = S["A1"]
+put("AoneCases", len(A1["rows"]))
+put("AoneErr", sci(A1["worst_abs_err"]))
+put("AoneResid", sci(A1["worst_resid_affine"]))
+put("AoneAdj", sci(A1["worst_adjoint_err_vs_fd"]))
+put("AoneNoA", f(A1["min_err_if_A_ignored"], 3))
+U = S["A2"]["unstable"]
+put("AtwoRho", f(U["rhoA"], 3))
+put("AtwoGrowth", f(U["sweep_growth_per_sweep"], 3))
+put("AtwoMaxY", f(U["maxabs_Y_direct"], 3))
+put("AtwoErr", sci(U["fd_newton_max_abs_err"]))
+A3 = S["A3"]
+put("AthreeN", A3["bounds_tanh"]["n"] + A3["bounds_relu"]["n"])
+assert max(A3["bounds_tanh"]["max_ratio_inf"], A3["bounds_relu"]["max_ratio_inf"]) <= 1 + 1e-12
+put("AthreeReluEq", "%.0f" % (100 * A3["bounds_relu"]["frac_ratio_inf_equal_1"]))
+dp = A3["bounds_deeper"]
+assert max(v["max_ratio_inf"] for v in dp.values()) <= 1
+lev1 = [dp[k]["median_ratio_inf"] for k in ("level1_tanh", "level1_relu", "interlink2_tanh", "interlink2_relu")]
+put("AthreeDeepLo", f(min(lev1), 2))
+put("AthreeDeepHi", f(max(lev1), 2))
+put("AthreeLevelTwo", f(max(dp["level2_tanh"]["median_ratio_inf"], dp["level2_relu"]["median_ratio_inf"]), 2))
+al = A3["alpha_rule"]
+assert al["n_conv_unique_at_alpha_star"] == al["n"]
+put("AlphaN", al["n"])
+put("AlphaIters", al["max_iters_at_alpha_star"])
+put("AlphaRatio", f(al["ratio_crit"]["median"], 1))
+put("AlphaRatioMin", f(al["ratio_crit"]["min"], 1))
+put("AlphaRatioMax", "%.0f" % al["ratio_crit"]["max"])
+put("AlphaFinite", al["n_finite"])
+put("AlphaNever", al["n_capped_never_lost"])
+A4 = S["A4"]
+put("RQIn", A4["n"])
+put("RQIcomplex", f(100 * A4["frac_dominant_complex"], 1))
+hit = A4["frac_rqi5_within_1pct"] * A4["n"]
+put("RQIhit", "none" if hit == 0 else "%d" % round(hit))
+put("RQIsome", f(100 * A4["frac_rqi5_is_some_eigenvalue"], 1))
+put("Gelfand", f(100 * A4["frac_gelfand_within_5pct"], 1))
+A5 = S["A5"]
+assert all(r["F0_maxabs"] == 0 and r["B0_maxabs"] == 0 and r["Y0_maxabs"] == 0 for r in A5["rows"])
+put("AfiveArch", len(A5["rows"]))
+put("AfiveDev", sci(max(max(j["fd_dPhi_dY_minus_IkronA_at_Ystar"], j["fd_dPhi_dY_minus_IkronA_at_zero"],
+                           j["fd_dPhi_dY_minus_IkronA_at_random"]) for j in A5["derivative_map_jacobian"])))
+A6 = S["A6"]
+put("FoldC", A6["c"])
+put("FoldM", f(A6["fold"]["m_fold"], 4))
+put("FoldX", f(A6["fold"]["x_fold"], 3))          # used inside math
+A7 = [r for r in S["A7"]["rows"] if r["agg"] == "mean" and not r["nonneg"]]
+A7 = sorted(A7, key=lambda r: r["N"])
+put("AsevenNmin", A7[0]["N"])
+put("AsevenNmax", A7[-1]["N"])
+put("AsevenRhoFirst", f(A7[0]["rhoA"], 3))
+put("AsevenRhoLast", f(A7[-1]["rhoA"], 3))
+put("AsevenItFirst", A7[0]["fwd_iters_1e10"])
+put("AsevenItLast", A7[-1]["fwd_iters_1e10"])
+put("AsevenNormMax", f(math.ceil(100 * max(r["normA_inf"] for r in A7)) / 100, 2))
+A7p = [r for r in S["A7"]["rows"] if r["agg"] == "mean" and r["nonneg"]]
+put("AsevenPosLo", f(min(r["rhoA"] for r in A7p), 2))
+put("AsevenPosHi", f(max(r["rhoA"] for r in A7p), 2))
+A6c = S["A6"]["count"]
+assert all(c["n_equilibria_bracket"] == (1 if c["m"] < A6["fold"]["m_fold"] else 3) for c in A6c)
+put("AthreeCap", al["cap"])
+put("AsevenBound", S["A7"]["kappa"])
+
+# ------------------------------------------------------------------ two data-nodes
+put("TwoRho", T["rho"])
+steps = [r["stop"]["t"] for r in T["literal_unconstrained"]]
+assert all(r["stop"]["event"] == "ab > 0.99" for r in T["literal_unconstrained"])
+put("TwoRuns", len(steps))
+put("TwoStepsMin", min(steps))
+put("TwoStepsMax", max(steps))
+put("TwoEta", T["literal_unconstrained"][0]["eta"])
+sp = T["split_unconstrained"]
+put("TwoSplitLo", f(min(min(r["final_mean"]) for r in sp), 3))
+put("TwoSplitHi", f(max(max(r["final_mean"]) for r in sp), 3))
+put("TwoGridMin", f(T["grid"]["min_norm"], 3))
+uc = T["under_contraction"]
+put("TwoKappa", uc["kappa"])
+rec = uc["literal"]["records"]
+put("TwoWa", f(rec[0]["w"][0], 1))
+put("TwoWb", f(rec[1]["w"][0], 1))
+put("TwoWc", f(rec[2]["w"][0], 1))
+put("TwoWd", f(rec[3]["w"][0], 1))
+put("TwoWexp", f(uc["literal"]["growth_exponent_last_decade"], 2))
+put("TwoLitA", f(rec[3]["a"], 4))
+put("TwoConA", f(uc["split"]["tail_mean_ab"][0], 3))
+put("TwoConB", f(uc["split"]["tail_mean_ab"][1], 3))
+
+# ------------------------------------------------------------------ learning
+cfg = L["meta"]["config"]
+put("BN", cfg["N"]); put("Bd", cfg["d"]); put("Btrain", cfg["n_train"]); put("Btest", cfg["n_test"])
+put("Bparams", L["checks"]["literal rule vs dense B^T (I-A^T)^{-1} r (A, B by finite differences)"]["n_parameters"])
+put("Bseeds", len(cfg["seeds"])); put("BstepsOne", cfg["T_B1"]); put("BstepsSweep", cfg["T_sweep"])
+ref = L["data_refs"]
+put("BmeanMSE", f(ref["mse_mean_predictor"], 3))
+put("BlsqMSE", f(ref["mse_linear_lstsq_k1"], 4))
+put("BclassMSE", f(ref["mse_class_conditional_mean"], 3))
+put("BbayesAcc", f(ref["acc_bayes_given_z"], 3))
+put("BmajAcc", f(ref["acc_majority"], 3))
+put("BgradErr", sci(max(L["checks"]["complete graph"]["rel_err"], L["checks"]["random configuration"]["rel_err"])))
+B1 = L["B1"]["summary"]
+for tag, rule in (("E", "exact"), ("L", "literal"), ("T", "tf")):
+    put("Bone" + tag, pm(*B1[rule]["test_crit"]))
+    put("BoneMSE" + tag, f(B1[rule]["test_mse_k1"][0], 3))
+    put("BoneAcc" + tag, f(B1[rule]["test_acc_k1"][0], 3))
+e = B1["exact"]
+put("BoneCos", f(min(B1[r]["traj_mean_cos_lit_tf"][0] for r in B1), 2))
+put("BoneRatio", f(e["traj_mean_ratio_lit_tf"][0], 2))
+put("BoneRhoMean", f(e["final_rho_mean"][0], 2))
+put("BoneRhoMax", f(e["final_rho_max"][0], 2))
+put("BoneRhoData", f(e["final_rho_data_max"][0], 2))
+put("BoneSweeps", "%.0f" % e["final_fwd_sweeps"][0])
+put("BoneGradFirst", f(e["first_gex_sq"][0], 3))
+put("BoneGradLast", f(e["lastquarter_gex_sq"][0], 3))
+put("BoneMapLast", f(e["lastquarter_Gex_sq"][0], 3))
+put("BoneSlope", "$%s \\pm %s$" % (f(e["slope_Gex_sq"][0], 2), f(e["slope_Gex_sq"][1], 2)))
+put("BoneKappa", cfg["kappa"])
+# kappa sweep
+sw = L["B1_kappa_sweep"]
+ktag = {0.9: "a", 2.0: "b", 4.0: "c", 8.0: "d", None: "n"}
+untrained = L["B3b"]["certified"]["untrained (initialisation)"]["complete_graph"]["crit"]
+put("Untrained", f(untrained, 2))
+for kappa, kt in ktag.items():
+    for tag, rule in (("E", "exact"), ("L", "literal"), ("T", "tf")):
+        rows = [x for x in sw if x["kappa"] == kappa and x["rule"] == rule]
+        assert len(rows) == 3 and all(x["status"] == "completed" for x in rows), (kappa, rule)
+        c = np.array([x["test_crit"] for x in rows])
+        put("Sw" + tag + kt, pm(c.mean(), c.std(), 2))
+        put("SwNc" + tag + kt, max(x["test_nonconverged_masks"] for x in rows))
+        put("SwRho" + tag + kt, f(max(x["rho_max_final"] for x in rows), 2))
+        put("SwBad" + tag + kt, int(np.sum(c > 2.6)))
+B2 = {x["name"][:3]: x["summary"] for x in L["B2"]}
+c = B2["(c)"]
+put("BtwoC", f(c["test_crit"], 3)); put("BtwoCmse", f(c["test_mse"][0], 4)); put("BtwoCacc", f(c["test_acc"][0], 3))
+put("BtwoCsweeps", "%.0f" % c["train_sweeps_mean_overall"]); put("BtwoCnc", f(100 * c["train_nonconv_mean_overall"], 2))
+put("BtwoCmasks", c["test_nonconverged_masks"])
+a = B2["(a)"]
+put("BtwoA", f(a["test_crit"], 3)); put("BtwoAhi", f(a["L_mask_max_second_half"], 2)); put("BtwoAlo", f(a["L_mask_min"], 2))
+b = B2["(b)"]
+put("BtwoB", f(b["test_crit"], 2)); put("BtwoBnormFirst", "%.0f" % b["theta_norm_first"]); put("BtwoBnormLast", "%.0f" % b["theta_norm_final"])
+put("BtwoBrho", f(b["rho_max_traj_max"], 2)); put("BtwoBnc", f(100 * b["train_nonconv_mean_overall"], 1))
+# counting
+a3 = L["B3a"]
+put("CountT", a3["T"]); put("CountDistinct", f(a3["distinct_mean"], 2)); put("CountExpected", f(a3["distinct_expected"], 2))
+put("CoverMean", f(a3["cover_mean_exact"], 2)); put("CoverQ", a3["cover_q95_exact"])
+for kt, key in (("a", "certified"), ("b", "relaxed")):
+    bb = L["B3b"][key]
+    put("ShDistinct", bb["n_distinct_visited"]) if kt == "a" else None
+    put("ShFrac", f(100 * bb["fraction_visited"], 2)) if kt == "a" else None
+    put("ShSteps", bb["T"]) if kt == "a" else None
+    for tag, name in (("T", "transfigured (uniform policy)"), ("C", "complete graph only"), ("P", "pool of 8 configurations")):
+        m = bb[name]
+        put("ShVis" + tag + kt, pm(m["crit"]["visited"]["mean"], m["crit"]["visited"]["se"]))
+        put("ShNew" + tag + kt, pm(m["crit"]["never_visited"]["mean"], m["crit"]["never_visited"]["se"]))
+        put("ShFull" + tag + kt, f(m["complete_graph"]["crit"], 3))
+# configurator
+for kt, cc in zip("abc", L["B3c"]):
+    P = np.array([[np.nan if v is None else v for v in row] for row in cc["final_keep_prob_target_row_source_col"]])
+    put("CfgH" + kt, f(cc["traj"]["H_bits"][-1], 1))
+    put("CfgN" + kt, sci(cc["traj"]["perplexity"][-1]) if cc["traj"]["perplexity"][-1] > 1000 else "%.0f" % cc["traj"]["perplexity"][-1])
+    put("CfgTok" + kt, f(np.nanmean(P[:4, 4]), 2))
+    put("CfgCon" + kt, f(np.nanmean(P[:4, :4]), 2))
+    put("CfgMap" + kt, f(cc["test_crit_map_config"], 3))
+    put("CfgFull" + kt, f(cc["test_crit_complete_graph"], 3))
+    put("CfgLam" + kt, cc["lam"]); put("CfgRatio" + kt, cc["policy_step_ratio"])
+put("CfgSteps", cfg["T_B3c"])
+# multimodality
+for kt, m in zip("ab", L["B4"]):
+    tk = m["token_from_m_continuous_nodes"]
+    put("MmTok" + kt, ", ".join(f(tk[str(i)]["acc_mean"], 3) for i in (1, 2, 3, 4)))
+    ct = m["continuous_from_token_plus_m_continuous"]
+    put("MmWith" + kt, ", ".join(f(ct[str(i)]["mse_token_plus_m_continuous"], 4) for i in (1, 2, 3)))
+    put("MmWithout" + kt, ", ".join(f(ct[str(i)]["mse_m_continuous_without_token"], 4) for i in (1, 2, 3)))
+    put("MmSix" + kt, f(m["node6_from_old"]["mse_from_all_five_old"], 4))
+    put("MmSixBack" + kt, f(m["old_from_node6_alone"]["mse_continuous"], 4))
+    put("MmSixNc" + kt, f(100 * m["node6_from_old"]["max_fraction_nonconverged"], 1))
+    assert m["old_predictions_when_node6_absent"]["frozen_blocks_bitwise_identical"]
+    assert m["old_predictions_when_node6_absent"]["subcrystal_outputs_bitwise_identical_all_30_masks"]
+    k4 = m["old_nodes_k_missing__node6_absent_vs_free_vs_observed"]["4"]
+    put("MmFourAbsent" + kt, f(k4["absent"]["mse"], 4)); put("MmFourObs" + kt, f(k4["observed"]["mse"], 4))
+m = L["B4"][0]
+put("MmNew", m["new_node_training"]["n_new_parameters"]); put("MmOld", m["new_node_training"]["n_frozen_parameters"])
+put("MmSixRef", f(ref["node6_mse_linear_lstsq_from_old"], 4)); put("MmSixMean", f(ref["node6_mse_mean_predictor"], 3))
+
+# ------------------------------------------------------------------ later additions
+def up(x, n=2):
+    return f(math.ceil(x * 10 ** n) / 10 ** n, n)
+
+
+put("Bbatch", cfg["batch"]); put("BetaZero", cfg["eta0"]); put("BtZero", "%.0f" % cfg["t0"]); put("Bcap", cfg["cap"])
+put("SwRhoMaxb", up(max(x["rho_max_final"] for x in sw if x["kappa"] == 2.0)))
+put("SwRhoDatab", up(max(x["rho_data_max_final"] for x in sw if x["kappa"] == 2.0)))
+rk1 = L["B1"]["rho_by_k"]
+put("BoneRhoDataMax", up(max(rk1["5"]["rho_max"], max(B1[r]["final_rho_data_max"][0] for r in B1))))
+lit = {k: sorted(x["test_crit"] for x in sw if x["kappa"] == k and x["rule"] == "literal") for k in (4.0, 8.0, None)}
+exa = sorted(x["test_crit"] for x in sw if x["kappa"] == 0.9)
+assert lit[4.0][0] > exa[-1] and lit[8.0][0] > untrained and lit[None][0] > untrained
+put("SwLcMin", f(lit[4.0][0], 2)); put("SwLcMax", f(lit[4.0][-1], 2))
+# the step with the scaling is not a step of descent
+pol = {q["start"]: q for q in L["B1"]["polish"]}
+t = pol["tf"]
+put("PolSteps", t["steps"])
+put("PolA", f(t["L_mask_eval_start"], 4)); put("PolB", f(t["L_mask_eval_every_50"][1], 4)); put("PolC", f(t["L_mask_eval_end"], 4))
+put("PolTestA", f(t["test_crit_start"], 3)); put("PolTestC", f(t["test_crit_end"], 3))
+pr = sorted([q for q in t["probes"] if q["step"] == t["steps"] // 3], key=lambda q: q["eps"])[0]
+assert pr["g_dot_D"] > 0 and pr["rate_rescaled_step"] > 0 and pr["rate_raw_gradient_step"] < 0
+put("PolRaw", f(-pr["rate_raw_gradient_step"], 3)); put("PolResc", f(pr["rate_rescaled_step"], 4)); put("PolAt", pr["step"])
+# spectral radius by the number of free data-nodes
+rkc = {x["name"][:3]: x["rho_by_k"] for x in L["B2"]}["(c)"]
+put("RhoKa", ", ".join(f(rk1[str(k)]["rho_mean"], 2) for k in (2, 3, 4))); put("RhoKaAll", f(rk1["5"]["rho_mean"], 2))
+put("RhoKc", ", ".join(f(rkc[str(k)]["rho_mean"], 2) for k in (2, 3, 4))); put("RhoKcAll", f(rkc["5"]["rho_mean"], 2))
+put("RhoKcAllMax", f(rkc["5"]["rho_max"], 2)); put("RhoKcMax", f(max(rkc[str(k)]["rho_max"] for k in (2, 3, 4)), 2))
+put("CoverSim", f(a3["cover_mean_20000"], 2)); put("CountReps", a3["repetitions"])
+rel = L["B3b"]["relaxed"]; cer = L["B3b"]["certified"]
+TR, CO, PO = "transfigured (uniform policy)", "complete graph only", "pool of 8 configurations"
+assert rel[TR]["fraction_nonconverged_samples_max"] == 0 and all(cer[k]["fraction_nonconverged_samples_max"] == 0 for k in (TR, CO, PO))
+put("ShNcC", f(100 * rel[CO]["fraction_nonconverged_samples_max"], 1)); put("ShNcP", f(100 * rel[PO]["fraction_nonconverged_samples_max"], 1))
+put("ShEval", cer["n_eval_configs"]); put("ShCorr", "$%s$" % f(cer[TR]["corr_crit_vs_n_active_links"], 2))
+put("ShLinks", f(cer[TR]["mean_active_links_visited"], 1))
+for kt, m in zip("ab", L["B4"]):
+    put("MmTokOnly" + kt, f(m["continuous_from_token_plus_m_continuous"]["0"]["mse_token_plus_m_continuous"], 3))
+    k1 = m["old_nodes_k_missing__node6_absent_vs_free_vs_observed"]["1"]
+    put("MmOneAbsent" + kt, f(k1["absent"]["mse"], 4)); put("MmOneFree" + kt, f(k1["free"]["mse"], 4))
+    bp = m["node6_from_old"]["fraction_nonconverged_by_pattern"]
+    put("MmNcTok" + kt, f(100 * bp["token_only_observed"], 1)); put("MmNcSix" + kt, f(100 * bp["node6_only_observed"], 1))
+    put("MmSixOneOld" + kt, f(m["old_from_node6_alone"]["reference_5node_model_from_one_old_continuous_node"]["mse_continuous"], 4))
+put("CfgLinksc", f(L["B3c"][2]["traj"]["active_links_window"][-1], 1))
+
+names = [o.split("{")[1] for o in out]
+assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]
+print("\n".join(out))

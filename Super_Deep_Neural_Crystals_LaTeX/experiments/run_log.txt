@@ -1,0 +1,121 @@
+A0 self-check: tree vs closed form 1.8e-15; hand-coded A, B vs FD of F 9.4e-11
+== A0 done in 0.0 s
+A1 level0     d=4 tanh      clamp P=  80 n=16 it= 18 bound=  0.63 |A|=0.450 rho=0.207 maxY=9.16e-01 abs=6.2e-11 rel=6.7e-11 redraw=[0, 0, 0, 0, 0]
+A1 level0     d=4 tanh      bias  P= 100 n=20 it= 17 bound=  0.56 |A|=0.457 rho=0.136 maxY=9.91e-01 abs=4.0e-11 rel=4.0e-11 redraw=[0, 0, 0, 0, 0]
+A1 level0     d=4 relu_a0.7 clamp P=  80 n=16 it= 16 bound=  0.50 |A|=0.500 rho=0.134 maxY=1.05e+00 abs=5.8e-11 rel=5.5e-11 redraw=[1, 0, 0, 0, 0]
+A1 level0     d=4 relu_a0.7 bias  P= 100 n=20 it= 17 bound=  0.50 |A|=0.500 rho=0.148 maxY=7.01e-01 abs=9.0e-11 rel=1.3e-10 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=4 tanh      clamp P= 160 n=12 it= 13 bound=  0.88 |A|=0.465 rho=0.098 maxY=3.69e-01 abs=3.6e-11 rel=9.8e-11 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=4 tanh      bias  P= 200 n=20 it= 16 bound=  0.79 |A|=0.464 rho=0.130 maxY=1.00e+00 abs=8.5e-11 rel=8.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=4 relu_a0.7 clamp P= 160 n=12 it=  9 bound=  1.74 |A|=0.470 rho=0.017 maxY=5.24e-01 abs=2.2e-12 rel=4.2e-12 redraw=[1, 0, 0, 0, 0]
+A1 level1     d=4 relu_a0.7 bias  P= 200 n=20 it= 14 bound=  1.11 |A|=0.473 rho=0.094 maxY=7.06e-01 abs=2.9e-11 rel=4.0e-11 redraw=[0, 0, 0, 0, 0]
+A1 level2     d=4 tanh      clamp P= 560 n= 8 it= 12 bound=  6.78 |A|=0.463 rho=0.059 maxY=3.05e-01 abs=2.1e-11 rel=7.0e-11 redraw=[0, 0, 0, 0, 0]
+A1 level2     d=4 tanh      bias  P= 700 n=20 it= 14 bound=  8.50 |A|=0.494 rho=0.099 maxY=9.96e-01 abs=5.4e-11 rel=5.4e-11 redraw=[0, 0, 0, 0, 0]
+A1 level2     d=4 relu_a0.7 clamp P= 560 n= 8 it= 11 bound=102.85 |A|=0.462 rho=0.038 maxY=5.26e-01 abs=1.2e-11 rel=2.3e-11 redraw=[4, 0, 0, 0, 0]
+A1 level2     d=4 relu_a0.7 bias  P= 700 n=20 it=  4 bound= 11.94 |A|=0.462 rho=0.000 maxY=7.00e-01 abs=8.1e-12 rel=1.2e-11 redraw=[0, 0, 0, 0, 0]
+A1 interlink2 d=4 tanh      clamp P=  80 n=12 it= 13 bound=  1.11 |A|=0.489 rho=0.100 maxY=5.44e-01 abs=2.8e-11 rel=5.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 interlink2 d=4 tanh      bias  P= 100 n=20 it= 14 bound=  0.99 |A|=0.488 rho=0.104 maxY=9.78e-01 abs=5.9e-11 rel=6.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 interlink2 d=4 relu_a0.7 clamp P=  80 n= 8 it= 18 bound=  2.18 |A|=0.466 rho=0.171 maxY=8.45e-01 abs=6.7e-11 rel=7.9e-11 redraw=[2, 1, 0, 0, 0]
+A1 interlink2 d=4 relu_a0.7 bias  P= 100 n=20 it=  3 bound=  1.95 |A|=0.492 rho=0.000 maxY=7.00e-01 abs=7.6e-12 rel=1.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=4 tanh      clamp P= 320 n=16 it= 14 bound=  0.63 |A|=0.469 rho=0.124 maxY=8.71e-01 abs=5.0e-11 rel=5.8e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=4 tanh      bias  P= 340 n=20 it= 15 bound=  0.63 |A|=0.458 rho=0.124 maxY=1.00e+00 abs=3.3e-11 rel=3.3e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=4 relu_a0.7 clamp P= 320 n= 8 it= 10 bound=  1.24 |A|=0.481 rho=0.021 maxY=1.07e+00 abs=5.3e-12 rel=4.9e-12 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=4 relu_a0.7 bias  P= 340 n=20 it= 13 bound=  0.63 |A|=0.488 rho=0.089 maxY=7.04e-01 abs=1.1e-11 rel=1.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=4 tanh      clamp P= 320 n=16 it= 14 bound=  0.70 |A|=0.453 rho=0.116 maxY=2.08e-01 abs=5.9e-11 rel=2.9e-10 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=4 tanh      bias  P= 340 n=20 it= 15 bound=  0.63 |A|=0.464 rho=0.111 maxY=1.00e+00 abs=3.6e-11 rel=3.6e-11 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=4 relu_a0.7 clamp P= 320 n=12 it= 15 bound=  1.11 |A|=0.484 rho=0.130 maxY=4.24e-01 abs=4.6e-11 rel=1.1e-10 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=4 relu_a0.7 bias  P= 340 n=20 it= 12 bound=  0.56 |A|=0.453 rho=0.067 maxY=7.02e-01 abs=1.6e-11 rel=2.2e-11 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=4 tanh      clamp P= 340 n=12 it= 15 bound=  1.11 |A|=0.490 rho=0.144 maxY=4.53e-01 abs=1.2e-10 rel=2.7e-10 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=4 tanh      bias  P= 360 n=20 it= 14 bound=  0.70 |A|=0.500 rho=0.098 maxY=1.00e+00 abs=4.5e-11 rel=4.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=4 relu_a0.7 clamp P= 340 n=12 it= 10 bound=  1.74 |A|=0.472 rho=0.051 maxY=1.10e+00 abs=3.8e-11 rel=3.4e-11 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=4 relu_a0.7 bias  P= 360 n=20 it= 15 bound=  0.70 |A|=0.492 rho=0.110 maxY=7.06e-01 abs=1.2e-10 rel=1.6e-10 redraw=[0, 0, 0, 0, 0]
+A1 level0     d=8 tanh      clamp P= 320 n=16 it= 11 bound=  0.50 |A|=0.500 rho=0.058 maxY=9.69e-01 abs=3.0e-11 rel=3.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 level0     d=8 tanh      bias  P= 360 n=40 it= 15 bound=  0.50 |A|=0.478 rho=0.117 maxY=1.00e+00 abs=5.9e-11 rel=5.9e-11 redraw=[0, 0, 0, 0, 0]
+A1 level0     d=8 relu_a0.7 clamp P= 320 n=24 it= 11 bound=  0.63 |A|=0.492 rho=0.053 maxY=2.41e+00 abs=2.6e-11 rel=1.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 level0     d=8 relu_a0.7 bias  P= 360 n=40 it= 13 bound=  0.50 |A|=0.500 rho=0.085 maxY=7.05e-01 abs=1.3e-11 rel=1.8e-11 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=8 tanh      clamp P= 640 n=32 it= 12 bound=  1.11 |A|=0.457 rho=0.080 maxY=2.97e-01 abs=9.9e-11 rel=3.3e-10 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=8 tanh      bias  P= 720 n=40 it= 12 bound=  1.24 |A|=0.468 rho=0.062 maxY=1.00e+00 abs=3.6e-11 rel=3.6e-11 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=8 relu_a0.7 clamp P= 640 n=16 it= 10 bound=  4.31 |A|=0.483 rho=0.038 maxY=1.16e+00 abs=8.9e-12 rel=7.7e-12 redraw=[0, 0, 0, 0, 0]
+A1 level1     d=8 relu_a0.7 bias  P= 720 n=40 it= 12 bound=  1.74 |A|=0.493 rho=0.079 maxY=7.03e-01 abs=9.7e-11 rel=1.4e-10 redraw=[0, 0, 0, 0, 0]
+A1 level2     d=8 tanh      clamp P=2240 n=16 it= 12 bound= 33.12 |A|=0.480 rho=0.054 maxY=4.29e-01 abs=3.2e-11 rel=7.4e-11 redraw=[0, 0, 0, 0, 0]
+A1 level2     d=8 tanh      bias  P=2520 n=40 it= 12 bound= 11.94 |A|=0.452 rho=0.048 maxY=9.99e-01 abs=4.1e-11 rel=4.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 level2     d=8 relu_a0.7 clamp P=2240 n=16 it= 11 bound= 81.99 |A|=0.479 rho=0.052 maxY=5.38e-01 abs=3.2e-11 rel=6.0e-11 redraw=[1, 2, 0, 0, 0]
+A1 level2     d=8 relu_a0.7 bias  P=2520 n=40 it= 10 bound= 21.05 |A|=0.492 rho=0.027 maxY=7.00e-01 abs=2.0e-11 rel=2.9e-11 redraw=[0, 0, 0, 0, 0]
+A1 interlink2 d=8 tanh      clamp P= 320 n=32 it= 12 bound=  0.88 |A|=0.480 rho=0.069 maxY=3.88e-01 abs=2.3e-11 rel=5.8e-11 redraw=[0, 0, 0, 0, 0]
+A1 interlink2 d=8 tanh      bias  P= 360 n=40 it= 12 bound=  0.99 |A|=0.449 rho=0.056 maxY=1.02e+00 abs=5.4e-11 rel=5.3e-11 redraw=[0, 0, 0, 0, 0]
+A1 interlink2 d=8 relu_a0.7 clamp P= 320 n=16 it= 12 bound=  2.18 |A|=0.456 rho=0.054 maxY=6.98e-01 abs=2.4e-11 rel=3.4e-11 redraw=[0, 2, 0, 0, 0]
+A1 interlink2 d=8 relu_a0.7 bias  P= 360 n=40 it= 11 bound=  1.74 |A|=0.467 rho=0.063 maxY=7.02e-01 abs=1.1e-11 rel=1.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=8 tanh      clamp P=1280 n=32 it= 13 bound=  0.70 |A|=0.463 rho=0.107 maxY=9.88e-01 abs=7.2e-11 rel=7.3e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=8 tanh      bias  P=1320 n=40 it= 13 bound=  0.63 |A|=0.480 rho=0.077 maxY=1.00e+00 abs=5.4e-11 rel=5.4e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=8 relu_a0.7 clamp P=1280 n=16 it= 12 bound=  1.74 |A|=0.452 rho=0.067 maxY=1.62e+00 abs=5.6e-11 rel=3.4e-11 redraw=[0, 0, 0, 0, 0]
+A1 sum        d=8 relu_a0.7 bias  P=1320 n=40 it= 13 bound=  0.56 |A|=0.486 rho=0.072 maxY=7.02e-01 abs=3.2e-11 rel=4.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=8 tanh      clamp P=1280 n=32 it= 13 bound=  0.63 |A|=0.452 rho=0.096 maxY=2.24e-01 abs=1.1e-10 rel=4.9e-10 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=8 tanh      bias  P=1320 n=40 it= 12 bound=  0.50 |A|=0.475 rho=0.076 maxY=1.00e+00 abs=4.5e-11 rel=4.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=8 relu_a0.7 clamp P=1280 n=24 it= 13 bound=  1.11 |A|=0.465 rho=0.091 maxY=3.20e-01 abs=9.6e-11 rel=3.0e-10 redraw=[0, 0, 0, 0, 0]
+A1 mean       d=8 relu_a0.7 bias  P=1320 n=40 it= 11 bound=  0.63 |A|=0.462 rho=0.055 maxY=7.01e-01 abs=3.6e-11 rel=5.2e-11 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=8 tanh      clamp P=1320 n=24 it= 14 bound=  0.99 |A|=0.472 rho=0.119 maxY=3.49e-01 abs=1.0e-10 rel=2.9e-10 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=8 tanh      bias  P=1360 n=40 it= 14 bound=  0.79 |A|=0.478 rho=0.087 maxY=1.00e+00 abs=9.1e-11 rel=9.1e-11 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=8 relu_a0.7 clamp P=1320 n=32 it= 12 bound=  0.79 |A|=0.450 rho=0.067 maxY=9.25e-01 abs=6.9e-11 rel=7.5e-11 redraw=[0, 0, 0, 0, 0]
+A1 attn       d=8 relu_a0.7 bias  P=1360 n=40 it= 11 bound=  0.70 |A|=0.480 rho=0.045 maxY=7.01e-01 abs=4.5e-11 rel=6.4e-11 redraw=[0, 0, 0, 0, 0]
+A1 robust-zero level0     d=4 P=  80 n=16 exact zeros=4 |A|=0.461 abs=2.8e-12 rel=2.7e-12
+A1 robust-zero level1     d=4 P= 160 n=16 exact zeros=8 |A|=0.481 abs=1.0e-12 rel=3.2e-12
+A1 robust-zero level2     d=4 P= 560 n=12 exact zeros=1 |A|=0.490 abs=1.1e-11 rel=1.1e-11
+A1 robust-zero interlink2 d=4 P=  80 n=12 exact zeros=4 |A|=0.462 abs=5.3e-12 rel=1.6e-11
+A1 robust-zero level2     d=8 P=2240 n=24 exact zeros=48 |A|=0.462 abs=7.1e-12 rel=1.7e-11
+== A1 done in 8.2 s
+A2 tanh N=5 d=4 clamp{1,3} kappa=0.30 bound=0.307 rho=0.0837 sweeps=10 pred=9.3 pred(Y)=9.3 rate=0.0895 fwd=10
+A2 tanh N=5 d=4 clamp{1,3} kappa=0.60 bound=0.613 rho=0.1673 sweeps=13 pred=12.9 pred(Y)=12.9 rate=0.1681 fwd=14
+A2 tanh N=5 d=4 clamp{1,3} kappa=0.90 bound=0.921 rho=0.2504 sweeps=17 pred=16.6 pred(Y)=16.6 rate=0.2496 fwd=18
+A2 tanh N=5 d=4 clamp{1,3} kappa=0.99 bound=1.014 rho=0.2751 sweeps=18 pred=17.8 pred(Y)=17.8 rate=0.2786 fwd=19
+A2 tanh N=5 d=4 clamp{1,3} kappa=1.50 bound=1.570 rho=0.4081 sweeps=26 pred=25.7 pred(Y)=25.7 rate=0.3951 fwd=26
+A2 tanh N=5 d=4 clamp{1,3} kappa=2.00 bound=2.595 rho=0.6430 sweeps=51 pred=52.1 pred(Y)=52.1 rate=0.6375 fwd=53
+A2 tanh N=5 d=8 bias      kappa=0.30 bound=0.338 rho=0.0922 sweeps=10 pred=9.7 pred(Y)=9.7 rate=0.0863 fwd=11
+A2 tanh N=5 d=8 bias      kappa=0.60 bound=0.684 rho=0.1871 sweeps=14 pred=13.7 pred(Y)=13.7 rate=0.1748 fwd=15
+A2 tanh N=5 d=8 bias      kappa=0.90 bound=1.031 rho=0.2826 sweeps=18 pred=18.2 pred(Y)=18.2 rate=0.2671 fwd=19
+A2 tanh N=5 d=8 bias      kappa=0.99 bound=1.119 rho=0.3068 sweeps=19 pred=19.5 pred(Y)=19.5 rate=0.2906 fwd=20
+A2 tanh N=5 d=8 bias      kappa=1.50 bound=1.602 rho=0.4390 sweeps=27 pred=28.0 pred(Y)=28.0 rate=0.4252 fwd=29
+A2 tanh N=5 d=8 bias      kappa=2.00 bound=2.078 rho=0.5688 sweeps=40 pred=40.8 pred(Y)=40.9 rate=0.5736 fwd=41
+A2 relu nonneg N=5 d=4 bias kappa=0.30 bound=0.300 rho=0.3000 sweeps=18 pred=19.1 pred(Y)=19.4 rate=0.2719 fwd=20
+A2 relu nonneg N=5 d=4 bias kappa=0.60 bound=0.600 rho=0.6000 sweeps=45 pred=45.1 pred(Y)=46.4 rate=0.6000 fwd=45
+A2 relu nonneg N=5 d=4 bias kappa=0.90 bound=0.900 rho=0.9000 sweeps=239 pred=218.5 pred(Y)=242.6 rate=0.9000 fwd=214
+A2 relu nonneg N=5 d=4 bias kappa=0.99 bound=0.990 rho=0.9900 sweeps=2955 pred=2291.1 pred(Y)=2957.8 rate=0.9901 fwd=2229
+A2 unstable: seed 0 rho=1.258 dist1=0.389 sweep growth 1.2584, |Y_400|=2.28e+39, FD(Newton) err 4.1e-11 (rel 9.0e-11)
+== A2 done in 2.9 s
+A3 bounds: tanh max ratio_inf 0.9999 mean 0.780 | relu max 1.000000 mean 0.917 | 2-norm equality dev {'linear': '2.2e-15', 'tanh_at_0': '1.6e-15', 'relu_all_active': '1.1e-15'}
+A3 alpha rule: unique convergence 200/200; ratio alpha_crit/alpha* median 8.13 range [2.28, 83.17], capped 33; rho(A) at crit median 0.983
+== A3 done in 30.7 s
+A4: dominant complex 0.73; RQI(5) within 1% of lam_max: 0.000 (given real dominant 0.000); RQI lands on some eigenvalue 0.17; |mu1-RQ(1)| median 2.2e-04 max 1.9e-03; gelfand/rho median 0.983 [0.930, 1.019]
+== A4 done in 0.6 s
+A5 level0     tanh      F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.90; 50 starts -> max|x|=1.7e-14 (<=37 its); rho_lin(0)=1.5: to 0: 0, nonzero: 0 (0 distinct), diverged: 0, no conv: 100
+A5 level0     relu_a0.7 F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.00; 50 starts -> max|x|=5.0e-15 (<=20 its); rho_lin(0)=1.5: to 0: 100, nonzero: 0 (0 distinct), diverged: 0, no conv: 0
+A5 level1     tanh      F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.83; 50 starts -> max|x|=9.1e-15 (<=19 its); rho_lin(0)=1.5: to 0: 0, nonzero: 100 (2 distinct), diverged: 0, no conv: 0
+A5 level1     relu_a0.7 F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.00; 50 starts -> max|x|=4.8e-16 (<=12 its); rho_lin(0)=1.5: to 0: 100, nonzero: 0 (0 distinct), diverged: 0, no conv: 0
+A5 level2     tanh      F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.09; 50 starts -> max|x|=3.1e-15 (<=10 its); rho_lin(0)=1.5: to 0: 0, nonzero: 100 (2 distinct), diverged: 0, no conv: 0
+A5 level2     relu_a0.7 F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.00; 50 starts -> max|x|=3.1e-18 (<=7 its); rho_lin(0)=1.5: to 0: 100, nonzero: 0 (0 distinct), diverged: 0, no conv: 0
+A5 interlink2 tanh      F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.72; 50 starts -> max|x|=1.6e-14 (<=17 its); rho_lin(0)=1.5: to 0: 0, nonzero: 100 (2 distinct), diverged: 0, no conv: 0
+A5 interlink2 relu_a0.7 F(0)=0e+00 B(0)=0e+00 Y=0e+00 |A0|=0.00; 50 starts -> max|x|=5.1e-15 (<=13 its); rho_lin(0)=1.5: to 0: 100, nonzero: 0 (0 distinct), diverged: 0, no conv: 0
+A5 jac N=5 d=4 tanh clamp{0,2}              |dPhi/dY - I(x)A|: Y*=6.6e-12 rand=5.2e-11 zero=1.4e-11 ; sigma'' block: Y*=8.60e-04 rand=2.65e-03 zero=0.0e+00 ; rho(A)=0.1243 joint rho(Y*)=n/a
+A5 jac N=3 d=2 tanh clamp{1}                |dPhi/dY - I(x)A|: Y*=1.8e-11 rand=6.6e-11 zero=9.4e-12 ; sigma'' block: Y*=8.95e-03 rand=3.94e-02 zero=0.0e+00 ; rho(A)=0.3162 joint rho(Y*)=0.3162
+A5 jac N=3 d=2 tanh nothing clamped (x*=0)  |dPhi/dY - I(x)A|: Y*=6.9e-18 rand=8.6e-11 zero=6.9e-18 ; sigma'' block: Y*=0.00e+00 rand=0.00e+00 zero=0.0e+00 ; rho(A)=0.4240 joint rho(Y*)=0.4240
+== A5 done in 1.3 s
+A6: fold at m=1.2978824755 x=-0.4790764171 (1-m sigma'=0.0e+00); upper branch min(1-m sigma')=0.3177 at m=0.841; lower: dx/dm*sqrt(delta) -> -0.3854 (pred -0.3852)
+== A6 done in 0.1 s
+A7 mean   N=  4 n=  32 nonneg=0 bound=0.90 |W|=0.826 rho(W)=0.196 |A|inf=0.783 rho(A)=0.1563 fwd= 13 direct=0.008ms neu60=0.036ms err60=1.9e-16 (W: 5.4e-16) need=12
+A7 mean   N=  8 n=  64 nonneg=0 bound=0.90 |W|=0.793 rho(W)=0.112 |A|inf=0.746 rho(A)=0.0927 fwd= 11 direct=0.023ms neu60=0.054ms err60=5.5e-16 (W: 2.8e-16) need=9
+A7 mean   N= 16 n= 128 nonneg=0 bound=0.90 |W|=0.766 rho(W)=0.082 |A|inf=0.747 rho(A)=0.0679 fwd= 10 direct=0.099ms neu60=0.108ms err60=4.3e-16 (W: 8.7e-16) need=8
+A7 mean   N= 32 n= 256 nonneg=0 bound=0.90 |W|=0.751 rho(W)=0.052 |A|inf=0.721 rho(A)=0.0454 fwd=  9 direct=0.532ms neu60=0.483ms err60=7.9e-16 (W: 6.6e-16) need=7
+A7 mean   N= 64 n= 512 nonneg=0 bound=0.90 |W|=0.723 rho(W)=0.037 |A|inf=0.706 rho(A)=0.0321 fwd=  8 direct=4.123ms neu60=3.266ms err60=1.1e-15 (W: 9.6e-16) need=6
+A7 mean   N=128 n=1024 nonneg=0 bound=0.90 |W|=0.709 rho(W)=0.026 |A|inf=0.697 rho(A)=0.0220 fwd=  8 direct=28.914ms neu60=17.551ms err60=1.3e-15 (W: 1.7e-15) need=6
+A7 concat N=  3 n=  24 nonneg=0 bound=0.90 |W|=0.900 rho(W)=0.282 |A|inf=0.868 rho(A)=0.2594 fwd= 18 direct=0.010ms neu60=0.037ms sparse=0.146ms err60=2.4e-16 (W: 1.8e-16) need=17
+A7 concat N=  5 n=  40 nonneg=0 bound=0.90 |W|=0.900 rho(W)=0.372 |A|inf=0.900 rho(A)=0.3220 fwd= 20 direct=0.015ms neu60=0.042ms sparse=0.147ms err60=2.2e-16 (W: 4.2e-16) need=18
+A7 concat N=  9 n=  72 nonneg=0 bound=0.90 |W|=0.900 rho(W)=0.391 |A|inf=0.900 rho(A)=0.3539 fwd= 23 direct=0.034ms neu60=0.071ms sparse=0.161ms err60=6.4e-16 (W: 4.8e-16) need=21
+A7 mean   N=  4 n=  32 nonneg=1 bound=0.90 |W|=0.831 rho(W)=0.632 |A|inf=0.783 rho(A)=0.5127 fwd= 33 direct=0.009ms neu60=0.039ms err60=4.4e-16 (W: 4.4e-14) need=27
+A7 mean   N=  8 n=  64 nonneg=1 bound=0.90 |W|=0.759 rho(W)=0.650 |A|inf=0.759 rho(A)=0.5397 fwd= 33 direct=0.027ms neu60=0.062ms err60=6.2e-16 (W: 4.8e-13) need=33
+A7 mean   N= 16 n= 128 nonneg=1 bound=0.90 |W|=0.754 rho(W)=0.648 |A|inf=0.753 rho(A)=0.5273 fwd= 31 direct=0.114ms neu60=0.125ms err60=6.8e-16 (W: 8.6e-14) need=28
+A7 mean   N= 32 n= 256 nonneg=1 bound=0.90 |W|=0.717 rho(W)=0.649 |A|inf=0.704 rho(A)=0.5415 fwd= 32 direct=0.996ms neu60=0.677ms err60=9.1e-16 (W: 3.2e-13) need=33
+A7 mean   N= 64 n= 512 nonneg=1 bound=0.90 |W|=0.704 rho(W)=0.648 |A|inf=0.701 rho(A)=0.5302 fwd= 30 direct=5.280ms neu60=3.961ms err60=1.1e-15 (W: 1.4e-14) need=29
+A7 mean   N=128 n=1024 nonneg=1 bound=0.90 |W|=0.697 rho(W)=0.650 |A|inf=0.695 rho(A)=0.5343 fwd= 29 direct=39.023ms neu60=22.276ms err60=2.1e-15 (W: 1.7e-14) need=29
+A7 concat N=  3 n=  24 nonneg=1 bound=0.90 |W|=0.900 rho(W)=0.693 |A|inf=0.868 rho(A)=0.5909 fwd= 40 direct=0.011ms neu60=0.056ms sparse=0.224ms err60=1.7e-15 (W: 3.3e-11) need=39
+A7 concat N=  5 n=  40 nonneg=1 bound=0.90 |W|=0.900 rho(W)=0.787 |A|inf=0.894 rho(A)=0.6267 fwd= 44 direct=0.018ms neu60=0.068ms sparse=0.255ms err60=1.9e-14 (W: 1.3e-07) need=42
+A7 concat N=  9 n=  72 nonneg=1 bound=0.90 |W|=0.900 rho(W)=0.900 |A|inf=0.900 rho(A)=0.7061 fwd= 62 direct=0.052ms neu60=0.120ms sparse=0.237ms err60=1.4e-10 (W: 6.2e-04) need=61
+== A7 done in 8.0 s
+total 51.8 s

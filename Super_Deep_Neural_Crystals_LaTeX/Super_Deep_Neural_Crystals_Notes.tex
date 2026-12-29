@@ -1,0 +1,1647 @@
+% ======================================================================
+%  ARCHITECTURAL DESIGNS FOR OMNI-INTELLIGENCE 2
+%  [ALI NAJIB] CORE FILE: CREATION: CONSTRUCTION-CYCLE 3
+%
+%  LaTeX transcription of the handwritten notes on Super Deep Neural
+%  Crystals, in the layout of Super_Deep_Neural_Crystals.pdf.
+%
+%  Layout, measured from the reference PDF: A4, 12pt Computer Modern,
+%  text width 150mm, top and bottom margins 25mm, binding offset 6mm,
+%  two-sided; a rule under the empty header and a rule above the footer;
+%  the page number at the left on odd pages and at the right on even pages.
+%
+%  Conventions of this source:
+%   * Comments that start with "NOTEBOOK" record what the handwritten page
+%     says where the typed text differs from it, or what was left out.
+%   * Comments that start with "CORRECTED" record every place at which a
+%     formula or an index of the notes was changed, with the original.
+%   * Paragraphs that start with \textbf{Answer.} and the sections after
+%     ATTEMPT THREE answer the open questions of the notes.
+%   * This file holds the first of four batches of notebook pages
+%     (pages 1 to 20); the later batches are to be added to it.
+%  Compile with:  pdflatex (twice).  The picture of Figure 1,
+%  star_system_attention.jpg, has to be in the same folder.
+%  The numbers of the section EXPERIMENTS are the macros \exp... below;
+%  they are written by experiments/make_macros.py from the result files
+%  of the programs in the folder experiments.
+% ======================================================================
+\documentclass[12pt,twoside]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage[a4paper,width=150mm,top=25mm,bottom=25mm,bindingoffset=6mm,
+            headheight=14.5pt,headsep=22.5pt]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[LO,RE]{\slshape\leftmark}
+\fancyfoot{}
+\fancyfoot[LO,RE]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,decorations.markings}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------------- headings
+% Centred bold upper-case headings, as "ATTEMPT ONE TOWARDS CONVERGENCE".
+% Section headings as in the first eleven pages: a centred bold line.  Two additions keep a heading from being left
+% alone at the foot of a page: a break before it is favoured when less than about three lines remain, and no break
+% is allowed directly after it.  Where no page break occurs, the spacing is exactly that of the plain centred line.
+\makeatletter
+\newcommand{\heading}[1]{\par
+  \ifdim\lastskip=\z@ \@tempskipa\z@skip \else \@tempskipa\lastskip \vskip-\lastskip \fi
+  \vskip 0pt plus 3\baselineskip\penalty-200\vskip 0pt plus -3\baselineskip
+  \vskip\@tempskipa
+  \begin{center}\@endparpenalty\@M\textbf{#1}\end{center}}
+\makeatother
+
+% ---------------------------------------------------------------- theorems
+% One counter for all statements; bold label, italic body for theorems.
+\newtheoremstyle{crystal}{\topsep}{\topsep}{\itshape}{\parindent}{\bfseries}{.}{ }%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ \textnormal{(#3)}}}
+\newtheoremstyle{crystalup}{\topsep}{\topsep}{\normalfont}{\parindent}{\bfseries}{.}{ }%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{crystal}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{crystalup}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bd}{\mathbf{d}}
+\newcommand{\bc}{\mathbf{c}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bzero}{\mathbf{0}}
+\newcommand{\bone}{\mathbf{1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\relu}{\mathrm{ReLu}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\cat}{\,\|\,}                 % two contiguous vertical bars: row-concatenation
+\newcommand{\answer}{\textbf{Answer.}\ }
+\newcommand{\dd}[2]{\frac{\partial #1}{\partial #2}}
+% the argument of sigma' that recurs in ATTEMPT THREE
+\newcommand{\argA}{\bM_{BA}\bx_B(\bM) \oplus \bM_{CA}\bx_C(\bM) \oplus \bM_{DA}\bx_D(\bM) \oplus \bM_{GA}\bx_G(\bM)}
+\newcommand{\argAA}{\oplus\, \bM_{EA}\bx_E(\bM) \oplus \bM_{FA}\bx_F(\bM)}
+\allowdisplaybreaks[1]
+
+% ---------------------------------------------------------------- drawings
+% The drawing of the DL-StarSystem on p.17 of the notebook: eight data-nodes on a ring, every edge of the ring with
+% an arrow, an arrow from every data-node towards the centre, and a small circle with three arrow tips at the centre.
+% #1 = index of the data-node at the top left (8 or N); #2 non-empty = dots on the edge between D_#1 and D_7.
+\newcommand{\crystalgraph}[2]{%
+\begin{tikzpicture}[>={Stealth[length=5pt]}, line cap=round, line join=round, thick,
+    mid/.style={postaction={decorate}, decoration={markings, mark=at position 0.56 with {\arrow{>}}}}]
+  \def\crystalradius{2.0}
+  \foreach \k in {1,...,8} \coordinate (v\k) at ({112.5-45*\k}:\crystalradius);
+  \foreach \a/\b in {1/8,8/7,7/6,6/5,5/4,4/3,3/2,2/1} \draw[mid] (v\a) -- (v\b);
+  \foreach \k in {1,...,7} \node at ({112.5-45*\k}:\crystalradius+0.42) {$D_{\k}$};
+  \node at (112.5:\crystalradius+0.42) {$D_{#1}$};
+  \foreach \t in {0,45,...,315} \draw[->] (\t-14:0.70*\crystalradius) to[bend right=28] (\t+12:0.36*\crystalradius);
+  \draw (0,0) circle (0.16*\crystalradius);
+  \foreach \t in {95,-25,205} \draw[->] (\t+25:0.16*\crystalradius) arc (\t+25:\t-12:0.16*\crystalradius);
+  \if\relax\detokenize{#2}\relax\else
+    \foreach \s/\o in {0.18/0.10,0.30/-0.11,0.42/0.12,0.50/-0.10,0.60/0.11,0.70/-0.12,0.82/0.10,0.88/-0.09}
+      \fill ($(v8)!\s!(v7)!\o cm!90:(v7)$) circle (1.3pt);
+  \fi
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- numbers of the experiments
+% To renew them:  cd experiments; python3 exp_structure.py; python3 exp_learning.py; python3 exp_two_node.py;
+% python3 make_macros.py, and put its output in the place of the block below.
+% >>> BEGIN numbers of the experiments (written by experiments/make_macros.py; do not edit by hand)
+\newcommand{\expAoneCases}{56}
+\newcommand{\expAoneErr}{$1.2 \cdot 10^{-10}$}
+\newcommand{\expAoneResid}{$4.4 \cdot 10^{-16}$}
+\newcommand{\expAoneAdj}{$3.6 \cdot 10^{-10}$}
+\newcommand{\expAoneNoA}{0.011}
+\newcommand{\expAtwoRho}{1.258}
+\newcommand{\expAtwoGrowth}{1.258}
+\newcommand{\expAtwoMaxY}{0.457}
+\newcommand{\expAtwoErr}{$4.1 \cdot 10^{-11}$}
+\newcommand{\expAthreeN}{500}
+\newcommand{\expAthreeReluEq}{51}
+\newcommand{\expAthreeDeepLo}{0.29}
+\newcommand{\expAthreeDeepHi}{0.44}
+\newcommand{\expAthreeLevelTwo}{0.02}
+\newcommand{\expAlphaN}{200}
+\newcommand{\expAlphaIters}{31}
+\newcommand{\expAlphaRatio}{8.1}
+\newcommand{\expAlphaRatioMin}{2.3}
+\newcommand{\expAlphaRatioMax}{83}
+\newcommand{\expAlphaFinite}{167}
+\newcommand{\expAlphaNever}{33}
+\newcommand{\expRQIn}{300}
+\newcommand{\expRQIcomplex}{72.7}
+\newcommand{\expRQIhit}{none}
+\newcommand{\expRQIsome}{17.3}
+\newcommand{\expGelfand}{96.7}
+\newcommand{\expAfiveArch}{8}
+\newcommand{\expAfiveDev}{$8.6 \cdot 10^{-11}$}
+\newcommand{\expFoldC}{0.1}
+\newcommand{\expFoldM}{1.2979}
+\newcommand{\expFoldX}{-0.479}
+\newcommand{\expAsevenNmin}{4}
+\newcommand{\expAsevenNmax}{128}
+\newcommand{\expAsevenRhoFirst}{0.156}
+\newcommand{\expAsevenRhoLast}{0.022}
+\newcommand{\expAsevenItFirst}{13}
+\newcommand{\expAsevenItLast}{8}
+\newcommand{\expAsevenNormMax}{0.79}
+\newcommand{\expAsevenPosLo}{0.51}
+\newcommand{\expAsevenPosHi}{0.54}
+\newcommand{\expAthreeCap}{4096}
+\newcommand{\expAsevenBound}{0.9}
+\newcommand{\expTwoRho}{0.5}
+\newcommand{\expTwoRuns}{5}
+\newcommand{\expTwoStepsMin}{260}
+\newcommand{\expTwoStepsMax}{911}
+\newcommand{\expTwoEta}{0.002}
+\newcommand{\expTwoSplitLo}{0.495}
+\newcommand{\expTwoSplitHi}{0.502}
+\newcommand{\expTwoGridMin}{1.414}
+\newcommand{\expTwoKappa}{0.9}
+\newcommand{\expTwoWa}{6.4}
+\newcommand{\expTwoWb}{11.6}
+\newcommand{\expTwoWc}{20.6}
+\newcommand{\expTwoWd}{36.6}
+\newcommand{\expTwoWexp}{0.25}
+\newcommand{\expTwoLitA}{0.8997}
+\newcommand{\expTwoConA}{0.501}
+\newcommand{\expTwoConB}{0.501}
+\newcommand{\expBN}{5}
+\newcommand{\expBd}{8}
+\newcommand{\expBtrain}{4000}
+\newcommand{\expBtest}{1000}
+\newcommand{\expBparams}{1640}
+\newcommand{\expBseeds}{3}
+\newcommand{\expBstepsOne}{12000}
+\newcommand{\expBstepsSweep}{4000}
+\newcommand{\expBmeanMSE}{0.295}
+\newcommand{\expBlsqMSE}{0.0095}
+\newcommand{\expBclassMSE}{0.164}
+\newcommand{\expBbayesAcc}{0.635}
+\newcommand{\expBmajAcc}{0.196}
+\newcommand{\expBgradErr}{$1.1 \cdot 10^{-8}$}
+\newcommand{\expBoneE}{$2.535 \pm 0.004$}
+\newcommand{\expBoneMSEE}{0.163}
+\newcommand{\expBoneAccE}{0.516}
+\newcommand{\expBoneL}{$2.515 \pm 0.003$}
+\newcommand{\expBoneMSEL}{0.158}
+\newcommand{\expBoneAccL}{0.517}
+\newcommand{\expBoneT}{$2.514 \pm 0.005$}
+\newcommand{\expBoneMSET}{0.155}
+\newcommand{\expBoneAccT}{0.527}
+\newcommand{\expBoneCos}{0.98}
+\newcommand{\expBoneRatio}{1.42}
+\newcommand{\expBoneRhoMean}{0.17}
+\newcommand{\expBoneRhoMax}{0.43}
+\newcommand{\expBoneRhoData}{0.47}
+\newcommand{\expBoneSweeps}{25}
+\newcommand{\expBoneGradFirst}{0.077}
+\newcommand{\expBoneGradLast}{0.145}
+\newcommand{\expBoneMapLast}{0.025}
+\newcommand{\expBoneSlope}{$-0.22 \pm 0.05$}
+\newcommand{\expBoneKappa}{0.9}
+\newcommand{\expUntrained}{3.79}
+\newcommand{\expSwEa}{$2.56 \pm 0.02$}
+\newcommand{\expSwNcEa}{0}
+\newcommand{\expSwRhoEa}{0.43}
+\newcommand{\expSwBadEa}{0}
+\newcommand{\expSwLa}{$2.53 \pm 0.01$}
+\newcommand{\expSwNcLa}{0}
+\newcommand{\expSwRhoLa}{0.41}
+\newcommand{\expSwBadLa}{0}
+\newcommand{\expSwTa}{$2.54 \pm 0.01$}
+\newcommand{\expSwNcTa}{0}
+\newcommand{\expSwRhoTa}{0.36}
+\newcommand{\expSwBadTa}{0}
+\newcommand{\expSwEb}{$1.65 \pm 0.01$}
+\newcommand{\expSwNcEb}{0}
+\newcommand{\expSwRhoEb}{0.73}
+\newcommand{\expSwBadEb}{0}
+\newcommand{\expSwLb}{$1.60 \pm 0.01$}
+\newcommand{\expSwNcLb}{0}
+\newcommand{\expSwRhoLb}{0.73}
+\newcommand{\expSwBadLb}{0}
+\newcommand{\expSwTb}{$1.59 \pm 0.01$}
+\newcommand{\expSwNcTb}{0}
+\newcommand{\expSwRhoTb}{0.69}
+\newcommand{\expSwBadTb}{0}
+\newcommand{\expSwEc}{$1.03 \pm 0.14$}
+\newcommand{\expSwNcEc}{0}
+\newcommand{\expSwRhoEc}{0.90}
+\newcommand{\expSwBadEc}{0}
+\newcommand{\expSwLc}{$3.90 \pm 0.84$}
+\newcommand{\expSwNcLc}{0}
+\newcommand{\expSwRhoLc}{0.80}
+\newcommand{\expSwBadLc}{3}
+\newcommand{\expSwTc}{$0.86 \pm 0.01$}
+\newcommand{\expSwNcTc}{2}
+\newcommand{\expSwRhoTc}{0.98}
+\newcommand{\expSwBadTc}{0}
+\newcommand{\expSwEd}{$1.58 \pm 0.51$}
+\newcommand{\expSwNcEd}{2}
+\newcommand{\expSwRhoEd}{0.93}
+\newcommand{\expSwBadEd}{0}
+\newcommand{\expSwLd}{$6.14 \pm 1.93$}
+\newcommand{\expSwNcLd}{0}
+\newcommand{\expSwRhoLd}{0.48}
+\newcommand{\expSwBadLd}{3}
+\newcommand{\expSwTd}{$1.03 \pm 0.04$}
+\newcommand{\expSwNcTd}{7}
+\newcommand{\expSwRhoTd}{0.99}
+\newcommand{\expSwBadTd}{0}
+\newcommand{\expSwEn}{$1.30 \pm 0.62$}
+\newcommand{\expSwNcEn}{6}
+\newcommand{\expSwRhoEn}{0.96}
+\newcommand{\expSwBadEn}{0}
+\newcommand{\expSwLn}{$10.66 \pm 0.54$}
+\newcommand{\expSwNcLn}{0}
+\newcommand{\expSwRhoLn}{0.54}
+\newcommand{\expSwBadLn}{3}
+\newcommand{\expSwTn}{$1.03 \pm 0.03$}
+\newcommand{\expSwNcTn}{6}
+\newcommand{\expSwRhoTn}{0.99}
+\newcommand{\expSwBadTn}{0}
+\newcommand{\expBtwoC}{0.800}
+\newcommand{\expBtwoCmse}{0.0117}
+\newcommand{\expBtwoCacc}{0.626}
+\newcommand{\expBtwoCsweeps}{201}
+\newcommand{\expBtwoCnc}{0.22}
+\newcommand{\expBtwoCmasks}{5}
+\newcommand{\expBtwoA}{0.888}
+\newcommand{\expBtwoAhi}{3.00}
+\newcommand{\expBtwoAlo}{0.86}
+\newcommand{\expBtwoB}{7.94}
+\newcommand{\expBtwoBnormFirst}{24}
+\newcommand{\expBtwoBnormLast}{206}
+\newcommand{\expBtwoBrho}{2.15}
+\newcommand{\expBtwoBnc}{2.2}
+\newcommand{\expCountT}{1000}
+\newcommand{\expCountDistinct}{999.52}
+\newcommand{\expCountExpected}{999.52}
+\newcommand{\expCoverMean}{6.69}
+\newcommand{\expCoverQ}{10}
+\newcommand{\expShDistinct}{5982}
+\newcommand{\expShFrac}{0.57}
+\newcommand{\expShSteps}{6000}
+\newcommand{\expShVisTa}{$2.690 \pm 0.008$}
+\newcommand{\expShNewTa}{$2.684 \pm 0.008$}
+\newcommand{\expShFullTa}{2.587}
+\newcommand{\expShVisCa}{$2.695 \pm 0.008$}
+\newcommand{\expShNewCa}{$2.690 \pm 0.008$}
+\newcommand{\expShFullCa}{2.587}
+\newcommand{\expShVisPa}{$2.679 \pm 0.008$}
+\newcommand{\expShNewPa}{$2.673 \pm 0.008$}
+\newcommand{\expShFullPa}{2.576}
+\newcommand{\expShVisTb}{$2.005 \pm 0.018$}
+\newcommand{\expShNewTb}{$1.994 \pm 0.018$}
+\newcommand{\expShFullTb}{1.736}
+\newcommand{\expShVisCb}{$1.999 \pm 0.019$}
+\newcommand{\expShNewCb}{$1.997 \pm 0.019$}
+\newcommand{\expShFullCb}{1.660}
+\newcommand{\expShVisPb}{$1.954 \pm 0.019$}
+\newcommand{\expShNewPb}{$1.945 \pm 0.018$}
+\newcommand{\expShFullPb}{1.676}
+\newcommand{\expCfgHa}{15.2}
+\newcommand{\expCfgNa}{$3.8 \cdot 10^{4}$}
+\newcommand{\expCfgToka}{0.13}
+\newcommand{\expCfgCona}{0.76}
+\newcommand{\expCfgMapa}{2.460}
+\newcommand{\expCfgFulla}{2.569}
+\newcommand{\expCfgLama}{0.01}
+\newcommand{\expCfgRatioa}{0.1}
+\newcommand{\expCfgHb}{4.5}
+\newcommand{\expCfgNb}{22}
+\newcommand{\expCfgTokb}{0.01}
+\newcommand{\expCfgConb}{0.56}
+\newcommand{\expCfgMapb}{2.452}
+\newcommand{\expCfgFullb}{2.575}
+\newcommand{\expCfgLamb}{0.01}
+\newcommand{\expCfgRatiob}{1.0}
+\newcommand{\expCfgHc}{14.7}
+\newcommand{\expCfgNc}{$2.7 \cdot 10^{4}$}
+\newcommand{\expCfgTokc}{0.07}
+\newcommand{\expCfgConc}{0.52}
+\newcommand{\expCfgMapc}{2.612}
+\newcommand{\expCfgFullc}{2.572}
+\newcommand{\expCfgLamc}{0.05}
+\newcommand{\expCfgRatioc}{0.1}
+\newcommand{\expCfgSteps}{12000}
+\newcommand{\expMmToka}{0.365, 0.455, 0.482, 0.494}
+\newcommand{\expMmWitha}{0.2182, 0.1854, 0.1627}
+\newcommand{\expMmWithouta}{0.2347, 0.1963, 0.1705}
+\newcommand{\expMmSixa}{0.2227}
+\newcommand{\expMmSixBacka}{0.2329}
+\newcommand{\expMmSixNca}{0.0}
+\newcommand{\expMmFourAbsenta}{0.2435}
+\newcommand{\expMmFourObsa}{0.2051}
+\newcommand{\expMmTokb}{0.620, 0.624, 0.628, 0.626}
+\newcommand{\expMmWithb}{0.0268, 0.0151, 0.0117}
+\newcommand{\expMmWithoutb}{0.0230, 0.0139, 0.0111}
+\newcommand{\expMmSixb}{0.0207}
+\newcommand{\expMmSixBackb}{0.0420}
+\newcommand{\expMmSixNcb}{7.8}
+\newcommand{\expMmFourAbsentb}{0.0694}
+\newcommand{\expMmFourObsb}{0.0269}
+\newcommand{\expMmNew}{712}
+\newcommand{\expMmOld}{1640}
+\newcommand{\expMmSixRef}{0.0162}
+\newcommand{\expMmSixMean}{0.395}
+\newcommand{\expBbatch}{32}
+\newcommand{\expBetaZero}{0.5}
+\newcommand{\expBtZero}{1000}
+\newcommand{\expBcap}{500}
+\newcommand{\expSwRhoMaxb}{0.74}
+\newcommand{\expSwRhoDatab}{0.81}
+\newcommand{\expBoneRhoDataMax}{0.48}
+\newcommand{\expSwLcMin}{2.72}
+\newcommand{\expSwLcMax}{4.58}
+\newcommand{\expPolSteps}{300}
+\newcommand{\expPolA}{2.5499}
+\newcommand{\expPolB}{2.5461}
+\newcommand{\expPolC}{2.5544}
+\newcommand{\expPolTestA}{2.510}
+\newcommand{\expPolTestC}{2.524}
+\newcommand{\expPolRaw}{0.132}
+\newcommand{\expPolResc}{0.0003}
+\newcommand{\expPolAt}{100}
+\newcommand{\expRhoKa}{0.12, 0.23, 0.35}
+\newcommand{\expRhoKaAll}{0.44}
+\newcommand{\expRhoKc}{0.27, 0.52, 0.76}
+\newcommand{\expRhoKcAll}{1.00}
+\newcommand{\expRhoKcAllMax}{1.31}
+\newcommand{\expRhoKcMax}{0.97}
+\newcommand{\expCoverSim}{6.67}
+\newcommand{\expCountReps}{200}
+\newcommand{\expShNcC}{2.1}
+\newcommand{\expShNcP}{24.3}
+\newcommand{\expShEval}{200}
+\newcommand{\expShCorr}{$-0.55$}
+\newcommand{\expShLinks}{10.3}
+\newcommand{\expMmTokOnlya}{0.270}
+\newcommand{\expMmOneAbsenta}{0.1627}
+\newcommand{\expMmOneFreea}{0.1748}
+\newcommand{\expMmNcToka}{0.0}
+\newcommand{\expMmNcSixa}{0.0}
+\newcommand{\expMmSixOneOlda}{0.2347}
+\newcommand{\expMmTokOnlyb}{0.209}
+\newcommand{\expMmOneAbsentb}{0.0117}
+\newcommand{\expMmOneFreeb}{0.0138}
+\newcommand{\expMmNcTokb}{7.8}
+\newcommand{\expMmNcSixb}{0.2}
+\newcommand{\expMmSixOneOldb}{0.0230}
+\newcommand{\expCfgLinksc}{7.6}
+% <<< END numbers of the experiments
+
+\begin{document}
+
+% ====================================================================== title
+\noindent
+\begin{center}
+\textbf{ARCHITECTURAL DESIGNS FOR OMNI-INTELLIGENCE 2}\newline
+[ALI NAJIB] CORE FILE: CREATION: CONSTRUCTION-CYCLE 3
+\end{center}
+
+\textit{The evolution of the current script follows stages of attempts at solving the problem of stochastic gradient descent-convergence, through the convergence of a pre-algorithm in the form of the fixed-point iteration. As we shall see, there is an exact solution to this problem, and we specify this solution exactly. It is, however, not known to us how far the solution generalizes in the direction of the form of trees that compose the Deep Learning Star-System. The latter shall be granted the name Super Deep Neural Crystal. We introduce the abbreviation SDNC for Super Deep Neural Crystal, transcrystallization for the transfiguration of SDNC's, LOOM for large omni-observant model, and OAGSI for omni-observant artificial general super intelligence. The latter is but a name for the models under consideration.}
+
+\textit{The questions that the notes leave open are answered where they arise, in paragraphs marked} \textbf{Answer.}\textit{, and in the sections that follow the third attempt. In short: the exact solution generalizes to every form of tree (Theorem~\ref{thm:form}); stochastic gradient descent converges under the gradients of full interdependence when the model equations, with a part of the data-nodes held at their observations, are a contraction and the variables are their solutions (Theorem~\ref{thm:sgd}), it does not when the observations are substituted for all variables at once (Proposition~\ref{prop:literal}), and the contraction has a price in accuracy (Proposition~\ref{prop:price}); the architecture of the LOOM and of the OAGSI follows from five requirements (Propositions~\ref{prop:loom} and~\ref{prop:oagsi}); the neural networks that are trained under transcrystallization are counted (Theorem~\ref{thm:count}); and generalizability through multimodality is accounted for (Theorem~\ref{thm:multi}). The last section reports the experiments.}
+
+% ====================================================================== ATTEMPT ONE
+\heading{ATTEMPT ONE TOWARDS CONVERGENCE}
+
+The problem of non-satisfaction of the assumption of convergence of fixed-point iteration can be resolved through less abundance of dependence between all observations. If, e.g., the aim is to infer $\bx_5$ from $\bx_1, \bx_2, \bx_3, \bx_4$, then let, e.g.
+\begin{equation}\label{eq:x5}
+\bx_5 = \bx_5(\bx_1, \bx_2, \bx_3, \bx_4, \bM_{12}, \bM_{13}, \bM_{14}, \bM_{15}, \dots)
+\end{equation}
+and $\bx_1 = \bx_1$, $\bx_2 = \bx_2$, $\bx_3 = \bx_3$, $\bx_4 = \bx_4$. This assumes full independence between $\bx_1$, $\bx_2$, $\bx_3$, and $\bx_4$.
+% NOTEBOOK p.1 writes x_5 = x_5(x_1, x_2, x_3, x_4; M_1, M_2, M_3, M_4).
+% NOTEBOOK p.1 has dx_5/dM_j at the left of the next display; the typed text has dx_s/dM_j, which is kept:
+%   the display holds for whichever data-node s is the one that is inferred.
+
+It should be mentioned that we define the function $\sigma' : \R^n \to \R^m$ by $x \mapsto \frac{\partial \sigma}{\partial x}$. By tweaking the extent of dependence between $\bx_1$, $\bx_2$, $\bx_3$ and $\bx_4$, we may arrive at the derivative of the system of equations defined by
+\begin{equation*}
+\dd{\bx_s}{\bM_j} = \sigma^{'}_{\bM_j}\left(\bigoplus_{i=1}^4 \bM_i \bx_i\right) \cdot \frac{\partial}{\partial \bM_j}\left(\bigoplus_{i=1}^4 \bM_i \bx_i\right)
+\end{equation*}
+which can be forced to be lower than 1, by the scaling of a proper activation function $\sigma$. Note that we denote by $\sigma$ any activation function, which might not be the sigmoid activation function. Also note that the $\oplus$-operator here denotes concatenation, and nothing else. Hence, we note the factor of multiplication in the latter equation. This means that a proper algorithm for training towards the parameter matrices $\{\bM\}$ is the following. In pseudocode, let $\bM := \{\bM_{ij}\}_{i,j=1}^5$, and let
+\begin{align*}
+\bx_5 &= \bx_5(\bx_1, \bx_2, \bx_3, \bx_4, \bM) \\
+\bx_4 &= \bx_4(\bx_1, \bx_2, \bx_3, \bx_5, \bM) \\
+\bx_3 &= \bx_3(\bx_1, \bx_2, \bx_5, \bx_4, \bM) \\
+\bx_2 &= \bx_2(\bx_1, \bx_5, \bx_3, \bx_4, \bM) \\
+\bx_1 &= \bx_1(\bx_5, \bx_2, \bx_3, \bx_4, \bM).
+\end{align*}
+and note that, since $\oplus$, in this case, denotes concatenation (in later application it might denote addition and normalization),
+% CORRECTED: the typed text ends this display with "M_5 dx_5(M)/dM_j"; the notebook (p.2) has M_4 dx_4(M)/dM_j.
+\begin{equation*}
+\dd{\bx_5}{\bM_j} = \sigma^{'}_{\bM_j}\left(\bigoplus_{i=1}^4 \bM_i \bx_i\right) \cdot \left(\bM_1 \dd{\bx_1(\bM)}{\bM_j} \oplus \bM_2 \dd{\bx_2(\bM)}{\bM_j} \oplus \bM_3 \dd{\bx_3(\bM)}{\bM_j} \oplus \bM_4 \dd{\bx_4(\bM)}{\bM_j}\right)
+\end{equation*}
+We seek for convergence in Fixed-point iteration. One condition for this is that the derivative of $f$ in $x = f(x)$ is in some norm smaller than 1. Hence do we propose the following simple algorithm. The first step reads as follows. If
+\begin{equation*}
+\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_1 > \bI_{\dim(\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_1)}
+\end{equation*}
+then restart the iteration and set, e.g., activation function $\sigma$ to a lower value via some lower scalar constant $\alpha$. E.g., this makes sense if $\sigma(x) := \relu(x) := \max(0, \alpha x)$. Hence, set $\alpha$ lower since $\sigma'(x) = \alpha$. If the latter condition is not satisfied, i.e. 'otherwise', then: if
+\begin{equation*}
+\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_2 > \bI_{\dim(\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_2)}
+\end{equation*}
+then restart iteration and set a lower $\alpha$. Else, if
+% NOTEBOOK p.3 says at this place "set higher alpha", with "higher" struck out and replaced by "lower" at its first occurrence.
+\begin{equation*}
+\sigma'(\bigoplus_{i=1}^4 \bM_i\bx_i)\bM_3 > \bI_{\dim(\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_3)}
+\end{equation*}
+then restart iteration and set $\alpha$ lower. Else, if
+\begin{equation*}
+\sigma'(\bigoplus_{i=1}^4 \bM_i\bx_i)\bM_4 > \bI_{\dim(\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_4)}
+\end{equation*}
+% CORRECTED: the typed text omits the consequence of the fourth test; the notebook (p.4) has "then set alpha in sigma_alpha(x) lower".
+% NOTEBOOK p.4: a margin note with an arrow towards M_4 reads "the trained parameter".
+then restart iteration and set $\alpha$ lower. Else, continue.
+
+% NOTEBOOK p.4 ends this algorithm with "Thus have we one solution for DLCosmos!"
+Continue Fixed point iteration of Cross-DL derivatives until convergence. Continue the above algorithm for each $\bx$, and each $\bM$ in $\frac{\partial \bx}{\partial \bM}$. The crux of the above algorithm lies in the multiplicity of $\sigma'$ in the above equations, and this is essentially the chain rule. This might bring rise to one solution for the DLCosmos, albeit a very inefficient one. Another solution might lie in the construction of a specific activation function, but this is highly difficult and breaks some laws.
+
+Can we predict $\alpha$? This is indeed possible. We can sense some intuition on the value of $\bM_k$ and thereby see that $\sigma'(\bigoplus_{i=1}^4 \bM_i\bx_i)$ does not have to be all that low for $\sigma'(\bigoplus_{i=1}^4 \bM_i\bx_i)$ to reach $\bI_{\dim(\sigma'\left(\bigoplus_{i=1}^4 \bM_i\bx_i\right)\bM_k)}$.
+
+\answer The value of $\alpha$ can be predicted exactly, and no restart is needed. An inequality between a matrix and $\bI$ has to be read in a norm, as the second attempt does: $\sigma'(\cdot)\bM_k > \bI$ stands for $||\sigma'(\cdot)\bM_k|| \geq 1$. Take for $||\cdot||_\infty$ the largest absolute row sum. Since $\oplus$ is concatenation, every row of the matrix $\sigma'(\bigoplus_{i=1}^4 \bM_i\bx_i) \cdot \diag(\bM_1, \dots, \bM_4)$ consists of one row of one single matrix $\bM_k$, multiplied by one value of $\sigma'$. For $\sigma(x) = \max(0, \alpha x)$ that value is $\alpha$ or $0$. Hence
+\begin{equation}\label{eq:alpha}
+\begin{gathered}
+\Big|\Big|\sigma'\Big(\bigoplus_{i=1}^4 \bM_i\bx_i\Big) \cdot \diag(\bM_1, \dots, \bM_4)\Big|\Big|_\infty \leq \alpha \cdot \max_k ||\bM_k||_\infty, \\
+\text{so take}\qquad \alpha := \frac{\kappa}{\max_k ||\bM_k||_\infty}
+\end{gathered}
+\end{equation}
+for a chosen $\kappa \in (0,1)$. With this $\alpha$ all four tests are passed at once, for all $\bx$, and the loop above ends after its first pass. The bound does not depend on the number of data-nodes; Lemma~\ref{lem:gain} extends it to every level. It is sufficient and not necessary: in the experiments at the end of this file fixed-point iteration still converges, in the median, for a slope that is \expAlphaRatio{} times as large, and crystals that were trained under the bound were less accurate there than crystals for which the spectral radius alone stayed below $1$.
+
+% CORRECTED: the notebook (p.5) and the typed text both have "deter the determination"; read as "defer".
+A ReLu might already determine exactly how to reach convergence, but we can also defer the determination of convergence speeds to a hyperparametric DRL. Use known activation functions to start with. We require supercomputers for this purpose.
+% NOTEBOOK p.5 continues: "This seems really easy, and now, it is." and "DLCosmos is now fully functional!!!"
+
+% NOTEBOOK p.6 (not in the typed text): "Econometrics and Actuarial Science function towards added functionality
+% of Creation. Pay good attention and score very high!!!  All technology from Econometrics and Actuarial Science is
+% directly relevant. Build the mathematics of Creation!!!  Continue writing Creation whilst studying.  We can use
+% ordinary CNN towards inference through D_f  [sketch of three funnels (I), (II), (III)]  Adapt models, and
+% reconfigure upon every iteration."   D_f is written with a calligraphic D, as in FP and WORMPROPAGATION, where
+% it denotes the encounter of interest that is composed of the data-nodes, D_f = D_1 (+) ... (+) D_6.
+All technology from Econometrics and Actuarial Science is directly relevant. We can use ordinary CNN towards inference through $\mathcal{D}_f$,
+\begin{center}
+\begin{tikzpicture}[scale=0.72, line width=0.5pt, line cap=round, line join=round]
+  % three funnels of decreasing size, traced from the six pen strokes on p.6 of the notebook
+  \draw (0.67,4.72)--(1.23,4.14)--(3.30,4.07);   \draw (0.14,0.22)--(1.03,1.57)--(3.16,1.44);   % (I)
+  \draw (4.16,4.23)--(4.60,3.44)--(6.24,3.37);   \draw (4.10,1.40)--(4.60,2.15)--(6.11,2.20);   % (II)
+  \draw (6.90,3.97)--(7.62,3.15)--(8.31,3.12);   \draw (7.04,1.85)--(7.39,2.60)--(8.59,2.59);   % (III)
+  \node at (1.45,-0.30) {(I)};  \node at (4.72,-0.43) {(II)};  \node at (7.80,-0.35) {(III)};
+\end{tikzpicture}
+\end{center}
+adapt models, and reconfigure upon every iteration.
+
+\answer These remarks are taken up below. A system in which every variable stands at the left of its own equation and at the right of the others is, in Econometrics, a system of simultaneous equations, and the words exogenous and endogenous of the third attempt are its vocabulary; equation \eqref{eq:x5} is the special case in which $\bx_5$ is the only endogenous variable, and for it the estimating equations contain no fixed-point problem at all (see \eqref{eq:split} and the lines that follow \eqref{eq:splitsol}). The ordinary CNN is the tree that reads a data-node of images into the crystal; the section on multimodality gives it its place. The three sketches are read as three networks of decreasing size, one after the other: the reconfiguration of the networks upon every iteration is the transcrystallization of the abstract, and Theorem~\ref{thm:count} counts the networks that it trains.
+
+% ====================================================================== ATTEMPT TWO
+\heading{ATTEMPT TWO TOWARDS CONVERGENCE}
+
+The DLCosmos functions through Reinforcement Deep Learning. The fixed point iteration algorithm, aforementioned, functions as follows. For $n \in \N$, we have $x_{n+1} = f(x_n)$, where $x_n, x_{n+1} \in \R^n$ and $f$ maps from $\R^n$ to $\R^n$. So the algorithm reads as follows.
+\begin{equation*}
+\text{Repeat until convergence:}
+\begin{cases}
+x^* \leftarrow f(x) \\
+x \leftarrow x^*.
+\end{cases}
+\end{equation*}
+Convergence means $d(x, x^*) < \epsilon$ for some $\epsilon > 0$ small.
+
+Let $x^c$ denote a point of convergence, a fixed point. We need that $||Df(x^c)|| < 1$. We can vary $x_0$ to get to $x^c$. Hence, locally, $||Df(x^c)|| < 1$. This does not exclude the possibility that $||Df(x_0)|| > 1$. Since
+\begin{equation*}
+\dd{\bx_s}{\bM_j} = \sigma'\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \frac{\partial}{\partial \bM_j}\left(\bigoplus_{i=1}^n \bM_i \bx_i\right).
+\end{equation*}
+Denote by $\sigma_s$ the activation reserved for the forward propagation equation of the latter equation. We can easily set $\alpha$ in $\sigma_s(\bx) := \relu_{\alpha_s}(\bx) = \max\{\alpha_s \bx, 0\}$. We are going to be highly informal in the following lines of reasoning, and in the rest of this attempt of convergence. Beware hereof. We need that $\alpha_s \bM_k < \bI_n$, for $k = 1, 2, \dots, n$. Hence take $\alpha_s := (\bM_k^*)^{-1} := (\bM_k + \epsilon)^{-1}$.
+
+In general we need
+\begin{equation*}
+\sigma'(\bigoplus_{i=1}^n \bM_i \bx_i)\bM_k < \bI_\ell.
+\end{equation*}
+If the activation is what determines convergence, how do we choose $\sigma : \R^n \to \R^n$?
+\begin{align*}
+& \sigma'\left(\bigoplus_{i=1}^n \bM_i \bx_i\right)\bM_k < \bI_\ell \\
+& \iff \sigma'\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) < \bI_\ell \cdot (\bM_k + \epsilon)^{-1} \\
+& \iff \sigma\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) < \int \cdots \int \bI_\ell \cdot (\bM_k + \epsilon)^{-1} d\bx_1 \dots d\bx_n \\
+& \iff \sigma(\bx^*) = \sigma\left(\bigoplus_{i=1}^n \bM_i \left(\bM_i^{-1}\bx_i^*\right)\right) < \int \cdots \int \bI_\ell \cdot (\bM_k + \epsilon)^{-1} d\bx_1 \dots d\bx_n \Big|_{\bx_i = \bM_i^{-1}\bx_i^*}.
+\end{align*}
+This is to say that
+\begin{equation*}
+\sigma(\hat{\bx}) := \int \cdots \int \bI_\ell \cdot (\bM_k + \epsilon)^{-1} d\bx_1 \dots d\bx_n \Big|_{\bx_i = \bM_i^{-1}\hat{\bx}_i} - \epsilon,
+\end{equation*}
+for some small
+\begin{equation*}
+0 < \epsilon < \int \cdots \int \bI_\ell \cdot (\bM_k + \epsilon)^{-1} d\bx_1 \dots d\bx_n \Big|_{\bx_i = \bM_i^{-1}\hat{\bx}_i}
+\end{equation*}
+would solve the fixed point iteration. And hence the full LOOM, Omni-Observant Artificial General Super Intelligence, etc.
+% NOTEBOOK p.8 has the substitution x_i = M_i \hat{x}_i in this definition and closes it with a box; it then says
+% "This solves fixed point iteration. And hence the full LOOM, OAGSI, etc."
+
+\answer Read in the norm $||\cdot||_\infty$ of \eqref{eq:alpha}, the chain above is sound in the following form. The first two lines ask for an activation whose derivative is bounded by the constant $(\max_k ||\bM_k||_\infty + \epsilon)^{-1}$. Integrating a constant bound on $\sigma'$ gives a linear bound on $\sigma$, and the activation that attains it is $\sigma(x) = (\max_k ||\bM_k||_\infty + \epsilon)^{-1} x$ on its active side, which is the ReLu with the slope $\alpha$ of \eqref{eq:alpha}. So the integral does not produce a new activation function: it produces the steepest admissible one, and every activation with $\sup |\sigma'| \leq \alpha$ is admissible as well. This agrees with what follows in the notes, that the choice at the border of the condition gives the slowest convergence.
+
+For any given activation function $\sigma : \R^n \to \R^n$, the parameters might be chosen as follows. And this a convergence rate at the border of the convergence condition, which certainly does not guarantee fast convergence. In fact does the below option provide $\sigma$ with the slowest rate of convergence in the fixed point iteration algorithm. It is interesting to study this, as it might be smart to know what not to do in aiming for convergence in fixed point iteration. Hence, choose the parameters as follows, e.g.,
+\begin{align*}
+& \sup\nolimits_{\bM_k \in \{\bM_i\}_{i \in \{1, \dots n\}}} \sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \bM_k < \bI_n \\
+& \iff \sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \sup\nolimits_{\bM_k \in \{\bM_i\}_{i \in \{1, \dots n\}}} \bM_k < \bI_n.
+\end{align*}
+Be sure to choose $\theta$ so that the latter equation holds. I.e. suppose, for some $\theta \in \R^k$
+% CORRECTED: the typed text has "sigma'_theta(...) \cdot < I_n (M_j + eps)"; the notebook (p.9, line (**)) has (M_j + eps)^{-1}.
+% CORRECTED: the typed text has M_k in the first line and M_j in the second; the notebook (p.9) has M_j in both.
+% NOTEBOOK p.9 tags these two lines (*) and (**), writes theta in R^p with an arrow over theta, tags the norm
+% condition below (I), and closes the page with "This completes LOOM."
+\begin{align*}
+& \sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \bM_j < \bI_n \\
+& \iff \sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) < \bI_n (\bM_j + \epsilon)^{-1}.
+\end{align*}
+Then, choose this $\theta$.
+
+In more mathematically precise terms, we note that the $\oplus$-operator is, in this case, nothing other than the concatenation operator, often denoted by a semicolon. We proceed as follows. Choose $\theta$ so that the following holds.
+\begin{equation}\label{eq:I}
+||\sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \diag\left(\bM_1, \dots, \bM_n\right)|| < 1
+\end{equation}
+For $\sigma = \relu$, this translates to
+\begin{equation*}
+\sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) = \alpha
+\end{equation*}
+for $\bigoplus_{i=1}^n \bM_i \bx_i > 0$. This implies that
+\begin{equation*}
+||\alpha \cdot \diag\left(\bM_1, \dots, \bM_n\right)|| < 1,
+\end{equation*}
+hence choose, e.g., $\alpha := (\diag(\bM_1, \dots, \bM_n) + \epsilon)^{-1}$ for some small $\epsilon > 0$. For $\bigoplus_{i=1}^n \bM_i \bx_i < 0$, we have $\sigma'_\theta(\bigoplus_{i=1}^n \bM_i \bx_i) = 0$. Hence, choose
+% CORRECTED: the typed text has "max{0, diag(M_1, ..., M_n + eps)^{-1}}" (misplaced parenthesis).
+\begin{equation*}
+\alpha := \max\{0, \left(\diag\left(\bM_1, \dots, \bM_n\right) + \epsilon\right)^{-1}\}.
+\end{equation*}
+Since $\alpha$ is a scalar, $(\diag(\bM_1, \dots, \bM_n) + \epsilon)^{-1}$ is to be read as $(||\diag(\bM_1, \dots, \bM_n)|| + \epsilon)^{-1}$; in the norm $||\cdot||_\infty$ this is \eqref{eq:alpha} with $\kappa = \max_k||\bM_k||_\infty/(\max_k||\bM_k||_\infty + \epsilon)$, because $||\diag(\bM_1, \dots, \bM_n)||_\infty = \max_k ||\bM_k||_\infty$.
+
+For general $\sigma$ we build an algorithm to solve the convergence-problem of fixed point iteration. First, however, do we specify the solution for $\sigma(x) = (1 + \exp(-x))^{-\alpha}$ for some $\alpha > 0$ and $x \in \R^n$. Then,
+% CORRECTED: the typed text has sigma(x) = (1 + exp(-x)^{-alpha}).
+% In the typed text this display is one line that runs 56pt into the margin; it is set in two lines here.
+\begin{align*}
+& \Big|\Big|\sigma_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \diag\left(\bM_1, \dots, \bM_n\right)\Big|\Big| \\
+& = \Big|\Big|\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)\right)^{-\alpha} \cdot \diag\left(\bM_1, \dots, \bM_n\right)\Big|\Big|.
+\end{align*}
+How to choose $\alpha$? We can choose $\alpha$ such that
+% NOTEBOOK p.10 writes "sup" where the typed text has "arg sup", and defines the norm below by "|| . || := prod | . |".
+\begin{align*}
+& \arg\sup\nolimits_{\alpha > 0} \Big|\Big|\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)\right)^{-\alpha} \cdot \diag\left(\bM_1, \dots, \bM_n\right)\Big|\Big| \\
+& \text{such that } \Big|\Big|\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)\right)^{-\alpha} \cdot \diag\left(\bM_1, \dots, \bM_n\right)\Big|\Big| < 1.
+\end{align*}
+This gives an estimator for $\alpha$ that is an implicit function of $\{\bx_i\}_i$ and $\{\bM_i\}_i$. Suppose e.g. $\{\bM_i\}_i > 0$ and the norm $||\cdot||$ is defined so that
+\begin{align*}
+& \Big|\Big|\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)\right)^{-\alpha} \cdot \diag\left(\bM_1, \dots, \bM_n\right)\Big|\Big| \\
+& = \prod \Big|\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)\right)^{-\alpha} \cdot \diag\left(\bM_1, \dots, \bM_n\right)\Big| < 1.
+\end{align*}
+We can, here, solve for $\alpha$ numerically. An analytical solution is also possible, however. We obtain
+% CORRECTED: the notes (typed text and the boxed formula of notebook p.11) have the sum of the entries
+% (diag(M_1,...,M_n))_{ij} at the right; taking the logarithm of the product gives the sum of their logarithms.
+\begin{equation*}
+-\alpha \sum_i \sum_j \log\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)_j\right) < -\sum_i \sum_j \log \left(\diag\left(\bM_1, \dots, \bM_n\right)\right)_{ij}
+\end{equation*}
+This gives
+\begin{equation*}
+\alpha > \frac{\sum_i \sum_j \log \left(\diag\left(\bM_1, \dots, \bM_n\right)\right)_{ij}}{\sum_i \sum_j \log\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)_j\right)},
+\end{equation*}
+and so a possible solution for $\alpha$ is
+\begin{equation*}
+\alpha = \frac{\sum_i \sum_j \log \left(\diag\left(\bM_1, \dots, \bM_n\right)\right)_{ij}}{\sum_i \sum_j \log\left(1 + \exp\left(-\bigoplus_{i=1}^n \bM_i \bx_i\right)_j\right)} + \epsilon,
+\end{equation*}
+for some $\epsilon > 0$.
+
+\answer Two corrections make this paragraph exact. First, the logarithm of the product of the entries is the sum of their logarithms, so that the right-hand side carries $\log(\diag(\bM_1, \dots, \bM_n))_{ij}$, summed over the non-zero entries; the notes carry the entries themselves. Second, the condition \eqref{eq:I} is a condition on the derivative $\sigma'_\theta$, whereas the display above is written for $\sigma_\theta$. For $\sigma_\alpha(x) = (1 + \exp(-x))^{-\alpha}$ the derivative is $\sigma_\alpha'(x) = \alpha \exp(-x)(1 + \exp(-x))^{-\alpha - 1}$, which is largest at $\exp(-x) = 1/\alpha$, where
+\begin{equation}\label{eq:sigmoidalpha}
+\sup_x \sigma_\alpha'(x) = \left(\frac{\alpha}{\alpha + 1}\right)^{\alpha + 1} < \frac{1}{e}.
+\end{equation}
+This supremum increases with $\alpha$, from $0$ to $1/e$; for the sigmoid, $\alpha = 1$, it is $1/4$. By the argument that led to \eqref{eq:alpha}, the condition \eqref{eq:I} therefore holds in the norm $||\cdot||_\infty$, for all $\bx$, as soon as $(\alpha/(\alpha+1))^{\alpha+1} \cdot \max_k||\bM_k||_\infty < 1$: for every $\alpha > 0$ when $\max_k ||\bM_k||_\infty \leq e$, and otherwise for every $\alpha$ below the unique root of $(\alpha/(\alpha+1))^{\alpha+1} = 1/\max_k||\bM_k||_\infty$. This $\alpha$ is no longer an implicit function of $\{\bx_i\}_i$.
+
+Now comes the general case. For now does Large-Omni-Observant Model training occur in three stages,
+% NOTEBOOK p.11: "For now, except for sigma := ReLu, does LOOM-training occur in three stages"; a brace labelled 1*
+% groups stages 1 and 2, and stage 3 says "do we re-run step 1*".
+% CORRECTED: stage 1 is written with sigma_theta in the notes; the condition is (I), on sigma'_theta.
+\begin{enumerate}
+\item solve numerically for $\theta$ in $||\sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \diag\left(\bM_1, \dots, \bM_n\right)|| < 1$.
+\item Solve numerically, using fixed point iteration, for $\frac{\partial \bx_s}{\partial \bM_j}$ using
+\begin{equation*}
+\dd{\bx_s}{\bM_j} = \sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \frac{\partial}{\partial \bM_j}\left(\bigoplus_{i=1}^n \bM_i \bx_i\right).
+\end{equation*}
+\item Update $\{\bM_i\}$ and resample $\{\bx_i\}$ through Stochastic Gradient Descent. For each weight-update step in SGD, do we re-run step 1 and step 2. This makes training the Large Omni-Observant Model highly demanding, although theoretically possible. I wonder whether this device would get us to an alternative universe, or open up some wormhole above Amsterdam.
+
+Try WormPropagation, then steps 1 to 3 with $\sigma = \relu$, then try steps 1 to 3 with $\sigma$ general.
+\end{enumerate}
+
+Let $f : \R^n \to \R^n$ be the fixed point iterator that operates as
+\begin{equation*}
+\text{Repeat until convergence:}
+\begin{cases}
+x^* \leftarrow f(x) \\
+x \leftarrow x^*.
+\end{cases}
+\end{equation*}
+Compute $\rho(Df_\theta(x^c))$ using the Rayleigh quotient in fixed point iteration.
+% CORRECTED: the typed text writes [Df_theta(x^c)]^k in the numerator (the notebook, p.12, has a subscript k); the
+% Rayleigh quotient of x_k carries the matrix itself.
+\begin{equation*}
+\rho(Df_\theta(x^c)) \approx \frac{\bx_k^\top [Df_\theta(x^c)] \bx_k}{\bx_k^\top \bx_k}
+\end{equation*}
+with $\bx_k := [Df_\theta(x^c)]^k \bx_0$ and $\bx_0 = \bone$ (the vector filled with ones and only ones), for $\theta \in \{t_0, t_1, t_2, \dots, t_n\}$. Approximate $\bx^c$ via the previous estimate of $\{\frac{\partial \bx_s}{\partial \bM_j}\}_{s,j}$. For its first estimate ${}^0\bx^c$, estimate ${}^0\bx^c$ by $f_\theta(\bx)$ defined through $\sigma = \relu \approx (\bM_k + \epsilon)^{-1}$.
+
+The large omni-observance algorithm.
+
+% NOTEBOOK p.13 sets x^c := 0 at this place, writes b_0 = [1 1 1]^T, and "identically 0" for mu_1. The sentence
+% "There might be something wrong here ..." is in the typed text only.
+Choose the point of convergence ${}^0\bx^c$ for $f : \R^n \to \R^n$ defined by the derivative-estimating equations. Note that
+\begin{equation*}
+D_{\bM_x} f = \sigma''_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \left(\bigoplus_{i=1}^n (\bM)_i \dd{\bx_i}{\bM_x}\right) \cdot \diag\left(\begin{bmatrix} \{\bM_i\} & \varnothing \\ \varnothing & \{\bM_j\} \end{bmatrix}\right).
+\end{equation*}
+This implies that
+\begin{equation*}
+D_{\bM_x} f \Big|_{\left\{\frac{\partial \bx_i}{\partial \bM_x} = \bzero\right\}} = 0
+\end{equation*}
+for all $\theta \in \R^k$. Hence take an arbitrary but reasonable $\theta \in \R^k$ for $\sigma$ and start the first iteration, e.g., as follows
+\begin{enumerate}
+\item Let $\bb_0 = \bone$, and $\mu_0 = 200$.
+\item Let $\bb_1 = \frac{\left(D_{\bM_x} f^0 - \mu_0 \bI\right)^{-1} \bb_0}{||(D_{\bM_x} f^0 - \mu_0 \bI)^{-1} \bb_0||}$.
+\item Compute
+\begin{equation*}
+\mu_1 = \frac{\bb_1^\top D_{\bM_x} f^0 \bb_1}{\bb_1^\top \bb_1} = 0
+\end{equation*}
+\end{enumerate}
+This gives $\mu_i = 0$ for all $i \in \N$, hence $\lambda_1 \approx 0$. There might be something wrong here, perhaps in the explicit form of our rudimentary model that gives easy expressions for the largest eigenvalue.
+
+\answer Something is wrong, and it is the matrix. The fixed point iterator of the derivative-estimating equations maps the derivatives $\frac{\partial \bx}{\partial \bM}$ to $\sigma'_\theta(\bigoplus_{i=1}^n \bM_i\bx_i) \cdot (\bigoplus_{i=1}^n \bM_i \frac{\partial \bx_i}{\partial \bM})$ plus a term that is free of them. It is affine in the derivatives, and its Jacobian with respect to them is the matrix of \eqref{eq:I},
+\begin{equation*}
+Df = \sigma'_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \diag\left(\bM_1, \dots, \bM_n\right),
+\end{equation*}
+which contains $\sigma'$ and not $\sigma''$, and which does not vanish where the derivatives vanish. The expression with $\sigma''$ is the derivative of the same iterator with respect to the variables $\bx$; it multiplies the derivatives, belongs to the second derivatives of $\bx$ with respect to $\bM$, and says nothing on the convergence of the iteration. With the correct matrix, $\mu_1$ is in general not zero, and the steps that follow in the notes are to be read with $Df$ in the place of $D_{\bM_x}f^{n+1}$. Three further remarks. The matrix $Df$ is not symmetric, so that Rayleigh-quotient iteration converges to an eigenvalue near the Rayleigh quotient of its initial vector, which need not be the eigenvalue of largest modulus, and that eigenvalue can be complex: in the experiments at the end of this file it was complex in \expRQIcomplex{} per cent of \expRQIn{} cases, and five steps from $\mu_0 = 200$ came within one per cent of it in \expRQIhit{} of them. The estimate $||[Df]^k\bx_0||^{1/k}$ is the safer one. Neither is needed, since $\rho(Df) \leq ||Df||_\infty$, and \eqref{eq:alpha} bounds the latter without any iteration. Finally, a crystal in which no variable is held at an observation has, under \eqref{eq:I}, a state that does not depend on the data at all (Proposition~\ref{prop:nodata}); this too produces derivatives that are identically zero.
+
+Hence we generalize further. After iteration 1, collect point of convergence $\left\{\frac{\partial \bx}{\partial \bM}\right\}$ in $\left\{\frac{\partial \tilde{\bx}}{\partial \bM}\right\}^n$. Now choose $\bx^c_{n+1} := \left\{\frac{\partial \tilde{\bx}}{\partial \bM}\right\}^n$, so that
+\begin{equation*}
+D_{\bM_x} f^{n+1} = \sigma''_\theta\left(\bigoplus_{i=1}^n \bM_i \bx_i\right) \cdot \left(\bigoplus_{i=1}^n (\bM)_i \dd{\tilde{\bx}_i}{\bM_x}\right) \cdot \diag\left(\begin{bmatrix} \{\bM_i\} & \varnothing \\ \varnothing & \{\bM_j\} \end{bmatrix}\right) \neq 0.
+\end{equation*}
+For this $\theta \in \R^k$, calculate $\lambda_1$, the greatest eigenvalue of $D_{\bM_x} f^{n+1}$:
+\begin{enumerate}
+\item Let $\bb_0 = \bone$, and $\mu_0 = 200$.
+\item Let $\bb_{i+1} = \frac{\left(D_{\bM_x} f^{n+1} - \mu_i \bI\right)^{-1} \bb_i}{||(D_{\bM_x} f^{n+1} - \mu_i \bI)^{-1} \bb_i||}$.
+\item Compute
+\begin{equation*}
+\mu_{i+1} = \frac{\bb_{i+1}^\top D_{\bM_x} f^{n+1} \bb_{i+1}}{\bb_{i+1}^\top \bb_{i+1}}.
+\end{equation*}
+\end{enumerate}
+Next, $\hat{\lambda}_1 = \lim_{i \to \infty} \mu_{i+1} \approx \mu_5$. We know from experience from simulations that convergence happens very quickly.
+% NOTEBOOK p.14 writes b_0 = [1 1 1]^T, "(say) mu_5", "Tweak theta until hat-lambda_1 in [-1, 1]", and in the
+% margin "very fast convergence".
+
+Tweak $\theta \in \R^k$ until $\hat{\lambda}_1 \in (-1, 1)$. Then, with the resulting $\hat{\theta}$, continue iterating. Continue until Stochastic Gradient Descent convergence, and take as $\theta$ the final $\hat{\theta}$. This defines the Large Omni-Observant Model.
+
+For $x \approx 20$ we have that step 1 consumes almost $x$ iterations ($\approx \sqrt{x}$ Rayleigh-Quotient iterations), step 2 consumes almost $x$ iterations ($\approx x$ Fixed point iteration-iterations), and step 3 consumes almost $n = 1000$ iterations ($\approx n$ SGD-iterations). This gives a total amount of iterations amounting to approximately $x + nx$, or 20020 iterations, as compared to the $n = 1000$ iterations of a normal deep neural network. This completes this attempt at gaining convergence in training the large-omni-observant-model. Next comes the implementation. We abbreviate the sequence of algorithm used in training by RQI-FPI-SGD, standing for Rayleigh-Quotient-Iteration, Fixed-Point-Iteration, Stochastic-Gradient-Descent.
+% NOTEBOOK p.15: step 2 is counted as "(approx. x SS-iterations)"; "As compared to n = 1000 iteration of a normal DNN.
+% This completes the mathematical formulation of LOOM. Next comes the implementations. So, RQI-SS-SGD, or
+% RQI-FPI-SGD". SS is read as successive substitution, another name for Fixed-point iteration.
+
+% ====================================================================== ATTEMPT THREE
+\heading{ATTEMPT THREE TOWARDS CONVERGENCE}
+
+Let, again, $\sigma$ denote an arbitrary activation function, and let $\sigma'$ denote its derivative. We use the following notation.
+% CORRECTED: the typed list writes "x_D = x_B(...)" and has no line for x_F.
+\begin{align*}
+\bx_A &= \bx_A(\bx_B, \bx_C, \bx_D, \bx_E, \bx_F, \bx_G, \bM) \\
+\bx_B &= \bx_B(\bx_A, \bx_C, \bx_D, \bx_E, \bx_F, \bM) \\
+\bx_C &= \bx_C(\bx_A, \bx_B, \bx_D, \bx_E, \bx_F, \bx_H, \bM) \\
+\bx_D &= \bx_D(\bx_A, \bx_B, \bx_C, \bx_E, \bx_F, \bM) \\
+\bx_E &= \bx_E(\bx_A, \bx_B, \bx_C, \bx_D, \bx_F, \bx_I, \bM) \\
+\bx_F &= \bx_F(\bx_A, \bx_B, \bx_C, \bx_D, \bx_E, \bM) \\
+\bx_G &= \bx_G(\bx_A, \bM) \\
+\bx_H &= \bx_H(\bx_C, \bM) \\
+\bx_I &= \bx_I(\bx_E, \bM)
+\end{align*}
+Where
+% CORRECTED: the typed list has 31 matrices; M_FA, ..., M_FE occur in the equations and are added here (36 in all).
+\begin{align*}
+\bM = (&\bM_{AB}, \bM_{AC}, \bM_{AD}, \bM_{AE}, \bM_{AF}, \bM_{AG}, \\
+&\bM_{BA}, \bM_{BC}, \bM_{BD}, \bM_{BE}, \bM_{BF}, \\
+&\bM_{CA}, \bM_{CB}, \bM_{CD}, \bM_{CE}, \bM_{CF}, \bM_{CH}, \\
+&\bM_{DA}, \bM_{DB}, \bM_{DC}, \bM_{DE}, \bM_{DF}, \\
+&\bM_{EA}, \bM_{EB}, \bM_{EC}, \bM_{ED}, \bM_{EF}, \bM_{EI}, \\
+&\bM_{FA}, \bM_{FB}, \bM_{FC}, \bM_{FD}, \bM_{FE}, \\
+&\bM_{GA}, \bM_{HC}, \bM_{IE})
+\end{align*}
+
+We denote variable $\bx$ by $\bx(\bM)$ to emphasize dependence on the parameter matrices in $\bM$. We denote by $\oplus$ the row-concatenation operator. Observe closely the following estimating equation.
+\begin{align*}
+\dd{\bx_A(\bM)}{\bM_{DA}} &= \sigma'(\argA \\
+&\qquad \argAA) \cdot (\bM_{BA}\dd{\bx_B(\bM)}{\bM_{DA}} \\
+&\qquad \oplus\, \bM_{CA}\dd{\bx_C(\bM)}{\bM_{DA}} \oplus ([\bx_D(\bM)] + \bM_{DA}\dd{\bx_D(\bM)}{\bM_{DA}}) \oplus \bM_{GA}\dd{\bx_G(\bM)}{\bM_{DA}} \\
+&\qquad \oplus\, \bM_{EA}\dd{\bx_E(\bM)}{\bM_{DA}} \oplus \bM_{FA}\dd{\bx_F(\bM)}{\bM_{DA}}) \\
+&= \sigma'(\argA \\
+&\qquad \argAA) \cdot (\bM_{BA}\dd{\bx_B(\bM)}{\bM_{DA}} \\
+&\qquad \oplus\, \bM_{CA}\dd{\bx_C(\bM)}{\bM_{DA}} \oplus (\bM_{DA}\dd{\bx_D(\bM)}{\bM_{DA}}) \oplus \bM_{GA}\dd{\bx_G(\bM)}{\bM_{DA}} \\
+&\qquad \oplus\, \bM_{EA}\dd{\bx_E(\bM)}{\bM_{DA}} \oplus \bM_{FA}\dd{\bx_F(\bM)}{\bM_{DA}}) \\
+&\quad + \sigma'(\argA \\
+&\qquad \argAA) \cdot (\bzero \oplus \bzero \oplus [\bx_D(\bM)] \oplus \bzero \oplus \bzero \oplus \bzero) \\
+&=: \tilde{\bA}\tilde{\by} + \tilde{\bb}.
+\end{align*}
+where
+\begin{align*}
+\tilde{\bb} = \sigma'(&\argA \\
+&\argAA) \cdot (\bzero \oplus \bzero \oplus [\bx_D(\bM)] \oplus \bzero \oplus \bzero \oplus \bzero)
+\end{align*}
+and
+\begin{align*}
+\tilde{\bA} = \sigma'(&\argA \\
+&\argAA) \cdot \diag(\bM_{BA}, \bM_{CA}, \bM_{DA}, \bM_{GA}, \bM_{EA}, \bM_{FA})
+\end{align*}
+and
+\begin{equation*}
+\tilde{\by} = \left[\dd{\bx_B(\bM)}{\bM_{DA}} \oplus \dd{\bx_C(\bM)}{\bM_{DA}} \oplus \dd{\bx_D(\bM)}{\bM_{DA}} \oplus \dd{\bx_G(\bM)}{\bM_{DA}} \oplus \dd{\bx_E(\bM)}{\bM_{DA}} \oplus \dd{\bx_F(\bM)}{\bM_{DA}}\right]
+\end{equation*}
+and the matrix $\bzero$ is the matrix full of zero-entries.
+% NOTEBOOK p.16 writes this as "=: \tilde{A} x + \tilde{b}", then "Hence the equations become one of x := \tilde{A} x + \tilde{b}".
+% NOTEBOOK p.16 has [x_E(M)] in the vector \tilde{b}; the typed text has [x_D(M)], which is right, since the
+% derivative is taken with respect to M_DA.
+
+Hence the full system of estimating equations becomes one of the form
+\begin{equation*}
+\by = \bA\by + \bb,
+\end{equation*}
+where $\by$ is the matrix of all variable-derivatives $\frac{\partial \bx(\bM)}{\partial \bM_{S,ij}}$. It therefore contains $\tilde{\by}$, and on top of that all the other variables-derivatives. Suppose $\bI - \bA$ is invertible, then we can write
+% CORRECTED: the notes (typed text and notebook p.16) say "Suppose A is invertible"; the matrix that is inverted is I - A.
+\begin{equation*}
+\by = (\bI - \bA)^{-1}\bb,
+\end{equation*}
+where $\bb$ is non-zero, i.e. non-trivial. Hence $\by = (\bI - \bA)^{-1}\bb \neq \bzero$. Might there therefore even be a need for Fixed-point iteration? If all the possible forms that estimating equations can take can be written in the form $\by = \bA\by + \bb$, then the answer is no. The problem is that we do not know whether all the possible forms that estimating equations can take can be written in this form. The previous attempts at convergence provide a good back-up for the possible case wherein $\by = \bA\by + \bb$ fails. If it does not fail, the proper solution to training the large omni-observant model is mere Stochastic Gradient Descent.
+% NOTEBOOK p.16: "x^{sol} = (I - \tilde{A})^{-1}\tilde{b} \neq 0 (Non-trivial!)  Is there even a need for SS or FPI ???
+% The answer is NO!  Hence the proper solution to training the LOOM is simple SGD.  This is a remarkable machine!"
+
+\answer It does not fail. All the possible forms that the estimating equations can take can be written in the form $\by = \bA\by + \bb$: this is Theorem~\ref{thm:form} below, which holds for every form of tree. For the variable-derivatives there is therefore no need for Fixed-point iteration. Where $\rho(\bA) < 1$, that iteration is one way of evaluating the solution $(\bI - \bA)^{-1}\bb$; where $\rho(\bA) > 1$ it diverges, while the solution can still exist. Fixed-point iteration keeps one task, the computation of the variables $\bx(\bM)$ themselves, for their equations are not linear. And $\bb$ is non-zero only when at least one variable is held at an observation (Proposition~\ref{prop:nodata}).
+
+{\emergencystretch=2em Claude, determine whether convergence of Stochastic Gradient Descent is attained using the parameter-updating equations in the document "CROSSDL DERIVATIVES", that have been derived using the above line of reasoning, within the scope of "ATTEMPT THREE TOWARDS CONVERGENCE".\par}
+
+\answer Convergence is attained under two conditions, and it is lost when either of them is dropped. The first condition is that the crystal is a contraction, which the choice of $\alpha$ in \eqref{eq:alpha} or the condition \eqref{eq:I} secures. The second is that the variables $\bx^i(\bM)$ in the loss of "CROSSDL DERIVATIVES" are the solutions of the model equations in which part of the data-nodes are held at their $i$'th observation, and are not the observations themselves substituted for all variables. Under these conditions the parameter-updating equations are the exact gradient of a differentiable loss with a Lipschitz gradient, and Stochastic Gradient Descent converges to its stationary points at the usual rate. The statement, its proof, and the counterexample for the second condition are Theorem~\ref{thm:sgd} and Proposition~\ref{prop:literal}.
+
+In FP had we drawn a schematic of the DL-StarSystem. This assumed the form of a complete bidirectional graph. Each of its data-nodes can be labeled $D_i$, so that a DL-StarSystem with 8 data-nodes, which is a complete bidirectional graph with 8 vertices, has data-nodes $\{D_1, D_2, D_3, D_4, D_5, D_6, D_7, D_8\} =: \mathcal{D}_8$. All nodes in $\mathcal{D}$ are variables $\bx$ that are both exogenous and endogenous, for they are input and output. We can generalize $\mathcal{D}_8$ to $\mathcal{D}_N$. We might want to let $N \to \infty$ as this might be necessary for practical purposes of technological application. It is however not known to us what the properties of the system are in the limiting case.
+% NOTEBOOK p.17: "Next comes a precision-made analysis of [drawing with nodes D_1^{-1}, ..., D_8^{-1}]  All D_i^{-1} are
+% exogenous and endogenous.  More generally [drawing with nodes D_1^{-1}, ..., D_7^{-1}, ..., D_N^{-1}]  Now let N -> infinity.
+% All D_i^{-1} are endogenous and exogenous."
+% The two drawings of p.17 are redrawn here: the data-nodes on a ring, with an arrow on every edge of the ring, an
+% arrow from every data-node towards the centre, and a small circle with three arrow tips at the centre. The notebook
+% labels the data-nodes D_i^{-1}; the typed text labels them D_i, which is kept.
+\begin{center}
+\crystalgraph{8}{}\qquad\qquad\crystalgraph{N}{$\cdots$}
+\end{center}
+
+\answer The properties that matter survive the limit. The bound \eqref{eq:alpha} does not contain $N$, so that existence and uniqueness of the variables, the number of steps of Fixed-point iteration and the form $\by = (\bI - \bA)^{-1}\bb$ hold for every $N$ with bounds that do not contain $N$. What grows is the number $N(N-1)$ of interlinks, and with concatenation the dimension of each data-node. Proposition~\ref{prop:limit} states this and gives the equations of the limiting case, and the architecture that follows from it has a number of parameters that is linear in $N$.
+
+We have now solved the estimation of large omni-observant models at a first level. Advancement might require higher levels of solution. Claude determine the direction of generalization of Large omni-observant models and implement this generalization using the building blocks that we provide in "ATTEMPT THREE TOWARDS CONVERGENCE".
+% NOTEBOOK p.17: "You have solved LOOM's on level 1.  You must continue LOOM-development to LEVEL infinity.
+% This is an avenue of active Research."
+
+\answer The building blocks of this attempt are four: a variable $\bx_i$, a parameter matrix applied to an expression, an activation function applied to an expression, and the aggregation $\oplus$ of expressions. The direction of generalization is to allow every expression that these four blocks can build, to any depth and with any nesting. Definition~\ref{def:sdnc} does this, Theorem~\ref{thm:form} carries the solution $\by = (\bI - \bA)^{-1}\bb$ over to all of them, and the sections after it implement the generalization: training, architecture, transcrystallization, multimodality, and experiments. The two levels that follow in the notes are its first instances.
+
+One upgrade might seem to be the following. A large omni-observant model for interlink-level 1 in complete bidirectional graph $\mathrm{CBG}(\mathcal{D}_5)$ yields the following form
+% CORRECTED: index slips of the typed text in these five equations (x_B for x_A, x_G for x_E, x_D for x_C).
+% NOTEBOOK p.18: "This is a LOOM of Level 1 for Interlink level 1 in CBG({D_i^{-1}}), N = 5", with the five equations
+% numbered 1 to 5, and then "Take Level 2 LOOM, Interlink order 1 in CBG({D_i^{-1}}), N = 5." 
+\begin{align*}
+\bx_A(\bM) &= \sigma(\bM_A \sigma(\bM_{BA}\bx_B(\bM) \oplus \bM_{CA}\bx_C(\bM) \oplus \bM_{DA}\bx_D(\bM) \oplus \bM_{EA}\bx_E(\bM))) \\
+\bx_B(\bM) &= \sigma(\bM_B \sigma(\bM_{AB}\bx_A(\bM) \oplus \bM_{CB}\bx_C(\bM) \oplus \bM_{DB}\bx_D(\bM) \oplus \bM_{EB}\bx_E(\bM))) \\
+\bx_C(\bM) &= \sigma(\bM_C \sigma(\bM_{AC}\bx_A(\bM) \oplus \bM_{BC}\bx_B(\bM) \oplus \bM_{DC}\bx_D(\bM) \oplus \bM_{EC}\bx_E(\bM))) \\
+\bx_D(\bM) &= \sigma(\bM_D \sigma(\bM_{AD}\bx_A(\bM) \oplus \bM_{BD}\bx_B(\bM) \oplus \bM_{CD}\bx_C(\bM) \oplus \bM_{ED}\bx_E(\bM))) \\
+\bx_E(\bM) &= \sigma(\bM_E \sigma(\bM_{AE}\bx_A(\bM) \oplus \bM_{BE}\bx_B(\bM) \oplus \bM_{CE}\bx_C(\bM) \oplus \bM_{DE}\bx_D(\bM)))
+\end{align*}
+This is what we suppose to be the first level of large omni-observant model. The second level, at first sight, might read as follows.
+% CORRECTED: the typed text begins "sigma(M_BA sigma(M_AB ... sigma(M_AN_A"; the notebook (p.18) has M_A1, M_A2, ..., M_AN_A.
+\begin{align*}
+\bx_A(\bM) = \sigma(\bM_{A1}\sigma(\bM_{A2}\!\dots\!\sigma(\bM_{AN_A}(
+&\sigma(\bM_{BA1}\sigma(\bM_{BA2}\!\dots\!\sigma(\bM_{BAN_{BA}}\bx_B) \dots )) \\
+\oplus\, &\sigma(\bM_{CA1}\sigma(\bM_{CA2}\!\dots\!\sigma(\bM_{CAN_{CA}}\bx_C) \dots )) \\
+\oplus\, &\sigma(\bM_{DA1}\sigma(\bM_{DA2}\!\dots\!\sigma(\bM_{DAN_{DA}}\bx_D) \dots )) \\
+\oplus\, &\sigma(\bM_{EA1}\sigma(\bM_{EA2}\!\dots\!\sigma(\bM_{EAN_{EA}}\bx_E) \dots ))) \dots )))
+\end{align*}
+and $\bx_B(\bM), \bx_C(\bM), \bx_D(\bM), \bx_E(\bM)$ all have similar forms for their model equation.
+
+Note that $\bM_{BAN_{BA}}$ has 3 indices, $i$, $j$ and $n$. Take $N_{AB} = N_{CA} = \dots = N_{EA} = 5$, and $|I| = |J| = 5$. Then $\bM$ can take on $5^3 = 125$ different values. The system is parametrized by 125 parametric matrices. This might suggest that large omni-observant models are meant for supercomputers. This is where the technology of regular deep learning comes in. This might be where the estimating equations for the variables-derivatives become non-linear, and Fixed-Point-Iteration becomes necessary, and the aforementioned sequence of algorithms, Rayleigh Quotient Iteration $\to$ Fixed Point Iteration $\to$ Stochastic Gradient Descent, comes in handy. For this works for all large omni-observant models.
+% NOTEBOOK p.19: "Truly, LOOM's are meant for supercomputers."; "This might be where the x^{sol}-estimating equations
+% become non-linear"; the sequence is written "RQI -> FBI -> SGD" (FPI is meant); "all" in "for all LOOMs" is underlined.
+
+\answer The count is exact when the pairs $i = j$ are given to the matrices $\bM_{A1}, \dots, \bM_{AN_A}$ of the data-nodes themselves, with $N_A = 5$ as well: there are $5 \cdot 4 \cdot 5 = 100$ matrices in the interlinks and $5 \cdot 5 = 25$ in the data-nodes. The estimating equations for the variables-derivatives do not become non-linear at the second level, nor at any level: the depth of the expressions enters the matrices $\bA$ and $\bb$, and never the unknown $\by$ (Theorem~\ref{thm:form}). The number of parameter matrices can be brought down from $125$, quadratic in the number of data-nodes, to a number that is linear in it (Proposition~\ref{prop:star}).
+
+Take, e.g.,
+% NOTEBOOK p.19: an annotation "x(M)" with an arrow points at the innermost x of this equation.
+\begin{equation*}
+\by = \sigma(\bM_1 \sigma(\bM_2 \sigma(\bM_3 \bx))), \qquad \bx = \bx(\bM).
+\end{equation*}
+What is $\frac{\partial \by}{\partial \bM_{2_{11}}}$? The answer is
+% CORRECTED: the notebook writes "sigma(M_3 x(M_2))" in the first term of the bracket; the argument is x(M).
+\begin{align*}
+\dd{\by}{\bM_{2_{11}}} = {} & \sigma'(\bM_1\sigma(\bM_2\sigma(\bM_3\bx(\bM)))) \cdot \bM_1 \sigma'(\bM_2\sigma(\bM_3\bx(\bM))) \\
+& \cdot \Big(\diag((1 \cdots 0))_{\dim(\bM_2)}\, \sigma(\bM_3\bx(\bM)) \\
+& \qquad + \bM_2\sigma'(\bM_3\bx(\bM)) \cdot \bM_3\dd{\bx(\bM)}{\bM_{2_{11}}}\Big).
+\end{align*}
+% NOTEBOOK p.19: the subscript of diag((1 ... 0)) is first written "Rk(M_2)" and then corrected, by an arrow, to
+% "dim(M_2)"; the large bracket of this display is left open in the handwriting.
+This is in the form
+\begin{equation*}
+\tilde{\by} = \tilde{\bA}\tilde{\bx} + \tilde{\bb}.
+\end{equation*}
+Hence, take $\tilde{\bx} = \tilde{\bA}\tilde{\bx} + \tilde{\bb}$, so that $\tilde{\bx}^{sol} = (\bI - \tilde{\bA})^{-1}\tilde{\bb}$.
+
+We conjecture that for the Level 2 LOOM, $\left\{\frac{\partial \bx}{\partial \bM}\right\}$ can be written in the form
+\begin{equation*}
+\tilde{\bx} = \tilde{\bA}\tilde{\bx} + \tilde{\bb}.
+\end{equation*}
+Hence, take $\tilde{\bx}^{sol} = (\bI - \tilde{\bA})^{-1}\tilde{\bb}$.
+
+Next comes the Level 3 LOOM. This is, it seems, almost trivial, and also follows the structure of $\tilde{\bx}^{sol} = (\bI - \tilde{\bA})^{-1}\tilde{\bb}$. This is remarkable. These are the simplest structures, we need more complicated structures. Simple LOOM of Level $\infty$ is complete. Now implement! And perform many experiments.
+% NOTEBOOK p.20: "We conjecturize that ..."; the two statements of this page are each closed with a box.
+% NOTEBOOK p.20, right-hand edge of the photograph: the beginning of the next page is visible ("Ex-", "find",
+% "fails.", "Try", "x_A = sigma(", a (+) sign); it belongs to the second batch.
+
+\answer The derivative is right. In it $\diag((1 \cdots 0))$ is the matrix of the dimensions of $\bM_2$ that has a one at the entry $(1,1)$ and zeros elsewhere, the unknown is $\tilde{\bx} = \frac{\partial \bx(\bM)}{\partial \bM_{2_{11}}}$, and
+\begin{align*}
+\tilde{\bA} &= \sigma'(\bM_1\sigma(\bM_2\sigma(\bM_3\bx))) \cdot \bM_1 \sigma'(\bM_2\sigma(\bM_3\bx)) \cdot \bM_2 \sigma'(\bM_3\bx) \cdot \bM_3, \\
+\tilde{\bb} &= \sigma'(\bM_1\sigma(\bM_2\sigma(\bM_3\bx))) \cdot \bM_1 \sigma'(\bM_2\sigma(\bM_3\bx)) \cdot \diag((1 \cdots 0))\, \sigma(\bM_3\bx),
+\end{align*}
+with each $\sigma'(\cdot)$ the diagonal matrix of the derivatives. Setting $\by = \bx$ closes the loop: this is a crystal with one data-node, linked to itself through three matrices, and the first step of its derivative is of the form $\by = \bA\by + \bb$. The conjecture is true for the second level, for the third, and for every level; Theorem~\ref{thm:form} and Corollary~\ref{cor:levels} prove it. The experiments have been performed, and the last section reports them.
+
+Let us, for example, investigate
+% CORRECTED: in the typed text the first branch of x_C lacks M_GA x_G; its branch through E has "M_IE x_D" and lacks
+% M_DE x_D; its branch through F repeats two terms; the last branch of x_E is written with the matrices of E instead
+% of F, and its branch through I is missing. The three equations are set here in one consistent form,
+%     x_S = sigma( (+)_K M_KS sigma( (+)_J M_JK x_J ) ),
+% in which every branch is the model equation of the neighbouring data-node.
+\begin{align*}
+\bx_C(\bM) = \sigma(&\bM_{AC}\sigma(\bM_{BA}\bx_B(\bM) \oplus \bM_{CA}\bx_C(\bM) \oplus \bM_{DA}\bx_D(\bM) \oplus \bM_{GA}\bx_G(\bM) \\
+&\qquad \oplus\, \bM_{EA}\bx_E(\bM) \oplus \bM_{FA}\bx_F(\bM)) \\
+\oplus\, &\bM_{BC}\sigma(\bM_{AB}\bx_A(\bM) \oplus \bM_{CB}\bx_C(\bM) \oplus \bM_{DB}\bx_D(\bM) \oplus \bM_{EB}\bx_E(\bM) \\
+&\qquad \oplus\, \bM_{FB}\bx_F(\bM)) \\
+\oplus\, &\bM_{DC}\sigma(\bM_{AD}\bx_A(\bM) \oplus \bM_{BD}\bx_B(\bM) \oplus \bM_{CD}\bx_C(\bM) \oplus \bM_{ED}\bx_E(\bM) \\
+&\qquad \oplus\, \bM_{FD}\bx_F(\bM)) \\
+\oplus\, &\bM_{HC}\sigma(\bM_{CH}\bx_C(\bM)) \\
+\oplus\, &\bM_{EC}\sigma(\bM_{AE}\bx_A(\bM) \oplus \bM_{BE}\bx_B(\bM) \oplus \bM_{CE}\bx_C(\bM) \oplus \bM_{IE}\bx_I(\bM) \\
+&\qquad \oplus\, \bM_{DE}\bx_D(\bM) \oplus \bM_{FE}\bx_F(\bM)) \\
+\oplus\, &\bM_{FC}\sigma(\bM_{AF}\bx_A(\bM) \oplus \bM_{BF}\bx_B(\bM) \oplus \bM_{CF}\bx_C(\bM) \oplus \bM_{DF}\bx_D(\bM) \\
+&\qquad \oplus\, \bM_{EF}\bx_E(\bM)))
+\end{align*}
+\begin{align*}
+\bx_D(\bM) = \sigma(&\bM_{AD}\sigma(\bM_{BA}\bx_B(\bM) \oplus \bM_{CA}\bx_C(\bM) \oplus \bM_{DA}\bx_D(\bM) \oplus \bM_{GA}\bx_G(\bM) \\
+&\qquad \oplus\, \bM_{EA}\bx_E(\bM) \oplus \bM_{FA}\bx_F(\bM)) \\
+\oplus\, &\bM_{BD}\sigma(\bM_{AB}\bx_A(\bM) \oplus \bM_{CB}\bx_C(\bM) \oplus \bM_{DB}\bx_D(\bM) \\
+&\qquad \oplus\, \bM_{EB}\bx_E(\bM) \oplus \bM_{FB}\bx_F(\bM)) \\
+\oplus\, &\bM_{CD}\sigma(\bM_{AC}\bx_A(\bM) \oplus \bM_{BC}\bx_B(\bM) \oplus \bM_{DC}\bx_D(\bM) \oplus \bM_{HC}\bx_H(\bM) \\
+&\qquad \oplus\, \bM_{EC}\bx_E(\bM) \oplus \bM_{FC}\bx_F(\bM)) \\
+\oplus\, &\bM_{ED}\sigma(\bM_{AE}\bx_A(\bM) \oplus \bM_{BE}\bx_B(\bM) \oplus \bM_{CE}\bx_C(\bM) \oplus \bM_{IE}\bx_I(\bM) \\
+&\qquad \oplus\, \bM_{DE}\bx_D(\bM) \oplus \bM_{FE}\bx_F(\bM)) \\
+\oplus\, &\bM_{FD}\sigma(\bM_{AF}\bx_A(\bM) \oplus \bM_{BF}\bx_B(\bM) \oplus \bM_{CF}\bx_C(\bM) \oplus \bM_{DF}\bx_D(\bM) \\
+&\qquad \oplus\, \bM_{EF}\bx_E(\bM)))
+\end{align*}
+\begin{align*}
+\bx_E(\bM) = \sigma(&\bM_{AE}\sigma(\bM_{BA}\bx_B(\bM) \oplus \bM_{CA}\bx_C(\bM) \oplus \bM_{DA}\bx_D(\bM) \oplus \bM_{GA}\bx_G(\bM) \\
+&\qquad \oplus\, \bM_{EA}\bx_E(\bM) \oplus \bM_{FA}\bx_F(\bM)) \\
+\oplus\, &\bM_{BE}\sigma(\bM_{AB}\bx_A(\bM) \oplus \bM_{CB}\bx_C(\bM) \oplus \bM_{DB}\bx_D(\bM) \\
+&\qquad \oplus\, \bM_{EB}\bx_E(\bM) \oplus \bM_{FB}\bx_F(\bM)) \\
+\oplus\, &\bM_{CE}\sigma(\bM_{AC}\bx_A(\bM) \oplus \bM_{BC}\bx_B(\bM) \oplus \bM_{DC}\bx_D(\bM) \oplus \bM_{HC}\bx_H(\bM) \\
+&\qquad \oplus\, \bM_{EC}\bx_E(\bM) \oplus \bM_{FC}\bx_F(\bM)) \\
+\oplus\, &\bM_{IE}\sigma(\bM_{EI}\bx_E(\bM)) \\
+\oplus\, &\bM_{DE}\sigma(\bM_{AD}\bx_A(\bM) \oplus \bM_{BD}\bx_B(\bM) \oplus \bM_{CD}\bx_C(\bM) \\
+&\qquad \oplus\, \bM_{ED}\bx_E(\bM) \oplus \bM_{FD}\bx_F(\bM)) \\
+\oplus\, &\bM_{FE}\sigma(\bM_{AF}\bx_A(\bM) \oplus \bM_{BF}\bx_B(\bM) \oplus \bM_{CF}\bx_C(\bM) \oplus \bM_{DF}\bx_D(\bM) \\
+&\qquad \oplus\, \bM_{EF}\bx_E(\bM)))
+\end{align*}
+
+% ====================================================================== the last page of the typed text
+% The diagram of the construction-cycles and Figure 1, as on the last page of the typed text. The diagram is an
+% ordinary indented paragraph at the top of a fresh page.
+\clearpage
+\begin{tikzpicture}[>=stealth, thick,
+    obs/.style={draw, thin, fill=white, rounded corners, minimum size=1cm},
+    blk/.style={draw, thin, fill=white, minimum size=1cm},
+    dia/.style={draw, thin, fill=white, diamond}]
+  % ---- nodes, row by row -------------------------------------------------
+  \node[obs] (OO1)    at (0,0)      {OO$_1$};
+  \node[obs] (E11)    at (4,0)      {E$_{11}$};
+  \node[obs] (AGI1)   at (8,0)      {AI$_1$};
+  \node[obs] (E21)    at (12,0)     {E$_{21}$};
+  \node[blk] (LOOM1)  at (0,-2)     {LOOM$_1$};
+  \node[blk] (LEM11)  at (4,-2)     {LEM$_{11}$};
+  \node[blk] (LAGIM1) at (8,-2)     {LAGIM$_1$};
+  \node[blk] (LEM21)  at (12,-2)    {LEM$_{21}$};
+  \node[blk] (OO2)    at (0,-4)     {OO$_2$};
+  \node[blk] (E12)    at (4,-4)     {E$_{12}$};
+  \node[blk] (AGI2)   at (8,-4)     {AGI$_2$};
+  \node[blk] (E22)    at (12,-4)    {E$_{22}$};
+  \node[blk] (LOOM2)  at (0,-6)     {LOOM$_2$};
+  \node[blk] (LEM12)  at (4,-6)     {LEM$_{12}$};
+  \node[blk] (LAGIM2) at (8,-6)     {LAGIM$_2$};
+  \node[blk] (LEM22)  at (12,-6)    {LEM$_{22}$};
+  \node[blk] (OO3)    at (0,-8)     {OO$_3$};
+  \node[blk] (E13)    at (4,-8)     {E$_{13}$};
+  \node[blk] (AGI3)   at (8,-8)     {AGI$_3$};
+  \node[blk] (E23)    at (12,-8)    {E$_{23}$};
+  \node[blk] (LOOM3)  at (0,-10)    {LOOM$_3$};
+  \node[blk] (LEM13)  at (4,-10)    {LEM$_{13}$};
+  \node[blk] (LAGIM3) at (8,-10)    {LAGIM$_3$};
+  \node[blk] (LEM23)  at (12,-10)   {LEM$_{23}$};
+  \node[dia] (D1)     at (0,-12.5)  {\dots};
+  \node[dia] (D2)     at (4,-12.5)  {\dots};
+  \node[dia] (D3)     at (8,-12.5)  {\dots};
+  \node[dia] (D4)     at (12,-12.5) {\dots};
+  % ---- arrows, in the drawing order of the reference ---------------------
+  % (AGI1 is the node labelled AI_1; \i = 1,2,3 is the level)
+  \foreach \i in {1,2,3} {\draw[->] (LEM1\i) -- (E2\i);}
+  \foreach \i in {1,2,3} {
+    \draw[->] (AGI\i) -- (LOOM\i);
+    \draw[->] (AGI\i) -- (LEM1\i);
+    \draw[->] (AGI\i) -- (LEM2\i);
+  }
+  \foreach \i in {1,2,3} {
+    \draw[->] (E1\i) -- (LOOM\i);
+    \draw[->] (E1\i) -- (LEM2\i);
+  }
+  % vertical chains, column by column
+  \draw[->] (OO1) -- (LOOM1);
+  \foreach \a/\b in {LEM11/E12, E12/LEM12, LEM12/E13, E13/LEM13, LEM13/D2}
+    {\draw[->] (\a) -- (\b);}
+  \draw[->] (E11) -- (LEM11);
+  \foreach \a/\b in {LOOM1/OO2, OO2/LOOM2, LOOM2/OO3, OO3/LOOM3, LOOM3/D1}
+    {\draw[->] (\a) -- (\b);}
+  \foreach \a/\b in {AGI1/LAGIM1, LAGIM1/AGI2, AGI2/LAGIM2, LAGIM2/AGI3,
+                     AGI3/LAGIM3, LAGIM3/D3}
+    {\draw[->] (\a) -- (\b);}
+  \foreach \a/\b in {E21/LEM21, LEM21/E22, E22/LEM22, LEM22/E23,
+                     E23/LEM23, LEM23/D4}
+    {\draw[->] (\a) -- (\b);}
+  \foreach \i in {1,2,3} {
+    \draw[->] (OO\i) -- (AGI\i);
+    \draw[->] (OO\i) -- (LAGIM\i);
+  }
+  % the reference draws these three arrows a second time (same place)
+  \foreach \a/\b in {LEM12/E13, E13/LEM13, LEM13/D2}
+    {\draw[->] (\a) -- (\b);}
+\end{tikzpicture}
+
+\vspace{40.5pt}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=0.2]{star_system_attention.jpg}
+  \caption{The architecture of our first Omni-Observant Artificial General Super Intelligence. Credits for the illustration go to Sebastian Raschka.}\label{fig:oagsi}
+\end{figure}
+
+\answer The three equations that precede the diagram are a more complicated structure of the kind that the notes ask for. Each branch $\bM_{KS}\sigma(\cdots)$ of the equation of a data-node $S$ carries, in the place of the variable $\bx_K$, the whole model equation of the neighbouring data-node $K$: the system of this attempt has been substituted into itself once, and the interlinks have become interlinks of the second order. The estimating equations of this structure are again of the form $\by = \bA\by + \bb$; where the variables solve the system of this attempt, its solution $(\bI - \bA)^{-1}\bb$ is the same matrix as before the substitution, and it remains the same under any number of substitutions (Corollary~\ref{cor:order}).
+
+\answer The diagram and the figure are read, and the architectures that they stand for are derived, in the section on the optimal architecture below.
+
+% ====================================================================== THE FORM OF SOLUTION
+\heading{THE FORM OF SOLUTION OF ALL SUPER DEEP NEURAL CRYSTALS}
+
+The third attempt ends with a conjecture: for the Level 2 LOOM, and for the levels that follow it, the variables-derivatives can be written in the form $\tilde{\bx} = \tilde{\bA}\tilde{\bx} + \tilde{\bb}$, with solution $\tilde{\bx}^{sol} = (\bI - \tilde{\bA})^{-1}\tilde{\bb}$. The abstract asks how far this solution generalizes in the direction of the form of trees that compose the Deep Learning Star-System. This section answers both: the form holds for every tree. We first say what a tree is. Throughout, $\cat$ denotes row-concatenation, so that $\bu_1 \cat \bu_2$ is the vector that carries the rows of $\bu_1$ above the rows of $\bu_2$.
+
+\begin{definition}[Super Deep Neural Crystal]\label{def:sdnc}
+Let $\mathcal{D}_N = \{D_1, \dots, D_N\}$ be data-nodes, let $\bx_i \in \R^{d_i}$ be the variable of $D_i$, and let $\bx = \bx_1 \cat \cdots \cat \bx_N \in \R^n$ with $n = d_1 + \dots + d_N$. A \emph{tree} is an expression that is built by finitely many applications of the following four rules.
+\begin{enumerate}
+\item Every variable $\bx_i$ is a tree, and so is every vector $\bc$ that does not depend on $\bx$: an observation, or a vector of parameters.
+\item Interlink. If $\bu$ is a tree and $\bM$ is a parameter matrix, then $\bM\bu$ is a tree.
+\item Activation. If $\bu$ is a tree, then $\sigma(\bu)$ is a tree, for every activation function $\sigma$; it acts on each entry of $\bu$.
+\item Aggregation. If $\bu_1, \dots, \bu_k$ are trees, then $\bu_1 \cat \cdots \cat \bu_k$ is a tree, and so is $g(\bu_1 \cat \cdots \cat \bu_k)$ for every differentiable map $g$. We write $\bu_1 \oplus \cdots \oplus \bu_k$ for either one, and the context says which $g$ is meant: in the three attempts $\oplus$ is $\cat$ itself; addition, $g(\bu_1 \cat \cdots \cat \bu_k) = \bu_1 + \dots + \bu_k$, and addition with normalization, $g = \frac{1}{k}(\bu_1 + \dots + \bu_k)$, are the two others that the notes name.
+\end{enumerate}
+A \emph{Super Deep Neural Crystal} over $\mathcal{D}_N$ is a system of model equations
+\begin{equation}\label{eq:crystal}
+\bx_s = T_s(\bx; \bM), \qquad s = 1, \dots, N, \qquad\text{in short}\qquad \bx = F(\bx; \bM),
+\end{equation}
+in which every $T_s$ is a tree with $d_s$ entries and $\bM$ is the collection of all parameter matrices and parameter vectors. The \emph{depth} of a tree is the largest number of parameter matrices between a variable and the root.
+\end{definition}
+
+The system of the third attempt is a crystal of depth 1, and so are the systems of the first two attempts. The first level, $\bx_A = \sigma(\bM_A\sigma(\bM_{BA}\bx_B \oplus \cdots \oplus \bM_{EA}\bx_E))$, has depth 2, and the second level has depth $N_A + N_{BA}$. The three equations for $\bx_C$, $\bx_D$ and $\bx_E$ at the end of the third attempt have depth 2, with the same matrices at both depths. The example $\by = \sigma(\bM_1\sigma(\bM_2\sigma(\bM_3\bx)))$ is a crystal over one data-node when $\by = \bx$. The notes leave the third level without model equations; no model equations are needed, because the four rules may be nested in any order and to any depth, and every result of such nesting is a tree. A tree may contain other trees as branches, a crystal may be put in the place of a data-node of another crystal, and the result is again a crystal: the class is closed under composition.
+
+We write $P$ for the number of all entries of all parameter matrices and vectors in $\bM$, and $\frac{\partial}{\partial \bM}$ for the derivative with respect to all of them, so that $\by := \frac{\partial \bx(\bM)}{\partial \bM}$ is the matrix of all variable-derivatives, with $n$ rows and $P$ columns, as in the third attempt. For a vector $\bu$ and a parameter matrix $\bM$ we write $[\bu]_{\bM}$ for the matrix with $P$ columns whose column that belongs to the entry $\bM_{ij}$ is $\bu_j$ times the $i$'th unit vector, and whose other columns are zero. This is the term $[\bx_D(\bM)]$ of the third attempt, and the term $\diag((1 \cdots 0))\,\sigma(\bM_3\bx(\bM))$ of the example. As before, $\sigma'(\bu)$ is the diagonal matrix of the derivatives of $\sigma$ at the entries of $\bu$.
+
+\begin{theorem}[The form of solution]\label{thm:form}
+Let \eqref{eq:crystal} be a Super Deep Neural Crystal whose activation functions and aggregations are continuously differentiable.
+\begin{enumerate}
+\item[\textnormal{(a)}] For every tree $T$ there are matrices $\bA_T(\bx; \bM)$ and $\bb_T(\bx; \bM)$, which do not contain any variable-derivative, such that for every differentiable $\bx(\bM)$
+\begin{equation*}
+\frac{\partial}{\partial \bM}\, T(\bx(\bM); \bM) = \bA_T \dd{\bx(\bM)}{\bM} + \bb_T.
+\end{equation*}
+Consequently, the estimating equations of every differentiable solution $\bx(\bM)$ of the crystal are
+\begin{equation}\label{eq:affine}
+\by = \bA\by + \bb, \qquad \bA = \dd{F}{\bx}(\bx(\bM); \bM), \qquad \bb = \dd{F}{\bM}(\bx(\bM); \bM).
+\end{equation}
+The matrix $\bA$ is the same for all parameters: column by column, $\by_p = \bA\by_p + \bb_p$ for every entry $p$ of $\bM$.
+\item[\textnormal{(b)}] If $\bx^c$ solves the crystal at $\bM^c$ and $\bI - \bA(\bx^c; \bM^c)$ is invertible, then near $\bM^c$ there is exactly one continuously differentiable solution $\bx(\bM)$ with $\bx(\bM^c) = \bx^c$, and
+\begin{equation}\label{eq:sol}
+\by = (\bI - \bA)^{-1}\bb.
+\end{equation}
+\item[\textnormal{(c)}] If $\rho(\bA) < 1$, then $(\bI - \bA)^{-1}\bb = \sum_{k=0}^\infty \bA^k\bb$, and Fixed-point iteration of the estimating equations, $\by \leftarrow \bA\by + \bb$, converges to \eqref{eq:sol} from every initial point. Conversely, if this iteration converges to one and the same limit from every initial point, then $\rho(\bA) < 1$.
+\item[\textnormal{(d)}] For every differentiable loss $\ell(\bx)$,
+\begin{equation}\label{eq:adjoint}
+\dd{\,\ell(\bx(\bM))}{\bM} = \dd{\ell}{\bx}\,(\bI - \bA)^{-1}\bb,
+\end{equation}
+so that one system of linear equations, $\lambda^\top(\bI - \bA) = \frac{\partial \ell}{\partial \bx}$, gives the derivative with respect to all parameters at once, as $\lambda^\top\bb$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) We go through the four rules of Definition~\ref{def:sdnc}. Write $d$ for a differential.
+
+Rule 1. For $T = \bx_i$ we have $dT = d\bx_i$, so $\bA_T$ is the matrix that selects the rows of $\bx_i$ from $\bx$, and $\bb_T = \bzero$. For an observation $T = \bc$ we have $\bA_T = \bzero$ and $\bb_T = \bzero$; for a vector of parameters, $\bA_T = \bzero$ and $\bb_T$ has a unit matrix in the columns of these parameters.
+
+Rule 2. Let $T = \bM\bu$, and suppose that $d\bu = \bA_{\bu}\,d\bx + \bb_{\bu}\,d\bM$. The product rule gives $d(\bM\bu) = \bM\,d\bu + (d\bM)\bu$, and $(d\bM)\bu = [\bu]_{\bM}\,d\bM$. Hence
+\begin{equation*}
+\bA_{\bM\bu} = \bM\bA_{\bu}, \qquad \bb_{\bM\bu} = \bM\bb_{\bu} + [\bu]_{\bM}.
+\end{equation*}
+
+Rule 3. For $T = \sigma(\bu)$ the chain rule gives $d\sigma(\bu) = \sigma'(\bu)\,d\bu$, hence
+\begin{equation*}
+\bA_{\sigma(\bu)} = \sigma'(\bu)\bA_{\bu}, \qquad \bb_{\sigma(\bu)} = \sigma'(\bu)\bb_{\bu}.
+\end{equation*}
+
+Rule 4. For $T = \bu_1 \cat \cdots \cat \bu_k$ the differential is $d\bu_1 \cat \cdots \cat d\bu_k$, hence
+\begin{equation*}
+\bA_T = \bA_{\bu_1} \cat \cdots \cat \bA_{\bu_k}, \qquad \bb_T = \bb_{\bu_1} \cat \cdots \cat \bb_{\bu_k},
+\end{equation*}
+and for $T = g(\bu)$ the chain rule gives $\bA_T = g'(\bu)\bA_{\bu}$ and $\bb_T = g'(\bu)\bb_{\bu}$.
+
+In each rule the result is the sum of a matrix times $d\bx$ and a matrix times $d\bM$ whenever this holds for the branches, and the two matrices are built from the values of the branches, of $\sigma'$ and of $g'$ alone. By induction over the number of applications of the rules, this holds for every tree. Inserting a differentiable $\bx(\bM)$, for which $d\bx = \frac{\partial \bx(\bM)}{\partial \bM}\,d\bM$, gives the first display. If $\bx(\bM)$ solves the crystal, then $\bx_s(\bM) = T_s(\bx(\bM); \bM)$ for every $s$; differentiating both sides gives $\by_s = \bA_{T_s}\by + \bb_{T_s}$, and stacking these $N$ equations gives \eqref{eq:affine} with $\bA = \bA_{T_1} \cat \cdots \cat \bA_{T_N}$ and $\bb = \bb_{T_1} \cat \cdots \cat \bb_{T_N}$, which are the derivatives of $F$ with respect to $\bx$ and to $\bM$. The matrix $\bA$ does not depend on the parameter with respect to which we differentiate; only the column of $\bb$ does.
+
+(b) The map $\Phi(\bx, \bM) := \bx - F(\bx; \bM)$ is continuously differentiable, $\Phi(\bx^c, \bM^c) = \bzero$, and its derivative with respect to $\bx$ is $\bI - \bA$, which is invertible at $(\bx^c, \bM^c)$. The implicit function theorem \cite{KrantzParks} gives the solution $\bx(\bM)$ and its uniqueness and differentiability near $\bM^c$. By (a), $(\bI - \bA)\by = \bb$.
+
+(c) If $\rho(\bA) < 1$, the series $\sum_k \bA^k$ converges to $(\bI - \bA)^{-1}$. The $k$'th iterate of $\by \leftarrow \bA\by + \bb$ from the initial point $\by^0$ is $\bA^k\by^0 + \sum_{j<k}\bA^j\bb$, and $\bA^k\by^0 \to \bzero$. Conversely, the iterates from two initial points $\by^0$ and $\by^0 + \mathbf{e}$ differ by $\bA^k\mathbf{e}$. If they have the same limit for every $\mathbf{e}$, then $\bA^k \to \bzero$, which holds only if $\rho(\bA) < 1$.
+
+(d) is the chain rule applied to $\ell(\bx(\bM))$, with \eqref{eq:sol}.
+\end{proof}
+
+\begin{corollary}[The conjecture of the notes]\label{cor:levels}
+For the LOOM of Level 1, of Level 2, of Level 3 and of every further level, for every interlink order, and for every aggregation $\oplus$, the variable-derivatives $\left\{\frac{\partial \bx}{\partial \bM}\right\}$ can be written in the form $\tilde{\bx} = \tilde{\bA}\tilde{\bx} + \tilde{\bb}$, and $\tilde{\bx}^{sol} = (\bI - \tilde{\bA})^{-1}\tilde{\bb}$ wherever $\bI - \tilde{\bA}$ is invertible. For the Level 2 LOOM in $\mathrm{CBG}(\mathcal{D}_5)$, in which $\oplus$ is row-concatenation, write $h_{ks}(\bv) = \sigma(\bM_{ks1}\sigma(\bM_{ks2} \dots \sigma(\bM_{ksN_{ks}}\bv)))$ for the network of the interlink from $D_k$ to $D_s$ and $h_s(\bu) = \sigma(\bM_{s1}\sigma(\bM_{s2} \dots \sigma(\bM_{sN_s}\bu)))$ for the network of the data-node $D_s$, so that $\bx_s = h_s(\bigoplus_{k \neq s} h_{ks}(\bx_k))$, and let $J_{ks}$ and $J_s$ be their derivatives,
+\begin{equation*}
+J_{ks} = \prod_{j=1}^{N_{ks}} \sigma'(\cdot)\,\bM_{ksj}, \qquad J_s = \prod_{j=1}^{N_s} \sigma'(\cdot)\,\bM_{sj},
+\end{equation*}
+ordered with $j = 1$ at the left, and with every $\sigma'(\cdot)$ evaluated at the argument of its own activation. Then the block of $\tilde{\bA}$ in the rows of $\bx_s$ and the columns of $\bx_k$ is
+\begin{equation*}
+\tilde{\bA}_{sk} = J_s \cdot (\bzero \oplus \cdots \oplus J_{ks} \oplus \cdots \oplus \bzero) \quad (k \neq s), \qquad \tilde{\bA}_{ss} = \bzero,
+\end{equation*}
+and for the entry $(a, b)$ of the matrix $\bM_{ksj}$ the column of $\tilde{\bb}$ is zero outside the rows of $\bx_s$, where it is
+\begin{equation*}
+J_s \cdot \Big(\bzero \oplus \cdots \oplus \Big(\prod_{i=1}^{j-1}\sigma'(\cdot)\,\bM_{ksi}\Big)\sigma'(\cdot)\,\diag((1 \cdots 0))_{ab}\,\bv_{ksj} \oplus \cdots \oplus \bzero\Big),
+\end{equation*}
+with $\diag((1 \cdots 0))_{ab}$ the matrix of the dimensions of $\bM_{ksj}$ that has a one at the entry $(a, b)$ and zeros elsewhere, and $\bv_{ksj}$ the vector to which $\bM_{ksj}$ is applied. The columns for the entries of the matrices $\bM_{sj}$ are of the same kind.
+\end{corollary}
+
+\begin{proof}
+Every one of these model equations is built by the four rules of Definition~\ref{def:sdnc}, so Theorem~\ref{thm:form} applies. The blocks of the Level 2 LOOM follow from the rules 2 to 4 in the proof of (a), applied along the path from $\bx_k$ through $h_{ks}$, the concatenation and $h_s$.
+\end{proof}
+
+The blocks of $\tilde{\bA}$ and $\tilde{\bb}$ are what regular backpropagation through the networks $h_{ks}$ and $h_s$ computes. This is where the technology of regular deep learning comes in, as the notes foresee; what the crystal adds to it is the factor $(\bI - \tilde{\bA})^{-1}$. The estimating equations do not become non-linear at any level. The equations that are non-linear are the model equations \eqref{eq:crystal} for the variables themselves, on which $\tilde{\bA}$ and $\tilde{\bb}$ depend, and it is for these that Fixed-point iteration remains necessary. The three attempts are therefore three views of one solution: the first attempt is the case in which $\bA$ vanishes (see \eqref{eq:splitsol}), the second attempt evaluates \eqref{eq:sol} by iteration, which is part (c), and the third attempt evaluates it directly, which is part (b).
+
+For particular trees, parts of the theorem are known. For a network with feedback, part (d) is the rule of recurrent backpropagation \cite{Almeida, Pineda}. Networks that are defined as the solution of an equation, and that are differentiated through this solution by the implicit function theorem, are studied as deep equilibrium models \cite{Bai} and as implicit deep learning \cite{ElGhaoui}. In those models one set of variables is the input, another the output, and the solution is a hidden layer between them. In the crystal every data-node is input and output, and the observations enter by holding a part of the variables at their values. The theorem says that nothing in the solution depends on the form of the tree, and the sections that follow work out what the omni-observance changes.
+
+\begin{corollary}[Interlink order]\label{cor:order}
+Let the crystal $\bx = F(\bx; \bM)$ be substituted into itself $m - 1$ times, so that every variable on the right-hand side is replaced by its own model equation; this gives the crystal $\bx = F^{m}(\bx; \bM)$ of interlink order $m$. At a solution of the crystal of order one, its matrices are
+\begin{equation*}
+\bA_m = \bA^m, \qquad \bb_m = (\bI + \bA + \dots + \bA^{m-1})\,\bb,
+\end{equation*}
+and $(\bI - \bA_m)^{-1}\bb_m = (\bI - \bA)^{-1}\bb$ whenever $\bI - \bA^m$ is invertible. If $\rho(\bA) < 1$, then $\bA_m \to \bzero$ and $\bb_m \to (\bI - \bA)^{-1}\bb$ as $m \to \infty$: at interlink order $\infty$ the estimating equations contain no variable-derivative on their right-hand side.
+\end{corollary}
+
+\begin{proof}
+A solution of $\bx = F(\bx)$ solves $\bx = F^m(\bx)$. By the chain rule, at such a solution, $\frac{\partial F^m}{\partial \bx} = \bA^m$ and $\frac{\partial F^{m}}{\partial \bM} = \bA\frac{\partial F^{m-1}}{\partial \bM} + \bb$, which gives $\bb_m$ by induction. Since $\bI - \bA^m = (\bI - \bA)(\bI + \bA + \dots + \bA^{m-1})$ and these matrices commute, $(\bI - \bA^m)^{-1}(\bI + \dots + \bA^{m-1}) = (\bI - \bA)^{-1}$. The limits follow from part (c) of Theorem~\ref{thm:form}.
+\end{proof}
+
+This is the sense in which the simple LOOM of Level $\infty$ is complete: nesting the model equations into each other without end does not lead out of the form $\tilde{\bx}^{sol} = (\bI - \tilde{\bA})^{-1}\tilde{\bb}$, and, when the crystal is a contraction (Lemma~\ref{lem:gain}), the infinitely deep tree $F^m(\bx; \bM)$ tends, for every $\bx$, to the solution $\bx(\bM)$ of the crystal itself. A crystal without cycles is the other extreme: if the data-nodes can be ordered so that every $\bx_s$ depends on the variables that precede it only, then $\bA$ is nilpotent, $(\bI - \bA)^{-1} = \bI + \bA + \dots + \bA^{N-1}$ is a finite sum that exists for all parameters, and \eqref{eq:adjoint} is regular backpropagation. A normal deep neural network is a crystal without cycles.
+
+Two cautions. First, $\relu$ is not differentiable at $0$. For piecewise linear activations the theorem holds at every solution at which no argument of an activation is exactly zero, since the crystal is then smooth in a neighbourhood of that solution. Second, the matrix $\by$ has $n \cdot P$ entries; it never has to be formed, because of \eqref{eq:adjoint}.
+
+The next statement turns the conditions of the first two attempts into one number that can be read off the tree.
+
+\begin{lemma}[The gain of a tree]\label{lem:gain}
+Let every activation function satisfy $|\sigma'| \leq L_\sigma$. Define the gain $\gamma(T)$ of a tree $T$ by $\gamma(\bx_i) = 1$, $\gamma(\bc) = 0$,
+\begin{equation*}
+\gamma(\bM\bu) = ||\bM||_\infty\,\gamma(\bu), \qquad \gamma(\sigma(\bu)) = L_\sigma\,\gamma(\bu), \qquad \gamma(\bu_1 \cat \cdots \cat \bu_k) = \max_j \gamma(\bu_j),
+\end{equation*}
+$\gamma(\bu_1 + \dots + \bu_k) = \gamma(\bu_1) + \dots + \gamma(\bu_k)$, $\gamma(\frac{1}{k}(\bu_1 + \dots + \bu_k)) = \frac{1}{k}(\gamma(\bu_1) + \dots + \gamma(\bu_k))$, and $\gamma(g(\bu)) = L_g\,\gamma(\bu)$ for an aggregation $g$ with Lipschitz constant $L_g$ in the norm $||\cdot||_\infty$. Then, for all $\bx$ and $\bx'$,
+\begin{equation*}
+||T(\bx; \bM) - T(\bx'; \bM)||_\infty \leq \gamma(T)\,||\bx - \bx'||_\infty, \qquad ||\bA_T||_\infty \leq \gamma(T).
+\end{equation*}
+If $\kappa := \max_s \gamma(T_s) < 1$, then the crystal \eqref{eq:crystal} has exactly one solution $\bx(\bM)$; Fixed-point iteration $\bx \leftarrow F(\bx; \bM)$ converges to it from every initial point $\bx^0$, with $||\bx^k - \bx(\bM)||_\infty \leq \kappa^k\,||\bx^0 - \bx(\bM)||_\infty$; and $\rho(\bA) \leq ||\bA||_\infty \leq \kappa$, so that $\bI - \bA$ is invertible, $||(\bI - \bA)^{-1}||_\infty \leq (1 - \kappa)^{-1}$, and all parts of Theorem~\ref{thm:form} apply.
+\end{lemma}
+
+\begin{proof}
+The first inequality holds for $\bx_i$ and for $\bc$, and it passes through each rule: $||\bM(\bu - \bu')||_\infty \leq ||\bM||_\infty||\bu - \bu'||_\infty$; $|\sigma(a) - \sigma(a')| \leq L_\sigma|a - a'|$ for each entry; the norm $||\cdot||_\infty$ of a concatenation is the largest of the norms of its parts; and the triangle inequality for sums. The second inequality follows from the first, because $\bA_T$ is the derivative of $T$ with respect to $\bx$. If $\kappa < 1$, then $F(\cdot\,; \bM)$ is a contraction of $\R^n$ in the norm $||\cdot||_\infty$, and the fixed-point theorem of Banach \cite{Banach} gives the solution, its uniqueness and the rate. Finally $||(\bI - \bA)^{-1}||_\infty \leq \sum_k ||\bA||_\infty^k$.
+\end{proof}
+
+For the systems of the three attempts, in which $\oplus$ is concatenation, the gain is $\gamma(T_s) = L_\sigma \max_k ||\bM_{ks}||_\infty$, which is the bound \eqref{eq:alpha} with $L_\sigma = \alpha$, and it is the precise form of the condition \eqref{eq:I}. For the first level it is $L_\sigma^2\,||\bM_s||_\infty \max_k ||\bM_{ks}||_\infty$, and for the second level it is the largest product, over the interlinks that arrive at $D_s$, of the factors $L_\sigma||\bM||_\infty$ of all matrices on the path. The number of data-nodes does not enter. With addition in the place of concatenation the gains of the branches add up, and $N$ enters; with addition and normalization it does not.
+
+% ====================================================================== SGD
+\heading{STOCHASTIC GRADIENT DESCENT UNDER FULL INTERDEPENDENCE}
+
+Under full interdependence every variable is a function of all the other variables and of the parameters: the model equations are $\bx = F(\bx; \bM)$, all variables stand at the left and at the right, and they are hence both exogenous and endogenous. The gradients that are computed under this assumption are those of Theorem~\ref{thm:form}: the variable-derivatives solve $\by = \bA\by + \bb$. Whether Stochastic Gradient Descent converges under these gradients depends on one thing that the estimating equations do not say, namely where the values of the variables $\bx^i(\bM)$ for the $i$'th observation come from. There are three possibilities, and they have three different answers.
+
+The first possibility is that no variable is held at an observation, so that all variables are endogenous at once.
+
+\begin{proposition}[No observation, no crystal]\label{prop:nodata}
+Let \eqref{eq:crystal} be a crystal with $\kappa = \max_s \gamma(T_s) < 1$ in which no tree contains an observation. Then its solution $\bx(\bM)$ is the same for all observations. If, in addition, no tree contains a vector of parameters and $\sigma(\bzero) = \bzero$, $g(\bzero) = \bzero$ for all activations and aggregations, then $\bx(\bM) = \bzero$ for all $\bM$, and $\bb = \bzero$, $\by = \bzero$.
+\end{proposition}
+
+\begin{proof}
+The model equations do not contain the observations, and by Lemma~\ref{lem:gain} they have one solution only. Under the additional conditions every tree vanishes at $\bx = \bzero$, by induction over the four rules, so $\bzero = F(\bzero; \bM)$ is that solution. In rule 2 of the proof of Theorem~\ref{thm:form} the term $[\bu]_{\bM}$ vanishes with $\bu$, so $\bb = \bzero$, and $\by = (\bI - \bA)^{-1}\bzero$.
+\end{proof}
+
+Stochastic Gradient Descent converges in this case, trivially, and learns nothing: the loss does not depend on the parameters through the data. This is the situation that the second attempt met when its first Rayleigh quotient came out as zero. The sentence of the third attempt that $\bb$ is non-zero, i.e. non-trivial, holds as soon as the term $[\bx_D(\bM)]$ is non-zero, and for that some variable has to carry an observation.
+
+The second possibility is the one that makes the variables both exogenous and endogenous in the proper sense: each of them is exogenous for a part of the observations and endogenous for the rest.
+
+\begin{definition}[Split]\label{def:split}
+A \emph{split} divides the data-nodes into a set $O$ of observed data-nodes and a non-empty set $U$ of free data-nodes. For an observation $\bd = \bd_1 \cat \cdots \cat \bd_N$ of all data-nodes, the variables of the split are the solution of
+\begin{equation}\label{eq:split}
+\bx_O = \bd_O, \qquad \bx_U = F_U(\bx_U \cat \bd_O; \bM).
+\end{equation}
+The variables of $O$ are exogenous in this split, and those of $U$ are endogenous. The loss of the crystal is
+\begin{equation*}
+Q(\bM) = \E\,\ell\big(\bx_U(\bM; \bd_O), \bd_U\big),
+\end{equation*}
+where the expectation is over the observations and over splits, drawn independently, and $\ell \geq 0$ compares the solution at the free data-nodes with what was observed there; for example, $\ell = ||\bx_U - \bd_U||^2$.
+\end{definition}
+
+The loss $Q^F = \sum_i ||\sigma(\bM_{AF}\bx_A^i(\bM) \oplus \cdots \oplus \bM_{EF}\bx_E^i(\bM)) - \bx_F^i||^2$ of "CROSSDL DERIVATIVES" is of this kind, with $F$ among the free data-nodes. For a split, the estimating equations of Theorem~\ref{thm:form} are $\frac{\partial \bx_O}{\partial \bM} = \bzero$ and
+\begin{equation}\label{eq:splitsol}
+\by_U = \bA_{UU}\by_U + \bb_U, \qquad \by_U = (\bI - \bA_{UU})^{-1}\bb_U,
+\end{equation}
+where $\bA_{UU}$ consists of the rows and columns of $\bA$ that belong to $U$, so that $||\bA_{UU}||_\infty \leq ||\bA||_\infty$. If one data-node is free, $U = \{s\}$, and $\bx_s$ does not occur in its own model equation, then $\bA_{UU} = \bzero$ and $\by_s = \bb_s$: this is equation \eqref{eq:x5} of the first attempt, with full independence between the remaining variables, and its derivative is regular backpropagation. If all data-nodes but one are free, we are close to the first possibility. Tweaking the extent of dependence, of which the first attempt speaks, is choosing the split.
+
+\begin{theorem}[Convergence of Stochastic Gradient Descent]\label{thm:sgd}
+Let \eqref{eq:crystal} be a Super Deep Neural Crystal with loss $Q$ as in Definition~\ref{def:split}, and suppose the following.
+\begin{enumerate}
+\item[\textnormal{(H1)}] The observations are bounded.
+\item[\textnormal{(H2)}] The activation functions, the aggregations and the loss $\ell$ are twice continuously differentiable.
+\item[\textnormal{(H3)}] The parameters are $\bM = \varphi(\mathbf{W})$, where $\mathbf{W}$ ranges over all real vectors, $\varphi$ is bounded and twice continuously differentiable with bounded first and second derivatives, and there is a $\kappa < 1$ such that $\max_s \gamma(T_s) \leq \kappa$ at $\bM = \varphi(\mathbf{W})$ for every $\mathbf{W}$.
+\end{enumerate}
+Then, with $L(\mathbf{W}) := Q(\varphi(\mathbf{W}))$:
+\begin{enumerate}
+\item[\textnormal{(a)}] For every $\mathbf{W}$, every observation and every split, \eqref{eq:split} has exactly one solution, and Fixed-point iteration converges to it from every initial point with $||\bx_U^k - \bx_U||_\infty \leq \kappa^k\,||\bx_U^0 - \bx_U||_\infty$.
+\item[\textnormal{(b)}] $L$ is continuously differentiable, and the parameter-updating direction of full interdependence is an unbiased estimate of its gradient: for one observation and one split,
+\begin{equation}\label{eq:sgddir}
+\mathbf{g} = \Big(\dd{\varphi}{\mathbf{W}}\Big)^{\!\top}\bb_U^\top(\bI - \bA_{UU}^\top)^{-1}\Big(\dd{\ell}{\bx_U}\Big)^{\!\top}, \qquad \E\,\mathbf{g} = \nabla L(\mathbf{W}).
+\end{equation}
+There are constants $G$ and $\Lambda$ such that $||\mathbf{g}|| \leq G$ and $||\nabla L(\mathbf{W}) - \nabla L(\mathbf{W}')|| \leq \Lambda\,||\mathbf{W} - \mathbf{W}'||$ for all $\mathbf{W}, \mathbf{W}'$.
+\item[\textnormal{(c)}] Stochastic Gradient Descent, $\mathbf{W}_{t+1} = \mathbf{W}_t - \eta_t\mathbf{g}_t$, with independent observations and splits, satisfies for a constant step $\eta_t = \eta$ and every $n$
+\begin{equation}\label{eq:rate}
+\frac{1}{n}\sum_{t=0}^{n-1}\E\,||\nabla L(\mathbf{W}_t)||^2 \leq \frac{L(\mathbf{W}_0)}{\eta n} + \frac{\Lambda G^2}{2}\,\eta,
+\end{equation}
+which is of the order $n^{-1/2}$ for $\eta$ proportional to $n^{-1/2}$. For steps with $\sum_t \eta_t = \infty$ and $\sum_t \eta_t^2 < \infty$, the loss $L(\mathbf{W}_t)$ converges and $\nabla L(\mathbf{W}_t) \to \bzero$ with probability one.
+\item[\textnormal{(d)}] If the solution of \eqref{eq:split} and the solution of the linear system in \eqref{eq:sgddir} are replaced by the results of $K$ steps of Fixed-point iteration each, then $\mathbf{g}$ changes by at most $c\,\kappa^K$ for a constant $c$, and \eqref{eq:rate} holds with $\frac{1}{2}\E\,||\nabla L(\mathbf{W}_t)||^2$ in the place of $\E\,||\nabla L(\mathbf{W}_t)||^2$, with $G + c\,\kappa^K$ in the place of $G$, and with the additional term $\frac{1}{2}c^2\kappa^{2K}$ at the right.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For a split, the free variables solve a crystal whose trees are those of $U$ with the observed variables as observations. Its gains are at most those of the full crystal, so Lemma~\ref{lem:gain} applies with the same $\kappa$.
+
+(b) Let $\mathcal{M}$ be the closure of the range of $\varphi$; it is bounded and closed, and $\max_s\gamma(T_s) \leq \kappa$ on it. From $\bx_U = F_U(\bx_U \cat \bd_O; \bM)$ and the contraction, $||\bx_U||_\infty \leq (1 - \kappa)^{-1}||F_U(\bzero \cat \bd_O; \bM)||_\infty$, which is bounded over $\mathcal{M}$ and over the bounded observations. All solutions therefore lie in a bounded closed set, on which $F$, being built from twice continuously differentiable functions and from products, has bounded derivatives up to the second order. By Theorem~\ref{thm:form}, $\bx_U$ is differentiable in $\bM$ with $\by_U = (\bI - \bA_{UU})^{-1}\bb_U$, and $||\by_U||_\infty \leq (1 - \kappa)^{-1}||\bb_U||_\infty$ is bounded. Differentiating $(\bI - \bA_{UU})\by_U = \bb_U$ once more gives the second derivative of $\bx_U$ as $(\bI - \bA_{UU})^{-1}$ applied to an expression in the second derivatives of $F$ and in $\by_U$, which is bounded as well. The function $\mathbf{W} \mapsto \ell(\bx_U(\varphi(\mathbf{W}); \bd_O), \bd_U)$ thus has first and second derivatives that are bounded uniformly in the observation and the split. Its gradient is $\mathbf{g}$, by \eqref{eq:adjoint} and the chain rule, so $||\mathbf{g}|| \leq G$; differentiation and expectation may be interchanged, so $\E\,\mathbf{g} = \nabla L$; and the bounded second derivative makes $\nabla L$ Lipschitz with a constant $\Lambda$. Counting the factors $(\bI - \bA_{UU})^{-1}$ shows that $G$ grows like $(1 - \kappa)^{-1}$ and $\Lambda$ like $(1 - \kappa)^{-3}$.
+
+(c) Since $\nabla L$ is Lipschitz, $L(\mathbf{W}_{t+1}) \leq L(\mathbf{W}_t) - \eta_t\nabla L(\mathbf{W}_t)^\top\mathbf{g}_t + \frac{1}{2}\Lambda\eta_t^2||\mathbf{g}_t||^2$. Taking expectations, with $\mathbf{g}_t$ unbiased given $\mathbf{W}_t$ and bounded by $G$,
+\begin{equation*}
+\E\,L(\mathbf{W}_{t+1}) \leq \E\,L(\mathbf{W}_t) - \eta_t\,\E\,||\nabla L(\mathbf{W}_t)||^2 + \tfrac{1}{2}\Lambda G^2\eta_t^2.
+\end{equation*}
+Summing over $t < n$ and using $L \geq 0$ gives \eqref{eq:rate}; this is the argument of \cite{GhadimiLan}. The statement with probability one is the theorem of \cite{BertsekasTsitsiklis} on gradient methods with stochastic errors, whose conditions are the Lipschitz gradient, the unbiased and bounded direction, and the steps of \cite{RobbinsMonro}; since $L \geq 0$, the alternative $L(\mathbf{W}_t) \to -\infty$ of that theorem is excluded.
+
+(d) After $K$ steps the variables differ from the solution by at most $\kappa^K$ times the initial distance, by (a). The matrices $\bA_{UU}$, $\bb_U$ and $\frac{\partial \ell}{\partial \bx_U}$ are Lipschitz in the variables on the bounded set of (b). The iteration $\lambda \leftarrow \bA_{UU}^\top\lambda + (\frac{\partial \ell}{\partial \bx_U})^\top$ for the linear system contracts in the norm $||\cdot||_1$ with the factor $||\bA_{UU}^\top||_1 = ||\bA_{UU}||_\infty \leq \kappa$, so after $K$ steps it is within the order $\kappa^K$ of the solution of the system that it is run with, whose matrix and right-hand side are themselves in error by the order $\kappa^K$, and whose solution is Lipschitz in both because $||(\bI - \bA_{UU})^{-1}||_\infty \leq (1 - \kappa)^{-1}$. Together this gives an error of $\mathbf{g}$ of at most $c\,\kappa^K =: \beta$. With a direction whose error is at most $\beta$, and whose norm is therefore at most $G + \beta$, the inequality in (c) becomes $\E\,L(\mathbf{W}_{t+1}) \leq \E\,L(\mathbf{W}_t) - \frac{1}{2}\eta_t\E\,||\nabla L(\mathbf{W}_t)||^2 + \frac{1}{2}\eta_t\beta^2 + \frac{1}{2}\Lambda(G + \beta)^2\eta_t^2$, because $\nabla L^\top(\nabla L + \mathbf{e}) \geq \frac{1}{2}||\nabla L||^2 - \frac{1}{2}||\mathbf{e}||^2$, and summing gives the claim.
+\end{proof}
+
+The condition (H3) is the scaling by $\alpha$ of the first two attempts, built into the parameters once and for all. For the systems of the three attempts it holds, for example, when each row $\mathbf{m}_r$ of each parameter matrix is computed from an unrestricted row $\mathbf{w}_r$ with $c$ entries as
+\begin{equation}\label{eq:phi}
+\mathbf{m}_r = \frac{\kappa}{L_\sigma\sqrt{c}} \cdot \frac{\mathbf{w}_r}{\sqrt{1 + ||\mathbf{w}_r||_2^2}},
+\end{equation}
+because then the sum of the absolute values of every row is below $\kappa/L_\sigma$, so that $L_\sigma\max_k||\bM_{ks}||_\infty < \kappa$. For deeper trees the same is done with $\kappa$ replaced by $1$ in all matrices but those that are applied to the variables. Under (H3) no Rayleigh-Quotient-Iteration and no restart is needed, and the sequence RQI-FPI-SGD reduces to FPI-SGD. The condition (H2) excludes $\relu$, which has no derivative at $0$. With $\relu$ the loss is differentiable wherever no argument of an activation vanishes, the direction \eqref{eq:sgddir} is its gradient there, and the convergence of Stochastic Gradient Descent is then a matter of the theory for functions that are not smooth \cite{Davis}, with conditions of its own. The activation $(1 + \exp(-x))^{-\alpha}$ of the second attempt satisfies (H2), and so does every other smooth activation.
+
+The condition (H3) is sufficient and not necessary, and it is not free. What it costs, and how much of it is needed, is the content of the next statement.
+
+\begin{proposition}[The price of a contraction]\label{prop:price}
+Let \eqref{eq:crystal} be a Super Deep Neural Crystal over $N$ data-nodes.
+\begin{enumerate}
+\item[\textnormal{(a)}] Let $F(\cdot\,; \bM)$ be a contraction with the constant $\kappa < 1$ in a norm $||\cdot||$, and let $\bx(\bM)$ be its solution. Then for every vector $\bd$
+\begin{equation*}
+||F(\bd; \bM) - \bd|| \geq (1 - \kappa)\,||\bd - \bx(\bM)||.
+\end{equation*}
+A crystal that is a contraction in all of its variables has one state, and every observation violates its model equations in proportion to the distance from that state.
+\item[\textnormal{(b)}] Let the model equations hold at all observations on a differentiable curve, $F(\bd(t); \bM) = \bd(t)$ with $\bd'(t) \neq \bzero$. Then $\bA\,\bd'(t) = \bd'(t)$ for $\bA$ at $\bx = \bd(t)$: at observations that the crystal reproduces, $1$ is an eigenvalue of $\bA$, so that $\rho(\bA) \geq 1$ and $\bI - \bA$ is not invertible.
+\item[\textnormal{(c)}] Let the trees be those of the first level, $T_s = \sigma(\bM_s\,\sigma(\oplus_{k \neq s}\bM_{ks}\bx_k))$, with addition and normalization for $\oplus$, and let $\bar{\gamma} := L_\sigma^2\max_s\big(||\bM_s||_\infty\max_k||\bM_{ks}||_\infty\big)$, which is their largest gain with concatenation for $\oplus$. For a split with the free data-nodes $U$, the trees of \eqref{eq:split} have a gain of at most $\frac{|U| - 1}{N - 1}\,\bar{\gamma}$. If no split with more than $u \geq 2$ free data-nodes is drawn, Theorem~\ref{thm:sgd} therefore holds with
+\begin{equation*}
+\bar{\gamma} \leq \kappa\,\frac{N - 1}{u - 1}
+\end{equation*}
+in the place of the bound in (H3); and if every split has one free data-node, it holds without any bound on the gain.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Since $F(\bx; \bM) = \bx$ at the solution, $||\bd - \bx|| \leq ||\bd - F(\bd; \bM)|| + ||F(\bd; \bM) - F(\bx; \bM)|| \leq ||\bd - F(\bd; \bM)|| + \kappa\,||\bd - \bx||$. (b) Differentiate $F(\bd(t); \bM) = \bd(t)$ with respect to $t$. (c) In the trees of \eqref{eq:split} the observed variables are constants, whose gain is $0$. By Lemma~\ref{lem:gain} the gain of the normalized sum over the $N - 1$ other data-nodes is $\frac{1}{N-1}$ times the sum of the gains of its branches, of which at most $|U| - 1$ belong to free data-nodes, each with a gain of at most $\max_k||\bM_{ks}||_\infty$. The proof of Theorem~\ref{thm:sgd} uses the contraction of the systems \eqref{eq:split} that are drawn, and of no other system; with one free data-node, $\bA_{UU} = \bzero$.
+\end{proof}
+
+Part (a) is the price, and it does not come from a bound that is merely cautious. Under full interdependence with no variable held at an observation, a contraction leaves the crystal a single state, whereas a crystal that describes data needs a state for every observation; by (b) it then ceases to be a contraction of all its variables precisely where it fits, and the matrix $(\bI - \bA)^{-1}$ of all variables ceases to exist there. What has to contract are the systems of the splits, in which a part of the variables is held at observations, and by (c) they contract the more easily the more data-nodes are observed: the extent of dependence that the first attempt wants to tweak is the number $|U|$ of free data-nodes, and its effect on the gain is the factor $\frac{|U|-1}{N-1}$. The experiments at the end of this file show all three parts. Crystals that are held under (H3) are clearly less accurate than crystals whose gain is larger while the spectral radius of every $\bA_{UU}$ is still below $1$; in the most accurate crystal the spectral radius of $\bA$ at the observations is $1$ in the mean; and the spectral radius of $\bA_{UU}$ grows in proportion to $|U| - 1$. Where accuracy counts for more than the guarantee, the first stage of RQI-FPI-SGD returns, as an estimate of the spectral radius of the systems of the splits during training that holds the parameters back only when it approaches $1$.
+
+The count of the second attempt stands, in the following form. One step of Stochastic Gradient Descent needs $K$ steps of Fixed-point iteration for the variables and $K$ for $\lambda$, after which $\lambda^\top\bb_U$ is one backward pass through the trees. Each of these steps costs as much as one pass through a normal deep neural network of the size of the crystal, whatever the number $P$ of parameters, whereas Fixed-point iteration over the variable-derivatives themselves would cost $P$ times as much. With $\kappa = \frac{1}{2}$ and $K = x \approx 20$ the factor $\kappa^K$ of (d) is $10^{-6}$, and $n = 1000$ steps of Stochastic Gradient Descent cost about $2nx = 40000$ passes, against the $2n = 2000$ forward and backward passes of a normal deep neural network: the factor is $x$, as the second attempt found.
+
+The third possibility is to substitute the observations for all variables at once.
+
+\begin{proposition}[Observations in the place of all variables]\label{prop:literal}
+Let the values of the variables in the parameter-updating equations be the observations themselves, $\bx^i(\bM) = \bd^i$ for all data-nodes, and let the variable-derivatives be those of full interdependence, $\by = (\bI - \bA)^{-1}\bb$, evaluated at $\bx = \bd^i$. For the loss $\sum_s Q^s$ over all data-nodes, the resulting parameter-updating direction is
+\begin{equation}\label{eq:literal}
+\mathbf{g} = 2\,\bb^\top(\bI - \bA^\top)^{-1}\mathbf{r}, \qquad \mathbf{r} = F(\bd; \bM) - \bd.
+\end{equation}
+\begin{enumerate}
+\item[\textnormal{(a)}] The gradient of $||F(\bd; \bM) - \bd||^2$ is $2\,\bb^\top\mathbf{r}$. The direction \eqref{eq:literal} differs from it by $2\,\bb^\top\bA^\top(\bI - \bA^\top)^{-1}\mathbf{r}$, and it is in general not the gradient of any function of $\bM$.
+\item[\textnormal{(b)}] Consider two data-nodes with one entry each, $x_1 = a\,x_2$ and $x_2 = b\,x_1$, and observations with $\E\,d_1^2 = \E\,d_2^2 = 1$ and $\E\,d_1d_2 = \varrho$, where $0 < |\varrho| < 1$. Then
+\begin{equation*}
+\E\,\mathbf{g} = \frac{2}{1 - ab}\begin{bmatrix} (a - b) - (1 - b^2)\varrho \\ (b - a) - (1 - a^2)\varrho \end{bmatrix},
+\end{equation*}
+which is zero at no point $(a, b)$ with $ab \neq 1$. On the line $a = b$ it equals $-2\varrho\,(1, 1)^\top$: the expected step moves $a = b$ by $2\eta\varrho$ in every iteration, at constant speed, towards the point with $ab = 1$, at which $\bI - \bA$ is not invertible. With this direction Stochastic Gradient Descent converges to no point at which the direction is defined.
+\item[\textnormal{(c)}] For the same two data-nodes and the splits $U = \{1\}$ and $U = \{2\}$ of Definition~\ref{def:split}, Stochastic Gradient Descent converges to $a = b = \varrho$, at which $|ab| = \varrho^2 < 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In "CROSSDL DERIVATIVES" the derivative of the loss of one data-node $s$ is twice the residual $\mathbf{r}_s$ times $\sigma'(\cdot)(\bM_{As}\frac{\partial \bx_A}{\partial \bM} \oplus \cdots)$ plus the explicit term, which by \eqref{eq:affine} is $2\,\mathbf{r}_s^\top(\bA\by + \bb)_s = 2\,\mathbf{r}_s^\top\by_s$. Summing over $s$ gives $2\,\by^\top\mathbf{r}$ and, with \eqref{eq:sol}, the direction \eqref{eq:literal}.
+
+(a) The gradient of $||F(\bd; \bM) - \bd||^2$ with respect to $\bM$ at fixed $\bd$ is $2(\frac{\partial F}{\partial \bM})^\top\mathbf{r} = 2\,\bb^\top\mathbf{r}$, and $(\bI - \bA^\top)^{-1} - \bI = \bA^\top(\bI - \bA^\top)^{-1}$. That the direction is not a gradient is shown by (b): there the derivative of the first entry of $\E\,\mathbf{g}$ with respect to $b$ and that of the second entry with respect to $a$ are $-2$ and $-1$ at $(a, b) = (\frac{1}{2}, 0)$ and $\varrho = \frac{1}{2}$, and for a gradient they would be equal.
+
+(b) Here $\bA = \begin{bmatrix} 0 & a \\ b & 0 \end{bmatrix}$, $\bb = \begin{bmatrix} d_2 & 0 \\ 0 & d_1 \end{bmatrix}$ and $\mathbf{r} = (a\,d_2 - d_1,\; b\,d_1 - d_2)^\top$, so that
+\begin{equation*}
+\mathbf{g} = \frac{2}{1 - ab}\begin{bmatrix} d_2 & b\,d_2 \\ a\,d_1 & d_1 \end{bmatrix}\begin{bmatrix} a\,d_2 - d_1 \\ b\,d_1 - d_2 \end{bmatrix} = \frac{2}{1 - ab}\begin{bmatrix} (a - b)\,d_2^2 - (1 - b^2)\,d_1d_2 \\ (b - a)\,d_1^2 - (1 - a^2)\,d_1d_2 \end{bmatrix},
+\end{equation*}
+and taking expectations gives the display. If both entries vanish, their sum gives $\varrho\,(2 - a^2 - b^2) = 0$, hence $a^2 + b^2 = 2$ and $1 - b^2 = \frac{1}{2}(a - b)(a + b)$, and the first entry becomes $(a - b)(1 - \frac{1}{2}\varrho\,(a + b)) = 0$. If $a = b$, then $a^2 = 1$ and $ab = 1$. Otherwise $a + b = 2/\varrho$, so $(a + b)^2 > 4$, which contradicts $(a + b)^2 \leq 2(a^2 + b^2) = 4$. On the line $a = b$ both entries equal $-2\varrho\,(1 - a^2)/(1 - a^2) = -2\varrho$. Finally, if an iteration $\theta_{t+1} = \theta_t - \eta_t\mathbf{g}_t$ with $\sum_t\eta_t = \infty$ and $\sum_t \eta_t^2 < \infty$ converged to a point at which the expected direction is continuous and non-zero, the sum of the expected steps would diverge while the sum of the deviations from them converges, a contradiction.
+
+(c) For $U = \{1\}$ the solution of \eqref{eq:split} is $x_1 = a\,d_2$, and the loss is $\E\,(a\,d_2 - d_1)^2 = a^2 - 2a\varrho + 1$; for $U = \{2\}$ it is $b^2 - 2b\varrho + 1$. Here $\bA_{UU} = \bzero$, and the direction \eqref{eq:sgddir} is the gradient $2\,d_2(a\,d_2 - d_1)$, respectively $2\,d_1(b\,d_1 - d_2)$. The sum of the two losses is a strictly convex quadratic function whose only minimum is at $a = b = \varrho$, to which Stochastic Gradient Descent with the steps of \cite{RobbinsMonro} converges.
+\end{proof}
+
+The reason for (b) is that the factor $(\bI - \bA)^{-1}$ describes how the solution of the model equations moves with the parameters, and an observation $\bd$ is not a solution of the model equations: the residual $\mathbf{r}$ is exactly what it lacks. The derivative is taken along the solutions, at a point that is not one. In the words of Econometrics, the model equations with their residuals are the structural form of a system of simultaneous equations \cite{Haavelmo}, $(\bI - \bA)^{-1}$ is its matrix of multipliers, and the direction \eqref{eq:literal} applies the multipliers of the reduced form to the residuals of the structural form. Each of the two consistent choices is the gradient of a loss: the direction $2\,\bb^\top\mathbf{r}$ without multipliers, which fits every model equation to the observations of all the other variables and never solves the crystal, as estimation by pseudo-likelihood does in Statistics \cite{Besag}, and the direction \eqref{eq:sgddir}, with multipliers and with the solution of the split. Only the second trains the crystal for what it is used for, which is to infer the free data-nodes from the observed ones.
+
+The answer to the question of the third attempt is therefore the following. Stochastic Gradient Descent converges under the gradients of full interdependence, to stationary points of the loss and at the rate \eqref{eq:rate}, if the systems of the splits are contractions and the variables are their solutions; this is Theorem~\ref{thm:sgd}, with the condition (H3) or with the weaker one of Proposition~\ref{prop:price}. It converges trivially, without learning, if no variable is held at an observation; this is Proposition~\ref{prop:nodata}. It does not converge if the observations are substituted for all variables; this is Proposition~\ref{prop:literal}. The document "CROSSDL DERIVATIVES" does not say which of these is meant by $\bx^i(\bM)$; its parameter-updating equations are correct for the first.
+
+Without the contraction (H3) nothing of this is guaranteed, and three things can go wrong, each of which the experiments at the end of this file exhibit. If $\rho(\bA) > 1$ while $\bI - \bA$ is invertible, the formula \eqref{eq:sol} is still the derivative of the solution, but Fixed-point iteration finds neither the solution nor the derivative. The crystal can have several solutions, and which of them is found depends on the initial point. And where $\bI - \bA$ loses its invertibility a solution can end: for one data-node with $x = \tanh(mx + c)$ and $c = \expFoldC$, a solution with $x < 0$ exists for $m \geq \expFoldM$ only, and its derivative $\frac{\partial x}{\partial m} = \sigma'(mx + c)\,x\,/\,(1 - m\,\sigma'(mx + c))$ grows without bound as $m$ decreases to that value. At such a point the loss is not continuous, and no method of descent can be expected to pass it.
+
+% ====================================================================== ARCHITECTURE
+\heading{THE OPTIMAL ARCHITECTURE OF THE LOOM AND OF THE OAGSI}
+
+An architecture can be optimal only with respect to requirements. The notes state five of them, and we number them.
+\begin{enumerate}
+\item[\textnormal{(R1)}] Omni-observance. Every data-node is input and output: from any set of observed data-nodes the model infers all the others.
+\item[\textnormal{(R2)}] Convergence. Fixed-point iteration and Stochastic Gradient Descent converge for all parameters that training can reach.
+\item[\textnormal{(R3)}] Many data-nodes. The model can be taken to $N \to \infty$, and a new data-node can be added to a trained model.
+\item[\textnormal{(R4)}] Level $\infty$. The depth of the trees is not limited by the number of parameters or by memory.
+\item[\textnormal{(R5)}] All kinds of inputs, including text.
+\end{enumerate}
+We first settle what happens for many data-nodes, since this decides the form of the interlinks.
+
+\begin{proposition}[The limiting case]\label{prop:limit}
+Let $\kappa < 1$, and consider for every $N$ a crystal over $\mathcal{D}_N$ with $\max_s\gamma(T_s) \leq \kappa$.
+\begin{enumerate}
+\item[\textnormal{(a)}] For every $N$ and every split the solution exists and is unique; $K$ steps of Fixed-point iteration reduce its error by the factor $\kappa^K$; and $||(\bI - \bA_{UU})^{-1}||_\infty \leq (1 - \kappa)^{-1}$. None of these bounds contains $N$.
+\item[\textnormal{(b)}] In the complete bidirectional graph the number of interlinks is $N(N - 1)$, and with $\oplus$ as row-concatenation every variable has at least $N - 1$ entries. With $\oplus$ as addition and normalization the number of entries of a variable does not depend on $N$, and the gain of Lemma~\ref{lem:gain} is the same.
+\item[\textnormal{(c)}] Let the data-nodes be the points $s$ of a set $S$ with a probability measure $\mu$, let $\oplus$ be addition and normalization, and let the model equations be
+\begin{equation*}
+\bx(s) = \sigma\Big(\int_S \bM(s, t)\,\bx(t)\,\mu(dt)\Big), \qquad L_\sigma \sup_s \int_S ||\bM(s, t)||_\infty\,\mu(dt) \leq \kappa,
+\end{equation*}
+with $\sigma$ continuously differentiable. Then there is exactly one bounded solution $\bx$, and for a parameter $p$ on which $\bM(s, t)$ depends differentiably, uniformly in $s$ and $t$, the variable-derivative $\by = \frac{\partial \bx}{\partial p}$ solves
+\begin{gather*}
+\by(s) = \int_S \mathbf{a}(s, t)\,\by(t)\,\mu(dt) + \bb(s), \\
+\mathbf{a}(s, t) = \sigma'(\cdot)\,\bM(s, t), \qquad \bb(s) = \sigma'(\cdot)\int_S \dd{\bM(s, t)}{p}\,\bx(t)\,\mu(dt).
+\end{gather*}
+This is $\by = \mathcal{A}\by + \bb$ with an integral operator $\mathcal{A}$ of norm at most $\kappa$, and $\by = (\bI - \mathcal{A})^{-1}\bb = \sum_{k=0}^\infty \mathcal{A}^k\bb$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is Lemma~\ref{lem:gain} and \eqref{eq:splitsol}. (b) With concatenation, $\bx_s$ has one block for each of the $N - 1$ other data-nodes; for addition and normalization the gain of the aggregate is the mean of the gains of its branches. (c) The bounded measurable functions on $S$ with the norm $\sup_s ||\bx(s)||_\infty$ form a complete space, on which the right-hand side of the model equations is a contraction with the constant $\kappa$; the fixed-point theorem \cite{Banach} gives $\bx$. The operator $\mathcal{A}$ satisfies $||\mathcal{A}\by|| \leq \sup_s \int L_\sigma||\bM(s, t)||_\infty\,\mu(dt)\,||\by|| \leq \kappa\,||\by||$, so $\bI - \mathcal{A}$ is invertible with the series as inverse. The right-hand side of the model equations is continuously differentiable on this space, because $\sigma'$ is uniformly continuous on bounded sets, and the implicit function theorem, which holds in complete normed spaces \cite{KrantzParks}, gives the differentiability of $\bx$ in $p$ and the equation for $\by$, as in Theorem~\ref{thm:form}.
+\end{proof}
+
+So the properties of the system in the limiting case, which the third attempt leaves open, are these: the solution, the number of iterations and the form $\by = (\bI - \bA)^{-1}\bb$ persist, with the matrix $\bA$ turning into an integral operator and the estimating equation into a linear integral equation of the second kind. What does not persist is concatenation, and the count of the interlinks. The first is repaired by the reading of $\oplus$ that the first attempt already announces for later application, addition and normalization. The second is repaired as follows.
+
+\begin{proposition}[A star in the place of the complete bidirectional graph]\label{prop:star}
+Consider the crystals of depth 1 with addition as aggregation, $\bx_s = \sigma(\sum_{k \neq s}\bM_{ks}\bx_k)$. The systems of the three attempts are of this kind, since a block $\bM_{ks}\bx_k$ of a concatenation is a summand whose rows outside of that block are zero. Let the interlinks be factorized through a common width $m$,
+\begin{equation}\label{eq:star}
+\bM_{ks} = \mathbf{D}_s\,\mathbf{C}\,\mathbf{E}_k, \qquad \mathbf{E}_k \in \R^{m \times d_k}, \quad \mathbf{C} \in \R^{m \times m}, \quad \mathbf{D}_s \in \R^{d_s \times m},
+\end{equation}
+with one matrix $\mathbf{E}_k$ that reads the data-node $D_k$, one matrix $\mathbf{D}_s$ that writes the data-node $D_s$, and one matrix $\mathbf{C}$ for all.
+\begin{enumerate}
+\item[\textnormal{(a)}] There are $2N + 1$ parameter matrices in the place of $N(N - 1)$. If all $d_k = d$, they have $2Nmd + m^2$ entries in the place of $N(N - 1)d^2$.
+\item[\textnormal{(b)}] For $m = n$ nothing is lost: every crystal of the above kind is of the form \eqref{eq:star}.
+\item[\textnormal{(c)}] For $m < n$, let $\mathbf{W}$ be the matrix with the blocks $\bM_{ks}$. Over all $\mathbf{D}$, $\mathbf{C}$, $\mathbf{E}$ of width $m$, the smallest value of $||\mathbf{W} - \mathbf{D}\mathbf{C}\mathbf{E}||_2$ is the singular value of $\mathbf{W}$ with the number $m + 1$; it is attained by the $m$ leading singular vectors and values of $\mathbf{W}$, and then the right-hand sides of the model equations differ by at most $L_\sigma$ times that singular value times $||\bx||_2$.
+\item[\textnormal{(d)}] A new data-node $D_{N+1}$ adds the two matrices $\mathbf{E}_{N+1}$ and $\mathbf{D}_{N+1}$ and leaves all other matrices as they are. In the complete bidirectional graph it adds $2N$ interlinks, and with concatenation it changes the number of entries of every variable, and with it the number of columns of every matrix.
+\item[\textnormal{(e)}] With addition and normalization, $\bx_s = \sigma(\mathbf{D}_s\mathbf{C}\,\frac{1}{N-1}\sum_{k \neq s}\mathbf{E}_k\bx_k)$, the gain is at most $L_\sigma\,||\mathbf{D}_s||_\infty\,||\mathbf{C}||_\infty \max_k ||\mathbf{E}_k||_\infty$, which does not contain $N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is a count. (b) Take for $\mathbf{E}_k$ the matrix that places $\bx_k$ at its rows in $\bx$, for $\mathbf{C}$ the matrix $\mathbf{W}$, and for $\mathbf{D}_s$ the matrix that selects the rows of $\bx_s$. (c) The products $\mathbf{D}\mathbf{C}\mathbf{E}$, with $\mathbf{D}$ the matrices $\mathbf{D}_s$ above each other and $\mathbf{E}$ the matrices $\mathbf{E}_k$ beside each other, are the matrices of rank at most $m$, and the best approximation of a matrix by one of lower rank is given by its leading singular vectors \cite{EckartYoung, Mirsky}; the last claim follows from $||\sigma(\mathbf{u}) - \sigma(\mathbf{u}')||_2 \leq L_\sigma||\mathbf{u} - \mathbf{u}'||_2$. In this approximation a data-node may read its own variable; where that is not wanted, the own term is left out of the sum, as in (e). (d) is read off \eqref{eq:star}. (e) is Lemma~\ref{lem:gain}.
+\end{proof}
+
+A complete bidirectional graph over $N$ data-nodes has thus been replaced by a star: every data-node is linked to one centre of width $m$, and through it to all others. The second level of the third attempt, with its $125$ parameter matrices for five data-nodes, becomes a star with $2 \cdot 5$ matrices at the data-nodes and the matrices of one network at the centre.
+
+\medskip
+
+\noindent\textbf{The Large Omni-Observant Model.} The requirements and the results of the preceding sections now fix the architecture. The LOOM over the data-nodes $\mathcal{D}_N$ is the solution $\bx(\bM)$ of the Super Deep Neural Crystal
+\begin{equation}\label{eq:loom}
+\bx_s = \sigma\Big(\mathbf{D}_s\,h\Big(\bigoplus_{k \neq s}\mathbf{E}_k\bx_k\Big)\Big), \qquad s = 1, \dots, N,
+\end{equation}
+with the following components.
+\begin{enumerate}
+\item Each data-node $D_k$ has a matrix $\mathbf{E}_k$ that reads it into the common width $m$, and a matrix $\mathbf{D}_k$ that writes it. In the place of either matrix there may be a tree of its own, suited to the kind of data of the data-node: this is the lens of FP, and it is where ordinary networks such as the three of the first attempt enter.
+\item $\oplus$ is addition and normalization, $\frac{1}{N-1}\sum_{k \neq s}$, or addition with weights $w_{sk} \geq 0$, $\sum_k w_{sk} = 1$, that may themselves depend on the variables. In the second case $\oplus$ is an attention over the data-nodes of the Deep Learning Star-System.
+\item $h$ is one tree that all data-nodes share, $h(\mathbf{a}) = \sigma(\mathbf{C}_1\sigma(\mathbf{C}_2 \dots \sigma(\mathbf{C}_c\,\mathbf{a})))$. Its depth is the level of the model.
+\item All parameter matrices are scaled as in \eqref{eq:phi}, so that $\max_s\gamma(T_s) \leq \kappa < 1$.
+\item The model is the solution of \eqref{eq:loom}, which is computed by $K$ steps of Fixed-point iteration from any initial point, with the observed data-nodes of the split held at their observations. The same parameters are used in every step.
+\item The parameters are trained by Stochastic Gradient Descent over observations and over splits that are drawn at random, with the direction \eqref{eq:sgddir}.
+\item A reinforcement learner chooses the splits and transfigures the crystal, on a slower time scale; this is the subject of the next section.
+\end{enumerate}
+
+\begin{proposition}[The LOOM meets the requirements]\label{prop:loom}
+The architecture \eqref{eq:loom} with the components 1 to 6 has the following properties.
+\begin{enumerate}
+\item[\textnormal{(R1)}] For every set $O$ of observed data-nodes there is exactly one state of the free data-nodes, and training minimizes the loss of every split that is drawn with positive probability.
+\item[\textnormal{(R2)}] Fixed-point iteration converges at the rate $\kappa$, and Stochastic Gradient Descent converges in the sense of Theorem~\ref{thm:sgd}.
+\item[\textnormal{(R3)}] The number of parameters is linear in $N$, the constants of (R2) that stem from the contraction do not contain $N$, and a new data-node adds two matrices. No architecture in which every data-node has parameters of its own has fewer than the order of $N$ parameters.
+\item[\textnormal{(R4)}] The $K$ steps of component 5 are a tree of depth $K$ times the depth of \eqref{eq:loom}, with the same parameters at every depth; for $K \to \infty$ this tree tends to the solution. The number of parameters does not depend on $K$, and neither does the memory that training needs, because \eqref{eq:sgddir} uses the solution alone and not the steps that led to it.
+\item[\textnormal{(R5)}] A data-node of any kind takes part through its two matrices, or trees, of component 1.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(R1) is part (a) of Theorem~\ref{thm:sgd} and the definition of the loss $Q$. (R2) is Theorem~\ref{thm:sgd}; its conditions hold by component 4 when the activation functions and the weights of component 2 are twice continuously differentiable. (R3) is Proposition~\ref{prop:star} and Proposition~\ref{prop:limit}. (R4) is Corollary~\ref{cor:order} together with part (d) of Theorem~\ref{thm:form}. (R5) holds by construction; the next section but one treats it.
+\end{proof}
+
+The architecture is optimal in this sense: it meets all five requirements; among the architectures that meet (R1) and (R3) it has the least order of parameters; its condition for (R2) is one that can be imposed on the parameters in advance, instead of being tested during training; and for (R4) it has the least memory, that of one state. It is a design for these requirements and not the only one; in particular the width $m$, the depth of $h$ and the constant $\kappa$ remain free, and $\kappa$ trades speed of convergence, which favours a small $\kappa$, against the range of the functions that the model can represent, which favours $\kappa$ near $1$. Two of its components are known from models with one input and one output: the use of the same parameters in every step, with training through the solution \cite{Bai}, and conditions on the parameters that secure the solution in advance \cite{ElGhaoui, Winston}.
+
+The experiments at the end of this file qualify two of the components. Component 4 buys its guarantee with accuracy. By Proposition~\ref{prop:price} a crystal that is a contraction in all of its variables cannot reproduce its observations, and the crystals that were trained under a gain of at most $0.9$ were less accurate than crystals with a larger gain in which the spectral radius of every system of a split stayed below $1$. The first remedy is to demand the contraction of the splits alone, $\bar{\gamma} \leq \kappa\,\frac{N-1}{u-1}$ for splits with at most $u$ free data-nodes, which is still a condition that is imposed in advance. The second is the one of the second attempt: to bound an estimate of the spectral radius in the place of the gain, at the price of testing during training, and of a guarantee that holds for the solutions that were tested and not for all. And of the two forms of component 2, plain addition and normalization lets a data-node that carries little dilute those that carry much; weights that depend on the variables, or a configurator that removes interlinks, avoid this.
+
+\medskip
+
+\noindent\textbf{Figure~\ref{fig:oagsi}} shows this architecture for text. The tokenized text, the token embedding layer and its normalization are the matrices $\mathbf{E}_k$; every position of the text is a data-node. The block Star-System Attention is the aggregation $\oplus$ of component 2 over all data-nodes, an attention in the sense of \cite{Vaswani}. The block SwiGLU FFN is the tree $h$, with the activation of \cite{Shazeer}. The two additions that close the block make one pass through it a step $\bx \leftarrow \bx + (\cdots)$, which is a step $\bx \leftarrow (1 - \tau)\bx + \tau F(\bx)$ of Fixed-point iteration with damping $\tau$; such a step has the same solutions as $\bx \leftarrow F(\bx)$ and contracts with the constant $1 - \tau(1 - \kappa)$. The normalizations before and after each block, RMSNorm \cite{ZhangSennrich}, keep the variables in a bounded set, which is the part that the scaling by $\alpha$ plays in the first two attempts. The $30$ layers are $30$ such steps, to be compared with the $x \approx 20$ steps of the second attempt; with the same parameters in every layer they are component 5, and with different parameters they are a tree of depth $30$ without cycles. The final normalization and the linear output layer are the matrices $\mathbf{D}_s$.
+
+\medskip
+
+\noindent\textbf{The Omni-Observant Artificial General Super Intelligence.} The diagram that precedes Figure~\ref{fig:oagsi} is read as follows. This is our reading: the notes define LOOM, and they do not define the other abbreviations of the diagram. $\mathrm{OO}_i$ is the omni-observation of the construction-cycle $i$, that which is observed through all data-nodes. $\mathrm{E}_{1i}$ and $\mathrm{E}_{2i}$ are two environments. $\mathrm{AI}_1$, and from the second cycle on $\mathrm{AGI}_i$, is the intelligence that acts in them. Each of the four has a large model: the large omni-observant model $\mathrm{LOOM}_i$, the large environment models $\mathrm{LEM}_{1i}$ and $\mathrm{LEM}_{2i}$, and the large artificial general intelligence model $\mathrm{LAGIM}_i$. An arrow into a model says what the model reads, and the arrow that leaves it says what it produces:
+\begin{align*}
+\mathrm{OO}_{i+1} &= \mathrm{LOOM}_i(\mathrm{OO}_i, \mathrm{E}_{1i}, \mathrm{AGI}_i), & \mathrm{E}_{1,i+1} &= \mathrm{LEM}_{1i}(\mathrm{E}_{1i}, \mathrm{AGI}_i), \\
+\mathrm{AGI}_{i+1} &= \mathrm{LAGIM}_i(\mathrm{AGI}_i, \mathrm{OO}_i), & \mathrm{E}_{2,i+1} &= \mathrm{LEM}_{2i}(\mathrm{E}_{2i}, \mathrm{E}_{1i}, \mathrm{AGI}_i),
+\end{align*}
+and within a cycle the omni-observation feeds the intelligence, $\mathrm{OO}_i \to \mathrm{AGI}_i$, and the model of the first environment feeds the second environment, $\mathrm{LEM}_{1i} \to \mathrm{E}_{2i}$. The second environment is in this reading the environment that the model of the first one generates: a virtual one beside a non-virtual one, in the terms of FP.
+
+These equations are again a Super Deep Neural Crystal. Its four data-nodes are $\mathrm{OO}$, $\mathrm{E}_1$, $\mathrm{E}_2$ and $\mathrm{AGI}$, its interlinks are the large models, each of which is a crystal of the kind \eqref{eq:loom}, and one construction-cycle is one step of its Fixed-point iteration. The OAGSI is the solution of this crystal: the point to which the four columns of the diagram lead. Since a crystal may stand in the place of a data-node of another crystal, everything that has been proved applies to it.
+
+\begin{proposition}[The OAGSI]\label{prop:oagsi}
+Let each of the four large models be Lipschitz, with a constant at most $\kappa < 1$, in the row-concatenation of what it reads, in the norm $||\cdot||_\infty$. Then the construction-cycles converge from every initial state, at the rate $\kappa$ per cycle, to one state $(\mathrm{OO}, \mathrm{E}_1, \mathrm{E}_2, \mathrm{AGI})$; the derivative of this state with respect to all parameters of all four models is $(\bI - \bA)^{-1}\bb$, where $\bA$ is the matrix of the derivatives of the four models with respect to what they read and $\bb$ the matrix of their derivatives with respect to their parameters; and Stochastic Gradient Descent over splits of the four data-nodes converges under the conditions of Theorem~\ref{thm:sgd}.
+\end{proposition}
+
+\begin{proof}
+The map that takes the state of cycle $i$ to the state of cycle $i + 1$ has the four models as its trees, with the gain $\kappa$; Lemma~\ref{lem:gain}, Theorem~\ref{thm:form} and Theorem~\ref{thm:sgd} apply to it.
+\end{proof}
+
+The optimal architecture of the OAGSI is therefore the same design, once more: the four large models are stars \eqref{eq:loom} over their own data-nodes, they are joined into a crystal over the four data-nodes of the diagram, and the whole is scaled to a contraction and trained over splits. A split of the four data-nodes decides which of observation, environments and intelligence are given and which are inferred. With the intelligence free and the rest observed, the crystal infers an intelligence for given environments; with an environment free, it infers an environment; with all four free it is, by Proposition~\ref{prop:nodata}, without content. The models work on four time scales, each slow against the one before it: Fixed-point iteration for the variables, Stochastic Gradient Descent for the parameters, the reinforcement learner for the form of the crystal, and the construction-cycles.
+
+% ====================================================================== TRANSCRYSTALLIZATION
+\heading{HOW MANY NEURAL NETWORKS ARE TRAINED UNDER TRANSCRYSTALLIZATION}
+
+The abstract introduces transcrystallization, the transfiguration of Super Deep Neural Crystals, and the first attempt ends with the instruction to adapt the models and to reconfigure them upon every iteration. How many neural networks are effectively trained under a neural network that is continuously transfigured in this way? We let a reinforcement learner do the transfiguring, since the DLCosmos functions through Reinforcement Deep Learning, and count.
+
+\begin{definition}[Configuration, transcrystallization]\label{def:config}
+A \emph{configuration} $c$ of a crystal over $\mathcal{D}_N$ consists of a set of interlinks that are present, out of the $N(N - 1)$ interlinks of the complete bidirectional graph, and of a split $(O, U)$ with $O$ and $U$ non-empty. The crystal of the configuration $c$ is the crystal in which the branches of the absent interlinks are removed from all aggregations, and its loss is $Q_c(\bM)$, the loss of Definition~\ref{def:split} for its split alone. Every interlink has one set of parameters, which all configurations that contain it use. \emph{Transcrystallization} is training in which the step $t$ of Stochastic Gradient Descent is made with a configuration $c_t$ that is drawn from a policy $\pi_t$; the policy belongs to a reinforcement learner, which may change it after every step, in view of the losses that it has seen.
+\end{definition}
+
+Removing a branch from an aggregation does not increase the gain of a tree: for row-concatenation and for addition this is read off Lemma~\ref{lem:gain}, and for addition with normalization the mean over the remaining branches is at most their maximum. A crystal that is scaled as in \eqref{eq:phi} is therefore a contraction with the same $\kappa$ in every configuration, and everything that Theorem~\ref{thm:sgd} gives for splits holds for configurations.
+
+\begin{theorem}[The count]\label{thm:count}
+Let a crystal over $\mathcal{D}_N$ be trained by transcrystallization for $n$ steps.
+\begin{enumerate}
+\item[\textnormal{(a)}] The number of configurations is
+\begin{equation*}
+|\mathcal{C}| = 2^{N(N-1)}\,(2^N - 2),
+\end{equation*}
+which for $N = 5$ is $1048576 \cdot 30 = 31457280$. If every interlink that is present may in addition have any of $c$ depths, the first factor is $(c + 1)^{N(N-1)}$.
+\item[\textnormal{(b)}] The number of different neural networks on which a step is made is at most $\min(n, |\mathcal{C}|)$. For a policy $\pi$ that does not change, its expectation is $\sum_{c}\big(1 - (1 - \pi(c))^n\big)$.
+\item[\textnormal{(c)}] The parameters of an interlink from $D_k$ to $D_s$ take part in step $t$ exactly if the interlink is present in $c_t$ and $D_s$ is free in $c_t$. If this has probability at least $p$ for every interlink and every step, whatever happened before, then with probability at least $1 - \delta$ all $N(N - 1)$ interlinks have taken part after
+\begin{equation*}
+n \geq \frac{\log(N(N - 1)/\delta)}{\log(1/(1 - p))}
+\end{equation*}
+steps, and then every one of the $|\mathcal{C}|$ neural networks consists only of parameters that have been trained.
+\item[\textnormal{(d)}] The number of parameter vectors that are trained is one. For a policy $\pi$ that does not change, the direction of the step is an unbiased estimate of the gradient of
+\begin{equation}\label{eq:mixture}
+L_\pi(\mathbf{W}) = \sum_{c \in \mathcal{C}} \pi(c)\,L_c(\mathbf{W}), \qquad L_c(\mathbf{W}) = Q_c(\varphi(\mathbf{W})),
+\end{equation}
+and under (H1) to (H3) Stochastic Gradient Descent converges for $L_\pi$ as in Theorem~\ref{thm:sgd}, with constants $G$ and $\Lambda$ that serve for all configurations.
+\item[\textnormal{(e)}] Let the policy change, and let $\mathrm{TV}(\pi, \pi') = \frac{1}{2}\sum_c |\pi(c) - \pi'(c)|$. Under (H1) to (H3) there is a constant $L_{\max}$ with $0 \leq L_c \leq L_{\max}$ for all $c$, and for a constant step $\eta$
+\begin{equation}\label{eq:tv}
+\frac{1}{n}\sum_{t=0}^{n-1}\E\,||\nabla L_{\pi_t}(\mathbf{W}_t)||^2 \leq \frac{L_{\pi_0}(\mathbf{W}_0) + L_{\max}\sum_{t=0}^{n-1}\E\,\mathrm{TV}(\pi_{t+1}, \pi_t)}{\eta n} + \frac{\Lambda G^2}{2}\,\eta.
+\end{equation}
+With $\eta$ proportional to $n^{-1/2}$ the right-hand side tends to zero whenever the path of the policy, $\sum_{t<n}\E\,\mathrm{TV}(\pi_{t+1}, \pi_t)$, grows more slowly than $\sqrt{n}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) There are $2^{N(N-1)}$ sets of interlinks, and $2^N - 2$ subsets $U$ of the data-nodes that are neither empty nor everything. (b) One step is made on one network. A configuration $c$ is not drawn in $n$ independent draws with probability $(1 - \pi(c))^n$, and the expectation of the number of configurations that are drawn is the sum of the probabilities that they are. (c) The parameters of the interlink from $D_k$ to $D_s$ occur in the tree $T_s$ only, and $T_s$ is part of the equations \eqref{eq:split} exactly if $D_s$ is free; if it is, and the interlink is present, the term $[\,\cdot\,]_{\bM}$ of rule 2 enters $\bb_U$. An interlink takes part in none of $n$ steps with probability at most $(1 - p)^n$, and the probability that this happens to one of the $N(N - 1)$ interlinks is at most $N(N - 1)(1 - p)^n$, which is at most $\delta$ for the stated $n$. (d) There is one $\mathbf{W}$. Given $\mathbf{W}_t$, the expectation of the direction \eqref{eq:sgddir} over the observation is $\nabla L_{c_t}(\mathbf{W}_t)$, and its expectation over $c_t$ is $\sum_c \pi(c)\nabla L_c(\mathbf{W}_t)$. The bounds in the proof of Theorem~\ref{thm:sgd} use the contraction and the boundedness of the solutions only; by the remark that precedes the theorem they hold in every one of the finitely many configurations, hence with common constants for every $L_c$ and for the mixture. (e) The losses are bounded because the solutions and the observations are. As in the proof of Theorem~\ref{thm:sgd}, $\E\,L_{\pi_t}(\mathbf{W}_{t+1}) \leq \E\,L_{\pi_t}(\mathbf{W}_t) - \eta\,\E\,||\nabla L_{\pi_t}(\mathbf{W}_t)||^2 + \frac{1}{2}\Lambda G^2\eta^2$, where $\pi_t$ may depend on everything that happened before step $t$. Moreover
+\begin{equation*}
+L_{\pi_{t+1}}(\mathbf{W}_{t+1}) - L_{\pi_t}(\mathbf{W}_{t+1}) = \sum_c \big(\pi_{t+1}(c) - \pi_t(c)\big)L_c(\mathbf{W}_{t+1}) \leq L_{\max}\,\mathrm{TV}(\pi_{t+1}, \pi_t),
+\end{equation*}
+because the positive parts of the differences $\pi_{t+1}(c) - \pi_t(c)$ add up to $\mathrm{TV}(\pi_{t+1}, \pi_t)$. Adding the two inequalities and summing over $t < n$ gives \eqref{eq:tv}.
+\end{proof}
+
+The answer has therefore four parts, and they do not contradict each other. One network is trained, in the sense of (d): there is one parameter vector, and one loss \eqref{eq:mixture} that it descends. At most $n$ networks are trained in the sense of (b), one for each step. All $2^{N(N-1)}(2^N - 2)$ networks are trained in the sense of (c), after a number of steps that grows only like $\log N$: for $N = 5$, $p = \frac{1}{4}$, which is the case of interlinks that are present with probability $\frac{1}{2}$ and data-nodes that are free with probability $\frac{1}{2}$, and $\delta = 0.01$, after $27$ steps. And the number of networks among which the steps are effectively divided is measured by the policy:
+
+\begin{definition}[Effective number of networks]\label{def:neff}
+The effective number of neural networks that are trained under the policy $\pi$ is
+\begin{equation*}
+n_{\mathrm{eff}}(\pi) = \exp\Big(-\sum_{c \in \mathcal{C}}\pi(c)\log\pi(c)\Big).
+\end{equation*}
+\end{definition}
+
+This number is $k$ if $\pi$ divides the steps evenly among $k$ networks, it lies between $1$ and the number of networks that $\pi$ can draw, and it multiplies over independent choices: if every interlink is present with probability $q$, independently of the others and of the split, and the split is drawn evenly, then
+\begin{equation*}
+n_{\mathrm{eff}} = \Big(q^{-q}(1 - q)^{-(1-q)}\Big)^{N(N-1)}\,(2^N - 2),
+\end{equation*}
+which for $N = 5$ is $31457280$ at $q = \frac{1}{2}$ and about $2 \cdot 10^{4}$ at $q = 0.9$. A reinforcement learner that explores starts near the first number; one that has settled on a single configuration ends at $n_{\mathrm{eff}} = 1$; and \eqref{eq:tv} says that the training converges along the way, provided that the learner changes its policy slowly against the steps of Stochastic Gradient Descent. This is the condition of two time scales \cite{Borkar}. For a policy $\pi_t(c) \propto \exp(\vartheta_t(c))$ whose preferences $\vartheta_t$ are updated by policy gradient \cite{Williams} with steps $\beta_t$ and bounded rewards, $\mathrm{TV}(\pi_{t+1}, \pi_t)$ is of the order $\beta_t$, and it suffices that $\sum_{t<n}\beta_t$ grows more slowly than $\sqrt{n}$.
+
+Two remarks. First, a stationary point of the mixture \eqref{eq:mixture} need not be a stationary point of every $L_c$: the one parameter vector is a compromise between the networks, weighted by $\pi$. The networks are trained jointly, and not each to its own optimum; how much is lost by this is a question for experiment, and the experiments at the end of this file measure it. Second, the same count is known from two neighbouring techniques. Dropout trains, with shared parameters, the $2^h$ networks that arise from deleting any of $h$ units \cite{Srivastava}, and the search for architectures by reinforcement learning with shared parameters trains all sub-graphs of one large graph at once \cite{ZophLe, Pham}. Transcrystallization differs from both in that every one of its networks is a crystal, with a solution to be found by Fixed-point iteration, and in that the contraction is what makes one $\kappa$, one $G$ and one $\Lambda$ serve for all of them.
+
+% ====================================================================== MULTIMODALITY
+\heading{GENERALIZABILITY THROUGH MULTIMODALITY}
+
+An application that can absorb all kinds of inputs, including text, is a crystal whose data-nodes are of different kinds. Nothing in the preceding sections asks the data-nodes to be of one kind: a data-node enters the model \eqref{eq:loom} through the tree that reads it and the tree that writes it, and through nothing else. We make this precise and then account for what is gained.
+
+A data-node $D_k$ of any kind comes with three things. Its observation $\bd_k$ is a vector: the measurements themselves for numbers, the pixels for an image, the samples for a sound, and for a token out of a vocabulary of $V$ tokens the vector with $V$ entries that has a one at the entry of the token and zeros elsewhere. Its reading tree $\mathbf{E}_k$ takes the variable $\bx_k$ to the common width $m$. For numbers it is a matrix; for an image it is an ordinary CNN, as the first attempt proposes for inference through $\mathcal{D}_f$; for a token it is the matrix whose columns are the embeddings of the tokens, so that reading an observed token is selecting its embedding. Its writing tree $\mathbf{D}_k$ and its loss $\ell_k$ go the other way: for numbers a matrix and the squared error; for a token the linear output layer, followed by the aggregation
+\begin{equation*}
+g(\bu)_v = \frac{\exp(\bu_v)}{\sum_{w=1}^{V}\exp(\bu_w)}, \qquad v = 1, \dots, V,
+\end{equation*}
+so that the variable $\bx_k$ of a free token is a vector of probabilities over the vocabulary, with the loss $\ell_k = -\log$ of the probability of the token that was observed. This $g$ is an aggregation in the sense of Definition~\ref{def:sdnc}, and its Lipschitz constant in the norm $||\cdot||_\infty$ is $\frac{1}{2}$, since the sum of the absolute values of a row of its derivative is $2g_v(1 - g_v) \leq \frac{1}{2}$.
+
+A text of $N$ tokens is $N$ data-nodes of this kind, one for each position. All positions share one reading tree and one writing tree, because the vocabulary belongs to the kind of data and not to the position, and the position enters through the weights of the aggregation, component 2 of the LOOM. The number of parameters does therefore not grow with the length of the text, and Proposition~\ref{prop:limit} covers texts of any length. Two familiar ways of training on text are splits. In the split in which the last token is free and all tokens before it are observed, one data-node is free, $\bA_{UU} = \bzero$, and the estimating equations are those of the first attempt, regular backpropagation: this is the prediction of the next token. In the splits in which tokens at random positions are free, the free tokens depend on each other, $\bA_{UU} \neq \bzero$, and the factor $(\bI - \bA_{UU})^{-1}$ of \eqref{eq:splitsol} is needed: this is the filling-in of masked tokens. The LOOM over text is trained over all splits, and contains both.
+
+\begin{theorem}[Any input, and what it gains]\label{thm:multi}
+Let the LOOM \eqref{eq:loom} be given over data-nodes of any kinds, under (H1) to (H3) of Theorem~\ref{thm:sgd}.
+\begin{enumerate}
+\item[\textnormal{(a)}] Any input. Whichever of the data-nodes are observed, as long as one is, the free data-nodes have exactly one solution, and Fixed-point iteration finds it at the rate $\kappa$. A kind of input that is missing is a free data-node; the model is not changed and not trained again.
+\item[\textnormal{(b)}] More inputs, less loss. Let $O \subseteq O'$ be two sets of observed data-nodes and $D_s$ a data-node outside of $O'$. Then
+\begin{equation*}
+\inf_f \E\,\ell_s\big(f(\bd_{O'}), \bd_s\big) \leq \inf_f \E\,\ell_s\big(f(\bd_O), \bd_s\big),
+\end{equation*}
+where the infima are over all functions of the observed data-nodes. For the squared error the difference of the two sides is $\E\,||\E[\bd_s \,|\, \bd_{O'}] - \E[\bd_s \,|\, \bd_O]||^2$, which is zero only if the additional data-nodes do not change the conditional expectation of $\bd_s$.
+\item[\textnormal{(c)}] Generalization from $n$ observations. Let the parameters $\bM$ range over a convex set $\mathcal{M}$ of $P$ real numbers that lies in a ball of radius $R$ and on which $\max_s\gamma(T_s) \leq \kappa$. Let $Q_n(\bM)$ be the mean of the loss over $n$ independent observations with independent splits, $Q(\bM)$ its expectation, $b$ a bound of the loss and $G_{\bM}$ a bound of the norm of its gradient with respect to $\bM$. Then with probability at least $1 - \delta$
+\begin{equation}\label{eq:gen}
+\sup_{\bM \in \mathcal{M}}\,|Q_n(\bM) - Q(\bM)| \leq \frac{2G_{\bM}R}{\sqrt{n}} + b\,\sqrt{\frac{P\log(3\sqrt{n}) + \log(2/\delta)}{2n}}.
+\end{equation}
+The constants $b$ and $G_{\bM}$ do not depend on the number $K$ of steps of Fixed-point iteration, that is, on the depth of the tree that the model unfolds into.
+\item[\textnormal{(d)}] A new kind of input. Let a data-node $D_{N+1}$ be added to a trained model, with a reading tree and a writing tree of $P_{N+1}$ parameters together, and let these be trained while all other parameters are held fixed. Then \eqref{eq:gen} holds with $P_{N+1}$ in the place of $P$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is part (a) of Theorem~\ref{thm:sgd}; a split is the choice of the observed data-nodes. (b) Every function of $\bd_O$ is a function of $\bd_{O'}$, so the infimum at the left is over a larger set. For the squared error the infima are attained by the conditional expectations, and $\E\,||\bd_s - \E[\bd_s|\bd_O]||^2 = \E\,||\bd_s - \E[\bd_s|\bd_{O'}]||^2 + \E\,||\E[\bd_s|\bd_{O'}] - \E[\bd_s|\bd_O]||^2$, because $\bd_s - \E[\bd_s|\bd_{O'}]$ is uncorrelated with every function of $\bd_{O'}$.
+
+(c) By the proof of Theorem~\ref{thm:sgd}, the loss of one observation and one split is bounded and has a bounded gradient with respect to $\bM$ on $\mathcal{M}$; since $\mathcal{M}$ is convex, it is Lipschitz with the constant $G_{\bM}$ there, and so are $Q_n$ and $Q$. Let $0 < \varepsilon \leq R$. There are at most $(3R/\varepsilon)^P$ points of $\mathcal{M}$ such that every point of $\mathcal{M}$ is within $\varepsilon$ of one of them. For each of them the inequality of Hoeffding \cite{Hoeffding} gives $|Q_n - Q| \leq t$ outside of an event of probability $2\exp(-2nt^2/b^2)$, so that with probability at least $1 - \delta$ this holds for all of them at once with $t = b\sqrt{(P\log(3R/\varepsilon) + \log(2/\delta))/(2n)}$. For any other $\bM$, passing to the nearest of these points changes $Q_n$ and $Q$ by at most $G_{\bM}\,\varepsilon$ each. Taking $\varepsilon = R/\sqrt{n}$ gives \eqref{eq:gen}. Neither $b$ nor $G_{\bM}$ contains $K$: they are bounds for the solution of the crystal, and by part (d) of Theorem~\ref{thm:form} $G_{\bM}$ is a bound of $\frac{\partial \ell}{\partial \bx}(\bI - \bA_{UU})^{-1}\bb_U$, in which the contraction enters through the factor $(1 - \kappa)^{-1}$ alone.
+
+(d) With all other parameters fixed, the losses are functions of the $P_{N+1}$ new parameters, and the proof of (c) applies to them.
+\end{proof}
+
+These four statements are the account of generalizability through multimodality. By (a), the application absorbs whatever inputs it is given. By (b), every kind of input that is observed in addition can only improve what can be inferred about the others, and does so as soon as it carries information about them that the others lack. By (c), what is learned from $n$ observations carries over to observations that have not been seen, up to a term of the order $\sqrt{P\log n/n}$; in this term the number of parameters of the star, which is linear in $N$, takes the place of the number of parameters of the complete bidirectional graph, which is quadratic in $N$, and the tree $h$, which all data-nodes and all splits share, is counted once and not once for each of the $2^N - 2$ tasks of inferring one set of data-nodes from another. This is the gain that the theory of learning many tasks with one shared representation describes \cite{Baxter}. For a normal deep neural network, bounds of this kind grow with the depth, through the product of the norms of its layers; here the depth may be taken to Level $\infty$ at no cost, because the contraction bounds the whole tree at once. By (d), a new kind of input is absorbed at the cost of its own two trees.
+
+Two limitations have to be stated. The bound \eqref{eq:gen} is about the difference between the loss on the observations that were used for training and the expected loss. It does not say that the expected loss is small; that depends on (b), on the width $m$, on the depth of $h$ and on $\kappa$. And (b) is about what can be inferred, not about what a trained model infers: in one of the experiments at the end of this file a model with plain addition and normalization inferred slightly worse with an additional input than without it.
+
+% ====================================================================== EXPERIMENTS
+% Every number in this section is a macro \exp... that experiments/make_macros.py writes from the
+% result files of the programs in the folder experiments/.  Nothing is typed in by hand.
+\heading{EXPERIMENTS}
+
+The notes end with the words: now implement, and perform many experiments. This section reports them. The programs are in the folder \texttt{experiments} that accompanies this file; their seeds are fixed, and every number below is read from their output. The crystals are small, with at most \expAsevenNmax{} data-nodes in the experiments on the solution and with five or six data-nodes in the experiments on training, and the data are made for the purpose. What the experiments say, they say at this scale.
+
+\medskip
+
+\noindent\textbf{The form of solution.} For \expAoneCases{} crystals over five data-nodes, the matrix $(\bI - \bA)^{-1}\bb$ of Theorem~\ref{thm:form} was compared with the differences of the solution $\bx(\bM)$ under small changes of every single parameter, the solution being computed anew for each change. The crystals are of depth 1 as in the three attempts, of the first and of the second level, and of interlink order 2; their aggregation is concatenation, addition, addition with normalization, or addition with weights that depend on the variables; their activation is $\tanh$ or $\relu$ with the slope $0.7$; and either a part of the data-nodes is held at observations or the trees have parameter vectors. The largest deviation of any entry is \expAoneErr, the estimating equations $\by = \bA\by + \bb$ are satisfied to \expAoneResid, and the derivative \eqref{eq:adjoint} of a loss agrees with its differences to \expAoneAdj. With $\bb$ alone, without the factor $(\bI - \bA)^{-1}$, the deviation is at least \expAoneNoA{} in every one of these crystals. The conjecture of the notes is confirmed in each case.
+
+Fixed-point iteration of the estimating equations reproduces the partial sums of $\sum_k \bA^k\bb$, and its rate is $\rho(\bA)$ and not $||\bA||$. In a crystal with $\rho(\bA) = \expAtwoRho$ at a solution it diverges, by the factor \expAtwoGrowth{} in every step, while $(\bI - \bA)^{-1}\bb$ exists, has entries of at most \expAtwoMaxY{} in absolute value, and agrees with the differences of the solution to \expAtwoErr; Fixed-point iteration of the model equations does not find this solution. This is the case that the answer in the third attempt describes.
+
+The bound of Lemma~\ref{lem:gain} held in all \expAthreeN{} crystals of depth 1 in which it was tested, with equality in \expAthreeReluEq{} per cent of those with $\relu$. For deeper trees it holds and is far from sharp: the median of $||\bA||_\infty/\gamma$ lies between \expAthreeDeepLo{} and \expAthreeDeepHi{} for the first level and for interlink order 2, and at \expAthreeLevelTwo{} for the second level. With $\relu$, the slope $\alpha$ of \eqref{eq:alpha} and $\kappa = 0.9$, Fixed-point iteration converged to one and the same solution from 20 initial points in all \expAlphaN{} crystals, in at most \expAlphaIters{} steps. When the slope was raised beyond it, convergence was lost in \expAlphaFinite{} of them, at a slope that is \expAlphaRatio{} times as large in the median, and between \expAlphaRatioMin{} and \expAlphaRatioMax{} times; in the other \expAlphaNever{} it was not lost up to \expAthreeCap{} times the slope. The prediction of $\alpha$ is safe, and it is cautious.
+
+For the matrix $Df$ of \expRQIn{} crystals, the eigenvalue of largest modulus was complex in \expRQIcomplex{} per cent. Five steps of Rayleigh-quotient iteration from $\mu_0 = 200$ and $\bb_0 = \bone$ came within one per cent of it in \expRQIhit{} of them, and $\mu_5$ was an eigenvalue at all in \expRQIsome{} per cent; the estimate $||[Df]^{50}\bone||^{1/50}$ was within five per cent of $\rho(Df)$ in \expGelfand{} per cent. In all \expAfiveArch{} crystals without observations and without parameter vectors that were tested, the solution, $\bb$ and $\by$ were zero, as Proposition~\ref{prop:nodata} says. The derivative of the iterator $\by \mapsto \bA\by + \bb$ with respect to $\by$ was $\bA$, repeated for every parameter, to \expAfiveDev, at the solution, at $\by = \bzero$ and at a random $\by$. For one data-node with $x = \tanh(mx + \expFoldC)$ there is one solution for $m < \expFoldM$ and there are three for larger $m$; the two with $x < 0$ begin at $m = \expFoldM$, $x = \expFoldX$, where $1 - m\,\sigma' = 0$. For $N$ from \expAsevenNmin{} to \expAsevenNmax{} data-nodes with addition and normalization, a gain of $\expAsevenBound$ and parameters of random sign, $||\bA||_\infty$ stayed below \expAsevenNormMax, the spectral radius fell from \expAsevenRhoFirst{} to \expAsevenRhoLast, and the number of steps of Fixed-point iteration fell from \expAsevenItFirst{} to \expAsevenItLast; with parameters of one sign the spectral radius stayed between \expAsevenPosLo{} and \expAsevenPosHi. The limiting case of Proposition~\ref{prop:limit} is not the hard one.
+
+\medskip
+
+\noindent\textbf{Convergence of Stochastic Gradient Descent.} First the two data-nodes of Proposition~\ref{prop:literal}, with $\varrho = \expTwoRho$. With the observations substituted for both variables, the direction \eqref{eq:literal} brought $(a, b)$ to $ab > 0.99$ from each of \expTwoRuns{} initial points, within \expTwoStepsMin{} to \expTwoStepsMax{} steps of size \expTwoEta; on a grid over $|a|, |b| \leq 3$ the expected direction is nowhere shorter than \expTwoGridMin, which is $2\sqrt{2}\,\varrho$. With the splits, Stochastic Gradient Descent ended between \expTwoSplitLo{} and \expTwoSplitHi{} for both parameters, at $\varrho$. With both parameters forced into a contraction by \eqref{eq:phi}, $\kappa = \expTwoKappa$, the unrestricted parameter under the direction \eqref{eq:literal} was \expTwoWa, \expTwoWb, \expTwoWc{} and \expTwoWd{} after $10^3$, $10^4$, $10^5$ and $10^6$ steps: it grows like $t^{\expTwoWexp}$, without end, while $a$ and $b$ approach the border $\kappa$. Under the splits the parameters ended at \expTwoConA{} and \expTwoConB.
+
+Then a crystal that is trained on data. There are five data-nodes with eight entries each: four of numbers, $\tanh$ of a linear map of three common hidden factors, with noise, and one token out of eight, drawn with probabilities that depend on the same factors; \expBtrain{} observations are for training and \expBtest{} for testing. The crystal is of the first level with addition and normalization, $\bx_s = \sigma(\bM_s\tanh(\frac{1}{4}\sum_{k \neq s}\bM_{ks}\bx_k + \bc_s))$, with $\tanh$ for the data-nodes of numbers and with the probabilities over the eight tokens as the variable of the token; it has \expBparams{} parameters. The loss is half the squared error of every free data-node of numbers, plus $-\log$ of the probability of the observed token if the token is free, and the criterion is its mean over the test observations and over all $30$ splits. For comparison: the squared error per entry is \expBmeanMSE{} for the mean of the training data and \expBlsqMSE{} for linear least squares from the four other data-nodes, and the token is guessed right in \expBmajAcc{} of the cases by its most frequent value and in \expBbayesAcc{} by the best rule that knows the hidden factors.
+
+Three directions were compared, from the same initial parameters and with the same observations in the same order, in batches of \expBbatch{} and with the steps $\eta_t = \expBetaZero/\sqrt{1 + t/\expBtZero}$: the direction \eqref{eq:sgddir} of the splits; the direction \eqref{eq:literal}, with the observations for all variables and with the factor $(\bI - \bA^\top)^{-1}$; and the direction $2\,\bb^\top\mathbf{r}$, with the observations for all variables and without that factor. The bound was put on the number $\bar{\gamma}$ of Proposition~\ref{prop:price}, which is at least the gain, and it was enforced by scaling down, after every step, the rows of the matrices of each data-node whose $\bar{\gamma}$ exceeds $\kappa$; this takes the place of \eqref{eq:phi}. Before training, the direction \eqref{eq:sgddir} agreed with the differences of the loss to a relative error of \expBgradErr.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccccc}
+\hline
+bound $\kappa$ on $\bar{\gamma}$ & $0.9$ & $2$ & $4$ & $8$ & none \\
+\hline
+direction \eqref{eq:sgddir}, splits & \expSwEa & \expSwEb & \expSwEc & \expSwEd & \expSwEn \\
+direction \eqref{eq:literal} & \expSwLa & \expSwLb & \expSwLc & \expSwLd & \expSwLn \\
+direction $2\,\bb^\top\mathbf{r}$ & \expSwTa & \expSwTb & \expSwTc & \expSwTd & \expSwTn \\
+\hline
+\end{tabular}
+\caption{The criterion on the test observations after \expBstepsSweep{} steps of Stochastic Gradient Descent, as mean and standard deviation over \expBseeds{} runs. Lower is better; before training the crystal has \expUntrained.}\label{tab:sweep}
+\end{table}
+
+Table~\ref{tab:sweep} holds the outcome, and it has four parts.
+
+With the bound $\kappa = \expBoneKappa$, under which Theorem~\ref{thm:sgd} applies, everything converged. Every solution of every split was found, in about \expBoneSweeps{} steps of Fixed-point iteration to an accuracy of $10^{-10}$, which is the $x \approx 20$ of the second attempt. After \expBstepsOne{} steps the three directions had arrived at models of the same quality: the criterion is \expBoneE, \expBoneL{} and \expBoneT. The direction \eqref{eq:literal} stayed within an angle of cosine \expBoneCos{} of the direction without the factor and was \expBoneRatio{} times as long: the spectral radius of $\bA$ at the observations did not exceed \expBoneRhoDataMax, and the factor $(\bI - \bA^\top)^{-1}$ is then a mild one. At the end the bound was attained at all five data-nodes, so that the parameters lay on the border of the admitted set. There the squared norm of the gradient does not decay, it went from \expBoneGradFirst{} to \expBoneGradLast; what decays is the step that remains after the scaling, whose squared norm, divided by the squared step size, went from \expBoneGradFirst{} to \expBoneMapLast, like $t$ to the power \expBoneSlope, which is slower than the rate \eqref{eq:rate}. And the scaling of rows is not the condition (H3): a step along the gradient that is followed by it need not be a step of descent. Continued from the model of the third direction with steps along the full gradient of the splits and with the same scaling, the loss fell from \expPolA{} to \expPolB{} in 50 steps and rose to \expPolC{} in \expPolSteps; after \expPolAt{} steps a step along the gradient alone lowers the loss at the rate \expPolRaw, and the step with the scaling raises it at the rate \expPolResc. That the direction of the splits is not ahead on its own criterion under this bound is therefore a property of the scaling and not of the directions; the theorem is about \eqref{eq:phi}, which was not run.
+
+The bound has a price. With one data-node missing, the squared error per entry of the model of the splits is \expBoneMSEE, against \expBlsqMSE{} for linear least squares, and the token is guessed right in \expBoneAccE{} of the cases, against \expBbayesAcc. The gain is far above the spectral radius that it bounds: at $\kappa = 0.9$ the spectral radius of $\bA_{UU}$ was \expBoneRhoMean{} in the mean and at most \expBoneRhoMax. With $\kappa = 2$, where the bound guarantees a contraction for the splits with at most two free data-nodes only, the spectral radius of every $\bA_{UU}$ stayed below \expSwRhoMaxb, every solution was still found, and all three criteria improved, to \expSwEb, \expSwLb{} and \expSwTb. This is Proposition~\ref{prop:price}, and its parts (b) and (c) can be read off directly: with two, three and four free data-nodes the spectral radius of $\bA_{UU}$ is, in the mean, \expRhoKa{} for the model under $\kappa = 0.9$, and \expRhoKc{} for the most accurate model below, in proportion to $|U| - 1$; and the spectral radius of $\bA$ itself at the observations is \expRhoKaAll{} for the first and \expRhoKcAll{} for the second, in the mean.
+
+Without a bound that holds it, the direction \eqref{eq:literal} fails. For $\kappa = 4$ every run ended between \expSwLcMin{} and \expSwLcMax, worse than any run under $\kappa = 0.9$, and for $\kappa = 8$ and without bound every run ended worse than the crystal before training. As the fit improves, $\rho(\bA)$ at the observations approaches $1$ and the factor $(\bI - \bA^\top)^{-1}$ grows without bound. This is Proposition~\ref{prop:literal} on data, and by part (b) of Proposition~\ref{prop:price} it is no accident of these data.
+
+Without a bound, the direction of the splits gave better models than with it, and it gave them unevenly: \expSwEc, \expSwEd{} and \expSwEn{} over the runs, with solutions that Fixed-point iteration did not find within \expBcap{} steps in up to \expSwNcEn{} of the 30 splits. In one such run the loss moved between \expBtwoAlo{} and \expBtwoAhi{} during its second half. With larger initial parameters and steps the parameters grew in norm from \expBtwoBnormFirst{} to \expBtwoBnormLast, the spectral radius reached \expBtwoBrho, and the criterion ended at \expBtwoB. With a step ten times smaller, the same direction gave the best model of all: the criterion \expBtwoC, the squared error \expBtwoCmse{} per entry with one data-node missing, and the token right in \expBtwoCacc{} of the cases, at the cost of about \expBtwoCsweeps{} steps of Fixed-point iteration for every step of Stochastic Gradient Descent and of \expBtwoCnc{} per cent of solutions that were not found; the spectral radius of its $\bA_{UU}$ reached \expRhoKcMax. The direction without the factor is the steadiest in training, since it needs no solution, and ends at \expSwTc, \expSwTd{} and \expSwTn; but nothing keeps its crystal a contraction, and when the crystal is used for inference, up to \expSwNcTd{} of the 30 splits have solutions that are not found.
+
+Theorem~\ref{thm:sgd} is thus confirmed where its conditions hold, and Proposition~\ref{prop:literal} where they do not. Between them the experiments add what the theorem does not contain. The bound (H3) on the gain is a guarantee that is paid for in accuracy, and the best models were found where the gain is far above $1$ while the spectral radius of the systems of the splits stays below it. This gives the first stage of RQI-FPI-SGD a place of its own. An estimate of that spectral radius during training, in the form $||[Df]^k\bx_0||^{1/k}$, is what allows the parameters to be held back only when a split is about to stop being a contraction, and the tweaking of $\theta$ until $\hat{\lambda}_1 \in (-1, 1)$ of the second attempt is this rule.
+
+\medskip
+
+\noindent\textbf{Transcrystallization.} In \expCountT{} steps with a configuration drawn evenly from the $2^{20}$ sets of interlinks, \expCountDistinct{} different neural networks received a step, in the mean of \expCountReps{} repetitions; part (b) of Theorem~\ref{thm:count} gives \expCountExpected. Every one of the 20 interlinks has been both present and absent after \expCoverMean{} steps in the mean, and after \expCoverQ{} steps with probability $0.95$; 20000 simulated runs gave \expCoverSim{} in the mean.
+
+After \expShSteps{} such steps, in which \expShDistinct{} different networks were drawn, \expShFrac{} per cent of all, the criterion was computed on \expShEval{} networks that had been drawn and on \expShEval{} that had never been drawn. It is \expShVisTa{} and \expShNewTa{} with $\kappa = 0.9$, and \expShVisTb{} and \expShNewTb{} with $\kappa = 2$: a network that was never drawn is trained as well as one that was, which is part (c) of the theorem. The compromise of part (d) shows as well. A crystal that is trained in the complete bidirectional graph alone reaches, on the same sub-networks, \expShVisCa{} and \expShNewCa, resp.\ \expShVisCb{} and \expShNewCb, and on the complete graph it is the better one for $\kappa = 2$, with \expShFullCb{} against \expShFullTb. Under addition and normalization a sub-network is the complete network with fewer terms in each sum, and it inherits the interlinks; the criterion of a sub-network is the worse the fewer interlinks it has, with a correlation of \expShCorr. At this scale the transfiguration did not make the sub-networks more accurate. What it secured for $\kappa = 2$ is that their solutions are found, in all of them, where the crystal that was trained on the complete graph alone left up to \expShNcC{} per cent of the solutions of a sub-network unfound, and a crystal that was trained on eight configurations alone up to \expShNcP{} per cent.
+
+A reinforcement learner was then given the configuration: one probability for each interlink, updated by policy gradient with the negative loss as reward, less \expCfgLama{} for each interlink that is present. Over \expCfgSteps{} steps the effective number of networks of Definition~\ref{def:neff}, counted over the sets of interlinks, fell from $2^{20}$ to \expCfgNa{} when the learner moved at a tenth of the pace of Stochastic Gradient Descent, and to \expCfgNb{} when it moved at the same pace. In both cases it removed the interlinks from the token to the data-nodes of numbers, which it kept with probability \expCfgToka{} resp.\ \expCfgTokb{} in the mean, against \expCfgCona{} resp.\ \expCfgConb{} for the interlinks between the data-nodes of numbers. Its most probable configuration is better than the complete bidirectional graph: the criterion is \expCfgMapa{} against \expCfgFulla, resp.\ \expCfgMapb{} against \expCfgFullb. With a charge of \expCfgLamc{} for each interlink it kept \expCfgLinksc{} interlinks in the mean, and its most probable configuration was slightly worse than the complete graph, with \expCfgMapc{} against \expCfgFullc.
+
+\medskip
+
+\noindent\textbf{Multimodality.} Two crystals that were trained with the direction of the splits were examined: the one with the bound $\kappa = 0.9$, and the most accurate one, without bound and with the small step. From one, two, three and four observed data-nodes of numbers the token was inferred right in \expMmToka{} of the cases by the first and in \expMmTokb{} by the second, which is close to the best possible \expBbayesAcc{} from the first data-node on. Any set of inputs is absorbed, as part (a) of Theorem~\ref{thm:multi} says.
+
+Part (b) is a statement on what can be inferred and not on a trained model, and the second crystal shows the difference. With one, two and three data-nodes of numbers observed, its squared error on the remaining ones is \expMmWithoutb{} without the token and \expMmWithb{} with it: the additional input made the inference slightly worse. Under plain addition and normalization, an input that carries little dilutes the inputs that carry much. The first crystal, at its lower level of accuracy, gained from the token, with \expMmWithouta{} against \expMmWitha. This is the reason for the second form of component 2 of the LOOM, weights of the aggregation that depend on the variables, and it is what the reinforcement learner found on its own when it removed the interlinks that leave the token.
+
+A sixth data-node was then attached to the trained crystals. Its own \expMmNew{} parameters were trained and the \expMmOld{} others were held fixed. In the second crystal the sixth data-node is inferred from the five old ones with a squared error of \expMmSixb{} per entry, where linear least squares gives \expMmSixRef{} and the mean \expMmSixMean, and the old data-nodes of numbers are inferred from the sixth alone with \expMmSixBackb, against \expMmSixOneOldb{} from one of the old ones. In the first crystal the same numbers are \expMmSixa, \expMmSixBacka{} and \expMmSixOneOlda. With the sixth data-node absent, both crystals return their old solutions bit for bit. A new kind of input is absorbed at the cost of its own parameters, which is part (d). Two things are less good. A sixth data-node that is present and free takes its share of every sum, and the old inferences become slightly worse, from \expMmOneAbsentb{} to \expMmOneFreeb{} in the second crystal and from \expMmOneAbsenta{} to \expMmOneFreea{} in the first, with one old data-node missing. And in the second crystal, which is under no bound, \expMmNcTokb{} per cent of the solutions were not found when the token was the only data-node observed.
+
+\medskip
+
+\noindent\textbf{What has not been tested.} The crystals of these experiments have at most \expBparams{} parameters besides those of a sixth data-node, the data are of one kind, the experiments on transcrystallization and on multimodality were run once, and the comparison over the bounds was run for \expBstepsSweep{} steps. The parametrization \eqref{eq:phi}, the star \eqref{eq:star}, the tree $h$ at depth, text, trained crystals in the limiting case of many data-nodes, and the crystal of the four large models have been derived and not run. They are the experiments that come next.
+
+% ====================================================================== BIBLIOGRAPHY
+\begin{thebibliography}{99}
+
+\bibitem{Almeida} Luis B. Almeida. ``A learning rule for asynchronous perceptrons with feedback in a combinatorial environment''. In: \textit{Proceedings of the IEEE First International Conference on Neural Networks}. Vol.~2. 1987, pp.~609--618.
+
+\bibitem{Bai} Shaojie Bai, J. Zico Kolter, and Vladlen Koltun. ``Deep Equilibrium Models''. In: \textit{Advances in Neural Information Processing Systems}. Vol.~32. 2019. arXiv: \texttt{1909.01377 [cs.LG]}.
+
+\bibitem{Banach} Stefan Banach. ``Sur les op\'erations dans les ensembles abstraits et leur application aux \'equations int\'egrales''. In: \textit{Fundamenta Mathematicae} 3 (1922), pp.~133--181.
+
+\bibitem{Baxter} Jonathan Baxter. ``A Model of Inductive Bias Learning''. In: \textit{Journal of Artificial Intelligence Research} 12 (2000), pp.~149--198.
+
+\bibitem{BertsekasTsitsiklis} Dimitri P. Bertsekas and John N. Tsitsiklis. ``Gradient Convergence in Gradient Methods with Errors''. In: \textit{SIAM Journal on Optimization} 10.3 (2000), pp.~627--642.
+
+\bibitem{Besag} Julian Besag. ``Statistical Analysis of Non-Lattice Data''. In: \textit{Journal of the Royal Statistical Society. Series D (The Statistician)} 24.3 (1975), pp.~179--195.
+
+\bibitem{Borkar} Vivek S. Borkar. ``Stochastic approximation with two time scales''. In: \textit{Systems \& Control Letters} 29.5 (1997), pp.~291--294.
+
+\bibitem{Davis} Damek Davis et al. ``Stochastic Subgradient Method Converges on Tame Functions''. In: \textit{Foundations of Computational Mathematics} 20 (2020), pp.~119--154.
+
+\bibitem{EckartYoung} Carl Eckart and Gale Young. ``The approximation of one matrix by another of lower rank''. In: \textit{Psychometrika} 1.3 (1936), pp.~211--218.
+
+\bibitem{ElGhaoui} Laurent El Ghaoui et al. ``Implicit Deep Learning''. In: \textit{SIAM Journal on Mathematics of Data Science} 3.3 (2021), pp.~930--958.
+
+\bibitem{GhadimiLan} Saeed Ghadimi and Guanghui Lan. ``Stochastic First- and Zeroth-Order Methods for Nonconvex Stochastic Programming''. In: \textit{SIAM Journal on Optimization} 23.4 (2013), pp.~2341--2368.
+
+\bibitem{Haavelmo} Trygve Haavelmo. ``The Statistical Implications of a System of Simultaneous Equations''. In: \textit{Econometrica} 11.1 (1943), pp.~1--12.
+
+\bibitem{Hoeffding} Wassily Hoeffding. ``Probability Inequalities for Sums of Bounded Random Variables''. In: \textit{Journal of the American Statistical Association} 58.301 (1963), pp.~13--30.
+
+\bibitem{KrantzParks} Steven G. Krantz and Harold R. Parks. \textit{The Implicit Function Theorem: History, Theory, and Applications}. Birkh\"auser, 2002.
+
+\bibitem{Mirsky} Leon Mirsky. ``Symmetric gauge functions and unitarily invariant norms''. In: \textit{The Quarterly Journal of Mathematics} 11.1 (1960), pp.~50--59.
+
+\bibitem{Pham} Hieu Pham et al. ``Efficient Neural Architecture Search via Parameters Sharing''. In: \textit{Proceedings of the 35th International Conference on Machine Learning}. Vol.~80. Proceedings of Machine Learning Research. 2018, pp.~4095--4104.
+
+\bibitem{Pineda} Fernando J. Pineda. ``Generalization of back-propagation to recurrent neural networks''. In: \textit{Physical Review Letters} 59.19 (1987), pp.~2229--2232.
+
+\bibitem{RobbinsMonro} Herbert Robbins and Sutton Monro. ``A Stochastic Approximation Method''. In: \textit{The Annals of Mathematical Statistics} 22.3 (1951), pp.~400--407.
+
+\bibitem{Shazeer} Noam Shazeer. \textit{GLU Variants Improve Transformer}. 2020. arXiv: \texttt{2002.05202 [cs.LG]}.
+
+\bibitem{Srivastava} Nitish Srivastava et al. ``Dropout: A Simple Way to Prevent Neural Networks from Overfitting''. In: \textit{Journal of Machine Learning Research} 15.56 (2014), pp.~1929--1958.
+
+\bibitem{Vaswani} Ashish Vaswani et al. ``Attention Is All You Need''. In: \textit{Advances in Neural Information Processing Systems}. Vol.~30. 2017. arXiv: \texttt{1706.03762 [cs.CL]}.
+
+\bibitem{Williams} Ronald J. Williams. ``Simple statistical gradient-following algorithms for connectionist reinforcement learning''. In: \textit{Machine Learning} 8 (1992), pp.~229--256.
+
+\bibitem{Winston} Ezra Winston and J. Zico Kolter. ``Monotone Operator Equilibrium Networks''. In: \textit{Advances in Neural Information Processing Systems}. Vol.~33. 2020. arXiv: \texttt{2006.08591 [cs.LG]}.
+
+\bibitem{ZhangSennrich} Biao Zhang and Rico Sennrich. ``Root Mean Square Layer Normalization''. In: \textit{Advances in Neural Information Processing Systems}. Vol.~32. 2019. arXiv: \texttt{1910.07467 [cs.LG]}.
+
+\bibitem{ZophLe} Barret Zoph and Quoc V. Le. ``Neural Architecture Search with Reinforcement Learning''. In: \textit{International Conference on Learning Representations}. 2017. arXiv: \texttt{1611.01578 [cs.LG]}.
+
+\end{thebibliography}
+
+\end{document}
