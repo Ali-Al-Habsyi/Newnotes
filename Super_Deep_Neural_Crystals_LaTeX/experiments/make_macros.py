@@ -174,6 +174,7 @@ put("Untrained", f(U0["crit_mean"], 2))
 put("UntrainedLo", f(math.floor(100 * U0["crit_min"]) / 100, 2)); put("UntrainedHi", f(math.ceil(100 * U0["crit_max"]) / 100, 2))
 # before training, with one split drawn for every test observation (the evaluation of B3b and B3c)
 put("UntrainedMix", f(L["B3b"]["certified"]["untrained (initialisation)"]["complete_graph"]["crit"], 2))
+put("UntrainedMixb", f(L["B3b"]["relaxed"]["untrained (initialisation)"]["complete_graph"]["crit"], 2))
 for kappa, kt in ktag.items():
     for tag, rule in (("E", "exact"), ("L", "literal"), ("T", "tf")):
         rows = [x for x in sw if x["kappa"] == kappa and x["rule"] == rule]
@@ -254,7 +255,7 @@ def up(x, n=2):
     return f(math.ceil(x * 10 ** n) / 10 ** n, n)
 
 
-put("Bbatch", cfg["batch"]); put("BetaZero", cfg["eta0"]); put("BtZero", "%.0f" % cfg["t0"]); put("Bcap", cfg["cap"])
+put("Brec", cfg["rec"]); put("Bbatch", cfg["batch"]); put("BetaZero", cfg["eta0"]); put("BtZero", "%.0f" % cfg["t0"]); put("Bcap", cfg["cap"])
 put("SwRhoMaxb", up(max(x["rho_max_traj_max"] for x in sw if x["kappa"] == 2.0)))
 put("SwRhoDatab", up(max(x["rho_data_max_final"] for x in sw if x["kappa"] == 2.0)))
 rk1 = L["B1"]["rho_by_k"]

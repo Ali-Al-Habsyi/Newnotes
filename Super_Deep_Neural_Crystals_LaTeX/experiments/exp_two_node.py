@@ -6,6 +6,10 @@ Checks Proposition "Observations in the place of all variables":
   (S) split rule:     one data-node free, the other held at its observation (exact gradient),
 and the same two rules when (a, b) = kappa * w / sqrt(1 + w^2) is forced to be a contraction.
 
+The observations are bounded, as the proposition and the condition (H1) ask: d1 = z1 and
+d2 = rho z1 + sqrt(1 - rho^2) z2 with z1, z2 independent and uniform on [-sqrt 3, sqrt 3], so that
+E d1^2 = E d2^2 = 1 and E d1 d2 = rho.
+
 numpy only, fixed seeds.  Writes results_two_node.json next to this file.
 """
 import json, os, time
@@ -16,7 +20,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_two_node
 
 
 def sample(rng, n):
-    z = rng.standard_normal((n, 2))
+    z = rng.uniform(-np.sqrt(3.0), np.sqrt(3.0), (n, 2))        # mean 0, variance 1, bounded
     d1 = z[:, 0]
     d2 = RHO * z[:, 0] + np.sqrt(1.0 - RHO ** 2) * z[:, 1]
     return d1, d2

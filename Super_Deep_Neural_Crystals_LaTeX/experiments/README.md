@@ -1,13 +1,13 @@
 # Experiments for the notes on Super Deep Neural Crystals
 
 The programs in this folder produce every number that the section EXPERIMENTS of
-`../Super_Deep_Neural_Crystals_Notes.tex` quotes. They need Python 3 with numpy and nothing else,
-and all seeds are fixed.
+`../Super_Deep_Neural_Crystals_Notes.tex` quotes. They need Python 3 with numpy, and `exp_structure.py` needs scipy as well;
+all seeds are fixed.
 
 | program | what it does | writes | time |
 |---|---|---|---|
 | `exp_structure.py` | A1 to A7: the form of solution `(I - A)^{-1} b` against finite differences, fixed-point iteration, the gain, the slope `alpha`, the Rayleigh quotient, crystals without observations, many data-nodes | `results_structure.json`, `SUMMARY_structure.md` | about 1 minute |
-| `exp_two_node.py` | two data-nodes `x1 = a x2`, `x2 = b x1`: observations in the place of all variables against splits | `results_two_node.json` | about 20 seconds |
+| `exp_two_node.py` | two data-nodes `x1 = a x2`, `x2 = b x1`, with bounded observations: observations in the place of all variables against splits | `results_two_node.json` | about 20 seconds |
 | `exp_learning.py` | B1 to B4: training by Stochastic Gradient Descent under three directions and several bounds, transcrystallization, multimodality | `results_learning.json`, `SUMMARY_learning.md` | about 5 minutes on 4 cores |
 | `exp_count.py` | the count of configurations and of different neural networks, by enumeration and by simulation; the number of steps until every interlink has taken part in training | `results_count.json` | seconds |
 | `exp_untrained.py` | the criterion of the crystals of `exp_learning.py` before training, over all 30 splits | `results_untrained.json` | seconds |
