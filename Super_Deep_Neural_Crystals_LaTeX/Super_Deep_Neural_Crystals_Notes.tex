@@ -639,9 +639,9 @@ and so a possible solution for $\alpha$ is
 for some $\epsilon > 0$.
 
 \answer Three remarks make this paragraph exact. First, the logarithm of the product of the entries is the sum of their logarithms, so that the right-hand side carries $\log(\diag(\bM_1, \dots, \bM_n))_{ij}$, summed over the non-zero entries; the notes carry the entries themselves. Second, the product of the absolute values of the entries is not a norm: a matrix can have a product of entries below $1$ and every norm above $1$, as $\diag(10, \frac{1}{100})$ shows. The computation is kept as the notes have it, and the bound that secures convergence follows here. Third, the condition \eqref{eq:I} is a condition on the derivative $\sigma'_\theta$, whereas the display above is written for $\sigma_\theta$. For $\sigma_\alpha(x) = (1 + \exp(-x))^{-\alpha}$ the derivative is $\sigma_\alpha'(x) = \alpha \exp(-x)(1 + \exp(-x))^{-\alpha - 1}$, which is largest at $\exp(-x) = 1/\alpha$, where
-\begin{equation}\label{eq:sigmoidalpha}
+\begin{equation*}
 \sup_x \sigma_\alpha'(x) = \left(\frac{\alpha}{\alpha + 1}\right)^{\alpha + 1} < \frac{1}{e}.
-\end{equation}
+\end{equation*}
 This supremum increases with $\alpha$, from $0$ to $1/e$; for the sigmoid, $\alpha = 1$, it is $1/4$. By the argument that led to \eqref{eq:alpha}, the condition \eqref{eq:I} therefore holds in the norm $||\cdot||_\infty$, for all $\bx$, as soon as $(\alpha/(\alpha+1))^{\alpha+1} \cdot \max_k||\bM_k||_\infty < 1$: for every $\alpha > 0$ when $\max_k ||\bM_k||_\infty \leq e$, and otherwise for every $\alpha$ below the unique root of $(\alpha/(\alpha+1))^{\alpha+1} = 1/\max_k||\bM_k||_\infty$. This $\alpha$ is no longer an implicit function of $\{\bx_i\}_i$.
 
 Now comes the general case. For now does Large-Omni-Observant Model training occur in three stages,
@@ -1456,7 +1456,11 @@ which for $N = 5$ is $1048576 \cdot 30 = 31457280$. Two configurations give the 
 |\mathcal{N}| = \sum_{u=1}^{N-1}\binom{N}{u}\,2^{u(N-1)} = \big(1 + 2^{N-1}\big)^N - 1 - 2^{N(N-1)},
 \end{equation*}
 which for $N = 5$ is $371280$. If every interlink that is present may in addition have any of $j$ depths, the number $2$ of the states of an interlink becomes $j + 1$ in both counts.
-\item[\textnormal{(b)}] The number of different neural networks on which a step is made is at most $\min(n, |\mathcal{N}|)$. For a policy $\pi$ that does not change, its expectation is $\sum_{\omega \in \mathcal{N}}\big(1 - (1 - \pi(\omega))^n\big)$, where $\pi(\omega)$ is the probability that the configuration that is drawn gives the network $\omega$.
+\item[\textnormal{(b)}] The number of different neural networks on which a step is made is at most $\min(n, |\mathcal{N}|)$. For a policy $\pi$ that does not change, its expectation is
+\begin{equation*}
+\sum_{\omega \in \mathcal{N}}\big(1 - (1 - \pi(\omega))^n\big),
+\end{equation*}
+where $\pi(\omega)$ is the probability that the configuration that is drawn gives the network $\omega$.
 \item[\textnormal{(c)}] The parameters of an interlink from $D_k$ to $D_s$ take part in step $t$ exactly if the interlink is present in $c_t$ and $D_s$ is free in $c_t$. If this has probability at least $p$ for every interlink and every step, whatever happened before, then with probability at least $1 - \delta$ all $N(N - 1)$ interlinks have taken part after
 \begin{equation*}
 n \geq \frac{\log(N(N - 1)/\delta)}{\log(1/(1 - p))}
