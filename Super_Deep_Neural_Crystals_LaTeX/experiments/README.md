@@ -45,6 +45,9 @@ python3 make_macros.py > macros.tex
 The lines of `macros.tex` replace the block of the document between the comments
 `% >>> BEGIN numbers of the experiments` and `% <<< END numbers of the experiments`.
 
+Standard deviations over runs, in the summaries and in the document, are taken with the number of runs as
+divisor (the default of numpy).
+
 A word on terms. In `SUMMARY_learning.md`, section B3, a "network" is a set of interlinks, and the "effective
 number of networks" is the exponential of the entropy of the policy over the sets of interlinks. The document
 counts more finely: a neural network is a split together with the interlinks into its free data-nodes
