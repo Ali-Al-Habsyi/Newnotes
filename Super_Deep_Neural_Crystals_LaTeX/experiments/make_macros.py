@@ -115,9 +115,10 @@ put("TwoRuns", len(steps))
 put("TwoStepsMin", min(steps))
 put("TwoStepsMax", max(steps))
 put("TwoEta", T["literal_unconstrained"][0]["eta"])
-sp = T["split_unconstrained"]
-put("TwoSplitLo", f(min(min(r["final_mean"]) for r in sp), 3))
-put("TwoSplitHi", f(max(max(r["final_mean"]) for r in sp), 3))
+sp = T["split_unconstrained"]                     # last iterates; the two ends are rounded outwards
+put("TwoSplitRuns", len(sp))
+put("TwoSplitLo", f(math.floor(1000 * min(min(r["final"]) for r in sp)) / 1000, 3))
+put("TwoSplitHi", f(math.ceil(1000 * max(max(r["final"]) for r in sp)) / 1000, 3))
 put("TwoGridMin", f(T["grid"]["min_norm"], 3))
 uc = T["under_contraction"]
 put("TwoKappa", uc["kappa"])
@@ -128,8 +129,8 @@ put("TwoWc", f(rec[2]["w"][0], 1))
 put("TwoWd", f(rec[3]["w"][0], 1))
 put("TwoWexp", f(uc["literal"]["growth_exponent_last_decade"], 2))
 put("TwoLitA", f(rec[3]["a"], 4))
-put("TwoConA", f(uc["split"]["tail_mean_ab"][0], 3))
-put("TwoConB", f(uc["split"]["tail_mean_ab"][1], 3))
+put("TwoConA", f(uc["split"]["final_ab"][0], 3))
+put("TwoConB", f(uc["split"]["final_ab"][1], 3))
 
 # ------------------------------------------------------------------ learning
 cfg = L["meta"]["config"]

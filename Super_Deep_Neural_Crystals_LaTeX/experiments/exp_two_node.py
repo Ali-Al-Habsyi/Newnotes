@@ -10,6 +10,11 @@ The observations are bounded, as the proposition and the condition (H1) ask: d1 
 d2 = rho z1 + sqrt(1 - rho^2) z2 with z1, z2 independent and uniform on [-sqrt 3, sqrt 3], so that
 E d1^2 = E d2^2 = 1 and E d1 d2 = rho.
 
+The literal rule is run with a constant step.  The split rule is run with the steps
+eta_t = eta_0 / (1 + t/100)^(3/4), for which sum eta_t = infinity and sum eta_t^2 < infinity, as the
+statement on convergence with probability one asks; its last iterate is reported, together with the
+mean and the standard deviation over the last tenth of the steps.
+
 numpy only, fixed seeds.  Writes results_two_node.json next to this file.
 """
 import json, os, time
@@ -127,7 +132,7 @@ def main():
         batch = 32
         tail = []
         for t in range(1, 100001):
-            eta = 0.05 / np.sqrt(1.0 + t / 100.0)
+            eta = 0.05 / (1.0 + t / 100.0) ** 0.75
             d1, d2 = sample(rng, batch)
             which = rng.integers(0, 2, batch)
             ga, gb = g_split(a, b, d1, d2, which)
@@ -135,7 +140,9 @@ def main():
             if t > 90000:
                 tail.append((a, b))
         tail = np.array(tail)
-        runs.append({"start": [a0, b0], "final_mean": [float(tail[:, 0].mean()), float(tail[:, 1].mean())],
+        runs.append({"start": [a0, b0], "eta": "0.05 / (1 + t/100)^(3/4)", "T": 100000, "batch": batch,
+                     "final": [float(a), float(b)],
+                     "final_mean": [float(tail[:, 0].mean()), float(tail[:, 1].mean())],
                      "final_std": [float(tail[:, 0].std()), float(tail[:, 1].std())]})
     res["split_unconstrained"] = runs
 
@@ -160,7 +167,7 @@ def main():
     tail = []
     T = 200_000
     for t in range(1, T + 1):
-        eta = 0.5 / np.sqrt(1.0 + t / 100.0)
+        eta = 0.5 / (1.0 + t / 100.0) ** 0.75
         a, b = phi(w[0]), phi(w[1])
         d1, d2 = sample(rng, 8)
         which = rng.integers(0, 2, 8)
@@ -173,7 +180,8 @@ def main():
         "kappa": kappa, "batch": 8,
         "literal": {"eta": 0.5, "records": rec,
                     "growth_exponent_last_decade": float(np.log10(rec[-1]["w"][0] / rec[-2]["w"][0]))},
-        "split": {"eta": "0.5 / sqrt(1 + t/100)", "T": T,
+        "split": {"eta": "0.5 / (1 + t/100)^(3/4)", "T": T,
+                  "final_ab": [float(phi(w[0])), float(phi(w[1]))], "final_w": [float(w[0]), float(w[1])],
                   "tail_mean_ab": [float(tail[:, 0].mean()), float(tail[:, 1].mean())],
                   "tail_std_ab": [float(tail[:, 0].std()), float(tail[:, 1].std())],
                   "tail_mean_w": [float(tail[:, 2].mean()), float(tail[:, 3].mean())]},
