@@ -9,8 +9,9 @@ and all seeds are fixed.
 | `exp_structure.py` | A1 to A7: the form of solution `(I - A)^{-1} b` against finite differences, fixed-point iteration, the gain, the slope `alpha`, the Rayleigh quotient, crystals without observations, many data-nodes | `results_structure.json`, `SUMMARY_structure.md` | about 1 minute |
 | `exp_two_node.py` | two data-nodes `x1 = a x2`, `x2 = b x1`: observations in the place of all variables against splits | `results_two_node.json` | about 20 seconds |
 | `exp_learning.py` | B1 to B4: training by Stochastic Gradient Descent under three directions and several bounds, transcrystallization, multimodality | `results_learning.json`, `SUMMARY_learning.md` | about 5 minutes on 4 cores |
-| `exp_count.py` | the count of configurations and of different neural networks, by enumeration and by simulation | `results_count.json` | seconds |
-| `make_macros.py` | turns the four result files into the LaTeX macros `\exp...` | standard output | at once |
+| `exp_count.py` | the count of configurations and of different neural networks, by enumeration and by simulation; the number of steps until every interlink has taken part in training | `results_count.json` | seconds |
+| `exp_untrained.py` | the criterion of the crystals of `exp_learning.py` before training, over all 30 splits | `results_untrained.json` | seconds |
+| `make_macros.py` | turns the five result files into the LaTeX macros `\exp...` | standard output | at once |
 
 `crystal_core.py` is the library that `exp_structure.py` uses, and `summary_structure.py` renders its summary.
 `run_log.txt` is the log of the run of `exp_structure.py` whose results are stored here.
@@ -34,6 +35,10 @@ python3 exp_count.py
 ```
 
 ```bash
+python3 exp_untrained.py
+```
+
+```bash
 python3 make_macros.py > macros.tex
 ```
 
@@ -45,3 +50,7 @@ number of networks" is the exponential of the entropy of the policy over the set
 counts more finely: a neural network is a split together with the interlinks into its free data-nodes
 (Theorem "The count"). For an evenly drawn split the effective number of networks in that sense is 30 times the
 square root of the number in the summary; `make_macros.py` computes it, and `exp_count.py` checks the count.
+
+A word on the criterion. The table of the document, and `exp_untrained.py`, evaluate a crystal on every test
+observation under all 30 splits. Section B3 of `exp_learning.py` evaluates with one split per test observation,
+drawn once and used for every crystal; the document says so where it quotes those numbers.

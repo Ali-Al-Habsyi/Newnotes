@@ -12,6 +12,9 @@ and the same interlinks INTO the free data-nodes.
    interlinks, of different configurations and of different networks, against  sum_w (1 - (1 - pi(w))^T).
 3. The effective number of networks exp(entropy) for interlinks that are present with probability q, independently,
    and an evenly drawn split: brute force for N = 3 against  (2^N - 2) (q^-q (1-q)^-(1-q))^(N(N-1)/2).
+4. Simulation for N = 5 of the event of part (c) of the theorem: the number of steps until every interlink has
+   taken part in a step, that is, has been present in a step in which the data-node at which it arrives was free;
+   against the bound  log(N(N-1)/delta) / log(1/(1-p))  with p = 1/4 and delta = 0.01, which is 27 steps.
 
 Usage:  python3 exp_count.py      (writes results_count.json next to this file; a few seconds)
 """
@@ -90,6 +93,25 @@ def simulate(N, T, reps, seed):
     return [dict(mean=float(np.mean(d)), std=float(np.std(d)), min=int(np.min(d)), max=int(np.max(d))) for d in (d_sets, d_conf, d_nets)]
 
 
+def cover_time(N, q, reps, seed, max_steps=400):
+    """steps until every interlink has been present in a step in which its target data-node was free"""
+    rng = np.random.default_rng(seed)
+    L, Us = links(N), splits(N)
+    into = np.array([[s in U for (k, s) in L] for U in Us])
+    done = np.zeros((reps, len(L)), bool)
+    t_done = np.zeros(reps, int)
+    for t in range(1, max_steps + 1):
+        bits = rng.random((reps, len(L))) < q
+        u = rng.integers(0, len(Us), reps)
+        done |= bits & into[u]
+        newly = (t_done == 0) & done.all(1)
+        t_done[newly] = t
+        if (t_done > 0).all():
+            break
+    assert (t_done > 0).all()
+    return t_done
+
+
 def main():
     R = dict(brute_force=[], formulas={})
     for N in (3, 4):
@@ -111,6 +133,13 @@ def main():
         _, _, H = brute_force(3, q)
         R["n_eff"].append(dict(q=q, N3_brute_force=math.exp(H), N3_formula=n_eff_formula(3, q), N5_formula=n_eff_formula(5, q)))
         assert abs(math.exp(H) - n_eff_formula(3, q)) < 1e-9 * n_eff_formula(3, q)
+    N, q, delta, p = 5, 0.5, 0.01, 0.25
+    bound = math.log(N * (N - 1) / delta) / math.log(1.0 / (1.0 - p))
+    ct = cover_time(N, q, 20000, seed=43)
+    R["cover_part_c"] = dict(N=N, q=q, p=p, delta=delta, bound_exact=bound, bound_steps=int(math.ceil(bound)), runs=int(len(ct)),
+                             mean_steps=float(ct.mean()), q95_steps=int(np.quantile(ct, 0.95)), q99_steps=int(np.quantile(ct, 0.99)),
+                             max_steps=int(ct.max()), fraction_within_bound=float((ct <= math.ceil(bound)).mean()))
+    assert R["cover_part_c"]["fraction_within_bound"] >= 1.0 - delta
     json.dump(R, open(os.path.join(HERE, "results_count.json"), "w"), indent=1)
     print(json.dumps(R, indent=1))
 

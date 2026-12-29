@@ -1,0 +1,98 @@
+{
+ "note": "criterion of the initial parameters, mean over the test observations and all 30 splits",
+ "rows": [
+  {
+   "seed": 0,
+   "kappa": 0.9,
+   "crit": 3.75058727399219,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 0,
+   "kappa": 2.0,
+   "crit": 3.7647324336610852,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 0,
+   "kappa": 4.0,
+   "crit": 3.7663619759551614,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 0,
+   "kappa": 8.0,
+   "crit": 3.7663619759551614,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 0,
+   "kappa": null,
+   "crit": 3.7663619759551614,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 1,
+   "kappa": 0.9,
+   "crit": 3.7183139183685183,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 1,
+   "kappa": 2.0,
+   "crit": 3.7168827229984793,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 1,
+   "kappa": 4.0,
+   "crit": 3.7176941885539554,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 1,
+   "kappa": 8.0,
+   "crit": 3.7176941885539554,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 1,
+   "kappa": null,
+   "crit": 3.7176941885539554,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 2,
+   "kappa": 0.9,
+   "crit": 3.7340857345483376,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 2,
+   "kappa": 2.0,
+   "crit": 3.7343249561565384,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 2,
+   "kappa": 4.0,
+   "crit": 3.7343249561565384,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 2,
+   "kappa": 8.0,
+   "crit": 3.7343249561565384,
+   "nonconverged_masks": 0
+  },
+  {
+   "seed": 2,
+   "kappa": null,
+   "crit": 3.7343249561565384,
+   "nonconverged_masks": 0
+  }
+ ],
+ "crit_min": 3.7168827229984793,
+ "crit_max": 3.7663619759551614,
+ "crit_mean": 3.7382713601148083
+}

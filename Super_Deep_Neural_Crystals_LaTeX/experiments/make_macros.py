@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Turn the numbers of the experiments into LaTeX macros.
 
-Reads results_structure.json, results_learning.json, results_two_node.json and results_count.json (next to this
-file) and
+Reads results_structure.json, results_learning.json, results_two_node.json, results_count.json and
+results_untrained.json (next to this file) and
 prints one \\newcommand per number that the document quotes.  Usage:  python3 make_macros.py > macros.tex
 """
 import json, math, os, sys
@@ -13,6 +13,7 @@ S = json.load(open(os.path.join(HERE, "results_structure.json")))
 L = json.load(open(os.path.join(HERE, "results_learning.json")))
 T = json.load(open(os.path.join(HERE, "results_two_node.json")))
 C = json.load(open(os.path.join(HERE, "results_count.json")))
+U0 = json.load(open(os.path.join(HERE, "results_untrained.json")))
 out = []
 
 
@@ -67,8 +68,9 @@ assert al["n_conv_unique_at_alpha_star"] == al["n"]
 put("AlphaN", al["n"])
 put("AlphaIters", al["max_iters_at_alpha_star"])
 put("AlphaRatio", f(al["ratio_crit"]["median"], 1))
-put("AlphaRatioMin", f(al["ratio_crit"]["min"], 1))
-put("AlphaRatioMax", "%.0f" % al["ratio_crit"]["max"])
+# a range is rounded outwards
+put("AlphaRatioMin", f(math.floor(10 * al["ratio_crit"]["min"]) / 10, 1))
+put("AlphaRatioMax", "%.0f" % math.ceil(al["ratio_crit"]["max"]))
 put("AlphaFinite", al["n_finite"])
 put("AlphaNever", al["n_capped_never_lost"])
 A4 = S["A4"]
@@ -148,9 +150,14 @@ for tag, rule in (("E", "exact"), ("L", "literal"), ("T", "tf")):
     put("BoneAcc" + tag, f(B1[rule]["test_acc_k1"][0], 3))
 e = B1["exact"]
 put("BoneCos", f(min(B1[r]["traj_mean_cos_lit_tf"][0] for r in B1), 2))
+# the smallest cosine over all runs and all records, rounded down
+put("BoneCosMin", f(math.floor(100 * min(min(r["traj"]["cos_lit_tf"]) for r in L["B1"]["runs"])) / 100, 2))
 put("BoneRatio", f(e["traj_mean_ratio_lit_tf"][0], 2))
 put("BoneRhoMean", f(e["final_rho_mean"][0], 2))
-put("BoneRhoMax", f(e["final_rho_max"][0], 2))
+# the largest spectral radius of A_UU of the model of the splits: over its runs, all records, and the 200 test
+# observations of rho_by_k; rounded up
+put("BoneRhoMax", f(math.ceil(100 * max(max(max(r["traj"]["rho_max"]) for r in L["B1"]["runs"] if r["rule"] == "exact"),
+                                            max(v["rho_max"] for k, v in L["B1"]["rho_by_k"].items() if k != "5"))) / 100, 2))
 put("BoneRhoData", f(e["final_rho_data_max"][0], 2))
 put("BoneSweeps", "%.0f" % e["final_fwd_sweeps"][0])
 put("BoneGradFirst", f(e["first_gex_sq"][0], 3))
@@ -161,8 +168,12 @@ put("BoneKappa", cfg["kappa"])
 # kappa sweep
 sw = L["B1_kappa_sweep"]
 ktag = {0.9: "a", 2.0: "b", 4.0: "c", 8.0: "d", None: "n"}
-untrained = L["B3b"]["certified"]["untrained (initialisation)"]["complete_graph"]["crit"]
-put("Untrained", f(untrained, 2))
+# before training, with the evaluation of the table (all 30 splits); exp_untrained.py
+untrained = U0["crit_max"]
+put("Untrained", f(U0["crit_mean"], 2))
+put("UntrainedLo", f(math.floor(100 * U0["crit_min"]) / 100, 2)); put("UntrainedHi", f(math.ceil(100 * U0["crit_max"]) / 100, 2))
+# before training, with one split drawn for every test observation (the evaluation of B3b and B3c)
+put("UntrainedMix", f(L["B3b"]["certified"]["untrained (initialisation)"]["complete_graph"]["crit"], 2))
 for kappa, kt in ktag.items():
     for tag, rule in (("E", "exact"), ("L", "literal"), ("T", "tf")):
         rows = [x for x in sw if x["kappa"] == kappa and x["rule"] == rule]
@@ -193,6 +204,9 @@ put("CountNetDistinct", f(cs["networks"]["mean"], 1)); put("CountNetExpected", f
 put("CountNetReps", cs["repetitions"])
 put("CountNetAll", C["formulas"]["5"]["networks"]); put("CountConfAll", C["formulas"]["5"]["configurations"])
 put("NeffHalf", "%.0f" % C["n_eff"][0]["N5_formula"]); put("NeffNine", "%.0f" % C["n_eff"][1]["N5_formula"])
+cc = C["cover_part_c"]
+put("CoverCmean", f(cc["mean_steps"], 1)); put("CoverCbound", cc["bound_steps"]); put("CoverCruns", cc["runs"])
+put("CoverCfrac", f(100 * cc["fraction_within_bound"], 1))
 for kt, key in (("a", "certified"), ("b", "relaxed")):
     bb = L["B3b"][key]
     put("ShDistinct", bb["n_distinct_visited"]) if kt == "a" else None
@@ -241,10 +255,10 @@ def up(x, n=2):
 
 
 put("Bbatch", cfg["batch"]); put("BetaZero", cfg["eta0"]); put("BtZero", "%.0f" % cfg["t0"]); put("Bcap", cfg["cap"])
-put("SwRhoMaxb", up(max(x["rho_max_final"] for x in sw if x["kappa"] == 2.0)))
+put("SwRhoMaxb", up(max(x["rho_max_traj_max"] for x in sw if x["kappa"] == 2.0)))
 put("SwRhoDatab", up(max(x["rho_data_max_final"] for x in sw if x["kappa"] == 2.0)))
 rk1 = L["B1"]["rho_by_k"]
-put("BoneRhoDataMax", up(max(rk1["5"]["rho_max"], max(B1[r]["final_rho_data_max"][0] for r in B1))))
+put("BoneRhoDataMax", up(max(rk1["5"]["rho_max"], max(max(r["traj"]["rho_data_max"]) for r in L["B1"]["runs"]))))
 lit = {k: sorted(x["test_crit"] for x in sw if x["kappa"] == k and x["rule"] == "literal") for k in (4.0, 8.0, None)}
 exa = sorted(x["test_crit"] for x in sw if x["kappa"] == 0.9)
 assert lit[4.0][0] > exa[-1] and lit[8.0][0] > untrained and lit[None][0] > untrained
