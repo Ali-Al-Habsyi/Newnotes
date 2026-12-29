@@ -1,0 +1,90 @@
+{
+ "brute_force": [
+  {
+   "N": 3,
+   "configurations": 384,
+   "configurations_formula": 384,
+   "networks": 60,
+   "networks_formula": 60
+  },
+  {
+   "N": 4,
+   "configurations": 57344,
+   "configurations_formula": 57344,
+   "networks": 2464,
+   "networks_formula": 2464
+  }
+ ],
+ "formulas": {
+  "3": {
+   "configurations": 384,
+   "networks": 60,
+   "networks_by_sum": 60
+  },
+  "4": {
+   "configurations": 57344,
+   "networks": 2464,
+   "networks_by_sum": 2464
+  },
+  "5": {
+   "configurations": 31457280,
+   "networks": 371280,
+   "networks_by_sum": 371280
+  },
+  "6": {
+   "configurations": 66571993088,
+   "networks": 217726144,
+   "networks_by_sum": 217726144
+  },
+  "8": {
+   "configurations": 18302628885633695744,
+   "networks": 4628687983412224,
+   "networks_by_sum": 4628687983412224
+  },
+  "10": {
+   "configurations": 1265174720149658640946904956928,
+   "networks": 24392133480570736067482624,
+   "networks_by_sum": 24392133480570736067482624
+  }
+ },
+ "simulation": {
+  "N": 5,
+  "T": 1000,
+  "repetitions": 200,
+  "sets_of_interlinks": {
+   "mean": 999.51,
+   "std": 0.6707458535093601,
+   "min": 997,
+   "max": 1000,
+   "expected": 999.5237907710252
+  },
+  "configurations": {
+   "mean": 999.985,
+   "std": 0.12155245781143217,
+   "min": 999,
+   "max": 1000,
+   "expected": 999.9841212574393
+  },
+  "networks": {
+   "mean": 881.39,
+   "std": 10.516078166312763,
+   "min": 854,
+   "max": 913,
+   "expected": 881.2298294599121
+  }
+ },
+ "n_eff": [
+  {
+   "q": 0.5,
+   "N3_brute_force": 47.999999999999964,
+   "N3_formula": 47.999999999999986,
+   "N5_formula": 30720.0
+  },
+  {
+   "q": 0.9,
+   "N3_brute_force": 15.910963332771711,
+   "N3_formula": 15.910963332771708,
+   "N5_formula": 774.3524375139589
+  }
+ ]
+}

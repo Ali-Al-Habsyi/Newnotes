@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Turn the numbers of the experiments into LaTeX macros.
 
-Reads results_structure.json, results_learning.json and results_two_node.json (next to this file) and
+Reads results_structure.json, results_learning.json, results_two_node.json and results_count.json (next to this
+file) and
 prints one \\newcommand per number that the document quotes.  Usage:  python3 make_macros.py > macros.tex
 """
 import json, math, os, sys
@@ -11,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 S = json.load(open(os.path.join(HERE, "results_structure.json")))
 L = json.load(open(os.path.join(HERE, "results_learning.json")))
 T = json.load(open(os.path.join(HERE, "results_two_node.json")))
+C = json.load(open(os.path.join(HERE, "results_count.json")))
 out = []
 
 
@@ -95,8 +97,9 @@ put("AsevenItFirst", A7[0]["fwd_iters_1e10"])
 put("AsevenItLast", A7[-1]["fwd_iters_1e10"])
 put("AsevenNormMax", f(math.ceil(100 * max(r["normA_inf"] for r in A7)) / 100, 2))
 A7p = [r for r in S["A7"]["rows"] if r["agg"] == "mean" and r["nonneg"]]
-put("AsevenPosLo", f(min(r["rhoA"] for r in A7p), 2))
-put("AsevenPosHi", f(max(r["rhoA"] for r in A7p), 2))
+# a range is rounded outwards, so that "between ... and ..." holds for the numbers themselves
+put("AsevenPosLo", f(math.floor(100 * min(r["rhoA"] for r in A7p)) / 100, 2))
+put("AsevenPosHi", f(math.ceil(100 * max(r["rhoA"] for r in A7p)) / 100, 2))
 A6c = S["A6"]["count"]
 assert all(c["n_equilibria_bracket"] == (1 if c["m"] < A6["fold"]["m_fold"] else 3) for c in A6c)
 put("AthreeCap", al["cap"])
@@ -183,6 +186,13 @@ put("BtwoBrho", f(b["rho_max_traj_max"], 2)); put("BtwoBnc", f(100 * b["train_no
 a3 = L["B3a"]
 put("CountT", a3["T"]); put("CountDistinct", f(a3["distinct_mean"], 2)); put("CountExpected", f(a3["distinct_expected"], 2))
 put("CoverMean", f(a3["cover_mean_exact"], 2)); put("CoverQ", a3["cover_q95_exact"])
+# the different networks (a split with the interlinks into its free data-nodes), from exp_count.py
+cs = C["simulation"]
+assert cs["T"] == a3["T"] and cs["N"] == 5
+put("CountNetDistinct", f(cs["networks"]["mean"], 1)); put("CountNetExpected", f(cs["networks"]["expected"], 1))
+put("CountNetReps", cs["repetitions"])
+put("CountNetAll", C["formulas"]["5"]["networks"]); put("CountConfAll", C["formulas"]["5"]["configurations"])
+put("NeffHalf", "%.0f" % C["n_eff"][0]["N5_formula"]); put("NeffNine", "%.0f" % C["n_eff"][1]["N5_formula"])
 for kt, key in (("a", "certified"), ("b", "relaxed")):
     bb = L["B3b"][key]
     put("ShDistinct", bb["n_distinct_visited"]) if kt == "a" else None
@@ -198,6 +208,9 @@ for kt, cc in zip("abc", L["B3c"]):
     P = np.array([[np.nan if v is None else v for v in row] for row in cc["final_keep_prob_target_row_source_col"]])
     put("CfgH" + kt, f(cc["traj"]["H_bits"][-1], 1))
     put("CfgN" + kt, sci(cc["traj"]["perplexity"][-1]) if cc["traj"]["perplexity"][-1] > 1000 else "%.0f" % cc["traj"]["perplexity"][-1])
+    # effective number of networks: an evenly drawn split, and half of the interlinks arrive at a free data-node
+    neff = 30.0 * math.sqrt(cc["traj"]["perplexity"][-1])
+    put("CfgNeff" + kt, sci(neff) if neff > 1000 else "%.0f" % neff)
     put("CfgTok" + kt, f(np.nanmean(P[:4, 4]), 2))
     put("CfgCon" + kt, f(np.nanmean(P[:4, :4]), 2))
     put("CfgMap" + kt, f(cc["test_crit_map_config"], 3))
