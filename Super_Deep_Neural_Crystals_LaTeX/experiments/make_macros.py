@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Turn the numbers of the experiments into LaTeX macros.
 
-Reads results_structure.json, results_learning.json, results_two_node.json, results_count.json and
-results_untrained.json (next to this file) and
+Reads results_structure.json, results_learning.json, results_two_node.json, results_count.json,
+results_untrained.json and results_extensions.json (next to this file) and
 prints one \\newcommand per number that the document quotes.  Usage:  python3 make_macros.py > macros.tex
 """
 import json, math, os, sys
@@ -14,6 +14,7 @@ L = json.load(open(os.path.join(HERE, "results_learning.json")))
 T = json.load(open(os.path.join(HERE, "results_two_node.json")))
 C = json.load(open(os.path.join(HERE, "results_count.json")))
 U0 = json.load(open(os.path.join(HERE, "results_untrained.json")))
+X = json.load(open(os.path.join(HERE, "results_extensions.json")))
 out = []
 
 
@@ -294,6 +295,52 @@ for kt, m in zip("ab", L["B4"]):
     put("MmNcTok" + kt, f(100 * bp["token_only_observed"], 1)); put("MmNcSix" + kt, f(100 * bp["node6_only_observed"], 1))
     put("MmSixOneOld" + kt, f(m["old_from_node6_alone"]["reference_5node_model_from_one_old_continuous_node"]["mse_continuous"], 4))
 put("CfgLinksc", f(L["B3c"][2]["traj"]["active_links_window"][-1], 1))
+
+# ------------------------------------------------------------------ the checks for the notebook pages 21 to 39
+c = X["C1"]
+assert c["all_solved"] and c["min_maxabs_Y"] > 0.5
+put("StairCases", c["n"]); put("StairErr", sci(c["worst_err_fd"])); put("StairResid", sci(c["worst_resid_affine"]))
+put("StairBlocks", sci(c["worst_err_blocks"]))
+put("StairP", max(r["P"] for r in c["rows"])); put("StairMixedP", min(r["P"] for r in c["rows"]))
+put("StairGainMax", "%g" % max(r["gain"] for r in c["rows"]))
+c = X["C2"]
+assert c["additive_max"] < 1e-13 and min(c["staircase_inner_min"], c["beta_min"], c["alpha0_min"], c["deep_min"]) > 0.5
+put("InterZero", sci(c["additive_max"])); put("InterStair", f(c["staircase_inner_min"], 1))
+put("InterBeta", f(c["beta_min"], 1)); put("InterAlphaZero", f(c["alpha0_min"], 1)); put("InterDeep", f(c["deep_min"], 1))
+c = X["C3"]
+assert c["nonzero"] == c["parameters"] and c["max_abs_diagonal_block_of_A"] == 0 and c["J_ones_per_row_min"] == c["J_ones_per_row_max"] == 1
+assert c["J_block_rows"] == 20 and c["J_block_cols"] == 5 and abs(c["share"] * c["N"] - 1) < 1e-12
+put("NetDiff", sci(c["max_abs_diff"])); put("NetParams", c["parameters"]); put("NetDense", c["dense"])
+put("NetShare", "%.0f" % (100 * c["share"])); put("NetRows", c["rows_per_branch"])
+c = X["C4"]
+assert abs(c["rhoA_pow_n"] - c["rho_loop"]) < 1e-10 and abs(c["det_I_minus_A"] - c["det_I_minus_loop"]) < 1e-10
+assert c["worst_ratio_over_n_sweeps"] <= c["product_of_gains"] and c["observed_sweeps_needed"] == c["n"] - 1 and c["observed_chain_err"] == 0
+assert c["spread_of_limits"] < 1e-11
+put("RingN", c["n"]); put("RingMaxGain", "%g" % c["max_gain"]); put("RingProd", "%g" % c["product_of_gains"])
+put("RingRho", f(c["rhoA"], 2)); put("RingRhoLoop", f(c["rho_loop"], 3)); put("RingSweeps", c["sweeps_max"])
+put("RingStarts", c["starts"]); put("RingRatio", f(c["worst_ratio_over_n_sweeps"], 3)); put("RingObs", c["observed_sweeps_needed"])
+put("RingLink", f(c["largest_norm_of_a_link"], 2))
+c = X["C5"]
+assert c["worst_ratio_to_bound"] <= 1 and c["worst_ratio_without_the_factor"] <= 1
+put("RecT", c["T"]); put("RecKappa", "%g" % c["gain_within_a_time"]); put("RecLambda", "%g" % c["gain_between_times"])
+put("RecTotal", "%g" % c["total_gain"]); put("RecSweeps", c["sweeps_to_1e13"]); put("RecRatio", f(c["worst_ratio_without_the_factor"], 2))
+put("RecAdj", sci(c["adjoint_vs_full_system"])); put("RecFd", sci(c["adjoint_vs_differences_rel"])); put("RecRho", f(c["rhoA"], 2))
+c = X["C6"]
+ra, ne = c["random covariance"], c["equal correlations of -0.22, one entry per data-node"]
+put("LinDiff", sci(max(ra["max_abs_diff_to_conditional_expectation"], ne["max_abs_diff_to_conditional_expectation"])))
+assert ra["splits_without_convergence"] == 0 and ra["rho_B"] > 1
+put("LinRho", f(ra["rho_B"], 2)); put("LinRhoU", f(ra["max_rho_B_UU"], 2))
+put("LinNegRho", f(ne["rho_B"], 2)); put("LinNegDiv", ne["splits_without_convergence"]); put("LinNegRhoU", f(ne["max_rho_B_UU"], 2))
+put("SquareFix", f(c["square_example"]["mse_fixed_point"], 2)); put("SquareCond", f(c["square_example"]["mse_conditional_expectation"], 2))
+c = X["C7"]
+assert c["telescoping_max_err"] < 1e-12 and abs(c["critical_gamma"]["0.0"] - c["critical_gamma_closed_form"]) < 1e-6
+assert abs(c["critical_gamma"]["0.0"] - (math.sqrt(5) - 1) / 2) < 1e-6
+assert c["targets"]["0.6"]["end"] == c["start"] == 2 and c["targets"]["0.65"]["end"] == 6 and c["targets"]["0.99"]["end"] == 6
+put("AgentErr", sci(c["max_abs_err_closed_form"])); put("AgentCrit", f(c["critical_gamma"]["0.0"], 3))
+put("AgentCritB", f(c["critical_gamma"]["0.2"], 3)); put("AgentCritC", f(c["critical_gamma"]["0.5"], 3))
+q = c["qlearning"]
+put("AgentRuns", q["runs"]); put("AgentOk", q["runs_with_optimal_policy"]); put("AgentQerr", up(q["max_abs_err_Q"]))
+put("AgentSteps", q["steps"]); put("AgentNoise", "%g" % q["noise_sd"]); put("AgentGamma", "%g" % q["gamma"])
 
 names = [o.split("{")[1] for o in out]
 assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]
