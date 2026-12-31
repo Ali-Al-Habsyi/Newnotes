@@ -297,16 +297,32 @@ for kt, m in zip("ab", L["B4"]):
 put("CfgLinksc", f(L["B3c"][2]["traj"]["active_links_window"][-1], 1))
 
 # ------------------------------------------------------------------ the checks for the notebook pages 21 to 39
+def down(x, n=2):
+    return f(math.floor(x * 10 ** n) / 10 ** n, n)
+
+
 c = X["C1"]
 assert c["all_solved"] and c["min_maxabs_Y"] > 0.5
-put("StairCases", c["n"]); put("StairErr", sci(c["worst_err_fd"])); put("StairResid", sci(c["worst_resid_affine"]))
-put("StairBlocks", sci(c["worst_err_blocks"]))
+# six crystals are contractions and are solved by Fixed-point iteration; for the three others it fails
+assert c["contractions"] == 6 and c["all_contractions_by_fpi"] and c["max_rhoA_of_the_contractions"] < 1
+assert c["others"] == 3 and c["fpi_converged_for_the_others"] == 0 and c["min_rhoA_of_the_others"] > 1
+small = [r for r in c["rows"] if r["gain"] < 1]
+large = [r for r in c["rows"] if r["gain"] > 1]
+assert sorted(set(r["gain"] for r in small)) == [0.8, 0.95] and all(r["bias_std"] == 0.02 for r in large)
+put("StairCases", c["n"]); put("StairErr", sci(max(r["err_fd"] for r in small)))
+put("StairErrBig", sci(max(r["err_fd"] for r in large))); put("StairResid", sci(c["worst_resid_affine"]))
+put("StairBlocks", sci(max(c["worst_err_blocks"], c["worst_err_b_columns"])))
 put("StairP", max(r["P"] for r in c["rows"])); put("StairMixedP", min(r["P"] for r in c["rows"]))
-put("StairGainMax", "%g" % max(r["gain"] for r in c["rows"]))
+put("StairGainBig", "%g" % max(r["gain"] for r in large)); put("StairGainBigMixed", "%g" % min(r["gain"] for r in large))
+assert [r["gain"] for r in large if r["kind"].startswith("staircase at one")] == [min(r["gain"] for r in large)]
+put("StairRhoSmall", up(c["max_rhoA_of_the_contractions"])); put("StairRhoLo", down(c["min_rhoA_of_the_others"]))
+put("StairRhoHi", up(c["max_rhoA_of_the_others"])); put("StairNewton", c["max_newton_steps"])
+put("StairNoA", down(c["min_err_if_A_ignored"]))
 c = X["C2"]
 assert c["additive_max"] < 1e-13 and min(c["staircase_inner_min"], c["beta_min"], c["alpha0_min"], c["deep_min"]) > 0.5
-put("InterZero", sci(c["additive_max"])); put("InterStair", f(c["staircase_inner_min"], 1))
-put("InterBeta", f(c["beta_min"], 1)); put("InterAlphaZero", f(c["alpha0_min"], 1)); put("InterDeep", f(c["deep_min"], 1))
+# "at least": rounded down
+put("InterZero", sci(c["additive_max"])); put("InterStair", down(c["staircase_inner_min"], 1))
+put("InterBeta", down(c["beta_min"], 1)); put("InterAlphaZero", down(c["alpha0_min"], 1)); put("InterDeep", down(c["deep_min"], 1))
 c = X["C3"]
 assert c["nonzero"] == c["parameters"] and c["max_abs_diagonal_block_of_A"] == 0 and c["J_ones_per_row_min"] == c["J_ones_per_row_max"] == 1
 assert c["J_block_rows"] == 20 and c["J_block_cols"] == 5 and abs(c["share"] * c["N"] - 1) < 1e-12
@@ -316,31 +332,85 @@ c = X["C4"]
 assert abs(c["rhoA_pow_n"] - c["rho_loop"]) < 1e-10 and abs(c["det_I_minus_A"] - c["det_I_minus_loop"]) < 1e-10
 assert c["worst_ratio_over_n_sweeps"] <= c["product_of_gains"] and c["observed_sweeps_needed"] == c["n"] - 1 and c["observed_chain_err"] == 0
 assert c["spread_of_limits"] < 1e-11
-put("RingN", c["n"]); put("RingMaxGain", "%g" % c["max_gain"]); put("RingProd", "%g" % c["product_of_gains"])
+# the norm with the weights: every sweep contracts with q^(1/n), and n sweeps with q, in both norms
+assert abs(c["weights_close"] - 1) < 1e-12 and abs(c["kappa_of_the_weights"] ** c["n"] - c["product_of_gains"]) < 1e-12
+assert c["worst_ratio_of_one_sweep_weighted"] <= c["kappa_of_the_weights"] and c["worst_ratio_over_n_sweeps_weighted"] <= c["product_of_gains"]
+assert c["max_gain"] > 1 and c["norm_of_A"] > 1 and abs(c["largest_norm_of_a_matrix"] ** 2 - c["max_gain"]) < 1e-12
+put("RingN", c["n"]); put("RingProd", "%g" % c["product_of_gains"])
 put("RingRho", f(c["rhoA"], 2)); put("RingRhoLoop", f(c["rho_loop"], 3)); put("RingSweeps", c["sweeps_max"])
-put("RingStarts", c["starts"]); put("RingRatio", f(c["worst_ratio_over_n_sweeps"], 3)); put("RingObs", c["observed_sweeps_needed"])
-put("RingLink", f(c["largest_norm_of_a_link"], 2))
+put("RingStarts", c["starts"]); put("RingObs", c["observed_sweeps_needed"])
+put("RingRatio", up(max(c["worst_ratio_over_n_sweeps"], c["worst_ratio_over_n_sweeps_weighted"]), 3))
+put("RingStep", up(c["worst_ratio_of_one_sweep_weighted"], 4)); put("RingKappa", f(c["kappa_of_the_weights"], 4))
+assert float(up(c["worst_ratio_of_one_sweep_weighted"], 4)) <= float(f(c["kappa_of_the_weights"], 4))
+put("RingLink", f(c["largest_norm_of_the_derivative_of_a_link"], 2))
 c = X["C5"]
 assert c["worst_ratio_to_bound"] <= 1 and c["worst_ratio_without_the_factor"] <= 1
+assert abs(c["epsilon"] - (c["kappa_prime"] - c["gain_within_a_time"]) / c["total_gain"]) < 1e-12
 put("RecT", c["T"]); put("RecKappa", "%g" % c["gain_within_a_time"]); put("RecLambda", "%g" % c["gain_between_times"])
-put("RecTotal", "%g" % c["total_gain"]); put("RecSweeps", c["sweeps_to_1e13"]); put("RecRatio", f(c["worst_ratio_without_the_factor"], 2))
+put("RecTotal", "%g" % c["total_gain"]); put("RecSweeps", c["sweeps_to_1e13"]); put("RecRatio", up(c["worst_ratio_without_the_factor"]))
+put("RecKprime", "%g" % c["kappa_prime"]); put("RecFactor", sci(c["bound_factor"]))
 put("RecAdj", sci(c["adjoint_vs_full_system"])); put("RecFd", sci(c["adjoint_vs_differences_rel"])); put("RecRho", f(c["rhoA"], 2))
+a = c["ahead"]
+assert a["resid_of_the_limit"] < 1e-12 and a["worst_ratio_to_q_power_k"] <= 1
+assert max(a["worst_ratio_of_one_step"], a["worst_ratio_of_two_states"]) <= a["q"] < 1
+put("RecAheadGain", "%g" % a["gain_between_times"]); put("RecAheadQ", "%g" % round(a["q"], 10))
+put("RecAheadStep", up(max(a["worst_ratio_of_one_step"], a["worst_ratio_of_two_states"]))); put("RecAheadStarts", a["starts"])
 c = X["C6"]
 ra, ne = c["random covariance"], c["equal correlations of -0.22, one entry per data-node"]
 put("LinDiff", sci(max(ra["max_abs_diff_to_conditional_expectation"], ne["max_abs_diff_to_conditional_expectation"])))
 assert ra["splits_without_convergence"] == 0 and ra["rho_B"] > 1
+# Fixed-point iteration was run for every split: it converges exactly where rho(B_UU) < 1
+assert ra["iteration"] == dict(converged=30, diverged=0, undecided=0, agree_with_rho=30)
+assert ne["iteration"]["undecided"] == 0 and ne["iteration"]["agree_with_rho"] == 30
+assert ne["iteration"]["diverged"] == ne["splits_without_convergence"]
 put("LinRho", f(ra["rho_B"], 2)); put("LinRhoU", f(ra["max_rho_B_UU"], 2))
 put("LinNegRho", f(ne["rho_B"], 2)); put("LinNegDiv", ne["splits_without_convergence"]); put("LinNegRhoU", f(ne["max_rho_B_UU"], 2))
-put("SquareFix", f(c["square_example"]["mse_fixed_point"], 2)); put("SquareCond", f(c["square_example"]["mse_conditional_expectation"], 2))
+sq = c["square_example"]
+assert sq["fixed_point"] == [0.0, 0.0] and sq["conditional_expectation"] == [0.0, 1.0]
+put("SquareFix", f(sq["mse_fixed_point"], 2)); put("SquareCond", f(sq["mse_conditional_expectation"], 2))
+put("SquareSample", "%d" % (sq["sample"] // 1000000))
+lm = c["local_minimum"]
+# a local minimum of the loss of the splits that is not the crystal of the regressions (the gradient is computed
+# by differences, whose resolution is about 1e-9)
+assert lm["norm_of_the_gradient"] < 1e-7 and lm["smallest_eigenvalue_of_the_hessian"] > 0.5
+assert lm["norm_of_the_gradient_at_the_regressions"] < 1e-7 and lm["smallest_eigenvalue_of_the_hessian_at_the_regressions"] > 0
+assert lm["largest_entry_of_the_regressions"] < 1 < lm["smallest_entry"] and lm["min_rho_B_UU_two_free"] > 1
+put("LocQ", f(lm["Q"], 2)); put("LocQreg", f(lm["Q_of_the_regressions"], 2)); put("LocEig", down(lm["smallest_eigenvalue_of_the_hessian"]))
+put("LocEntryLo", down(lm["smallest_entry"], 1)); put("LocEntryHi", up(max(max(r) for r in lm["B"]), 1))
+put("LocRhoU", down(lm["min_rho_B_UU_two_free"])); put("LocSplits", lm["splits"])
 c = X["C7"]
 assert c["telescoping_max_err"] < 1e-12 and abs(c["critical_gamma"]["0.0"] - c["critical_gamma_closed_form"]) < 1e-6
 assert abs(c["critical_gamma"]["0.0"] - (math.sqrt(5) - 1) / 2) < 1e-6
+for pp in ("0.2", "0.5"):                          # part (c): gamma_p at the border equals the border without failures
+    gg = c["critical_gamma"][pp]
+    assert abs(gg * (1 - float(pp)) / (1 - gg * float(pp)) - c["critical_gamma"]["0.0"]) < 1e-6
 assert c["targets"]["0.6"]["end"] == c["start"] == 2 and c["targets"]["0.65"]["end"] == 6 and c["targets"]["0.99"]["end"] == 6
 put("AgentErr", sci(c["max_abs_err_closed_form"])); put("AgentCrit", f(c["critical_gamma"]["0.0"], 3))
 put("AgentCritB", f(c["critical_gamma"]["0.2"], 3)); put("AgentCritC", f(c["critical_gamma"]["0.5"], 3))
 q = c["qlearning"]
 put("AgentRuns", q["runs"]); put("AgentOk", q["runs_with_optimal_policy"]); put("AgentQerr", up(q["max_abs_err_Q"]))
 put("AgentSteps", q["steps"]); put("AgentNoise", "%g" % q["noise_sd"]); put("AgentGamma", "%g" % q["gamma"])
+assert q["noise"] == "uniform"
+c = X["C8"]
+assert abs(c["norm_over_kernel_sum"] - 1) < 1e-12 and c["norm_of_A"] < 1 and c["maxabs_Y"] > 0.1 and c["err_if_A_ignored"] > 0.1
+put("ConvChannels", c["channels"]); put("ConvPositions", c["positions"]); put("ConvShifts", c["shifts"])
+put("ConvKernel", c["entries_of_the_kernels"]); put("ConvFilled", c["entries_of_the_matrices_that_are_filled"])
+put("ConvErr", sci(c["err_fd"])); put("ConvKappa", "%g" % c["kappa"])
+c = X["C9"]
+g = c["gamma"]
+assert max(g["max_abs_diff_to_definition"], g["max_abs_diff_of_the_norm"], g["norm_minus_bound_max"]) < 1e-12
+assert g["dimension_of_the_commuting_matrices"] == {"2": 2, "3": 2, "4": 2, "5": 2}
+for k in ("tanh", "logistic"):
+    assert abs(c["corners"][k]["smallest_error"] - c["corners"][k]["bound"]) < 1e-9
+assert abs(c["corners"]["tanh"]["bound"] - math.tanh(1)) < 1e-12
+put("CornerTanh", f(c["corners"]["tanh"]["bound"], 3)); put("CornerLogistic", f(c["corners"]["logistic"]["bound"], 3))
+a = c["addition_with_thresholds"]
+fits = a["fits"]
+assert sorted(fits) == ["10", "160", "40"] and a["max_abs_of_tree_at_x_plus_tree_at_minus_x"] < 1e-12
+assert all(v["sup_error_without_thresholds"] >= a["tanh_1"] - 1e-9 for v in fits.values())
+put("ThreshA", up(fits["10"]["sup_error_with_thresholds"], 2)); put("ThreshB", up(fits["40"]["sup_error_with_thresholds"], 4))
+put("ThreshC", sci(fits["160"]["sup_error_with_thresholds"])); put("ThreshGrid", a["grid"])
+put("ThreshNone", down(min(v["sup_error_without_thresholds"] for v in fits.values()), 3))
 
 names = [o.split("{")[1] for o in out]
 assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]

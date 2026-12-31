@@ -11,7 +11,7 @@ all seeds are fixed.
 | `exp_learning.py` | B1 to B4: training by Stochastic Gradient Descent under three directions and several bounds, transcrystallization, multimodality | `results_learning.json`, `SUMMARY_learning.md` | about 5 minutes on 4 cores |
 | `exp_count.py` | the count of configurations and of different neural networks, by enumeration and by simulation; the number of steps until every interlink has taken part in training | `results_count.json` | seconds |
 | `exp_untrained.py` | the criterion of the crystals of `exp_learning.py` before training, over all 30 splits | `results_untrained.json` | seconds |
-| `exp_extensions.py` | C1 to C7, for the notebook pages 21 to 39: the staircase system, which sources of a tree can interact, the first level as one neural network, the circular crystal, a recurrent crystal, the linear crystal under a normal distribution, the agent that switches between crystals | `results_extensions.json` | about 10 seconds |
+| `exp_extensions.py` | C1 to C9, for the notebook pages 21 to 39: the staircase system, which sources of a tree can interact, the first level as one neural network, the circular crystal, a recurrent crystal, the linear crystal under a normal distribution, the agent that switches between crystals, a convolutional crystal, the activation `sigma_{alpha,beta}` and universal approximation with and without thresholds | `results_extensions.json` | about half a minute |
 | `make_macros.py` | turns the six result files into the LaTeX macros `\exp...` | standard output | at once |
 
 `crystal_core.py` is the library that `exp_structure.py` and `exp_extensions.py` use, and `summary_structure.py` renders its summary.
