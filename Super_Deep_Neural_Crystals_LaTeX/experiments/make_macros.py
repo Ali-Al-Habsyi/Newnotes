@@ -450,16 +450,20 @@ c = TT["D1"]
 assert c["gradient_against_differences"] < 1e-8 and c["splits"] == 6
 assert c["all_splits_for_every_observation"]["max_abs_difference_of_the_two_crystals"] < 1e-12
 put("TestNullSame", sci(c["all_splits_for_every_observation"]["max_abs_difference_of_the_two_crystals"]))
-na, nb, nc = c["cases"]
-assert na["n_train"] == nb["n_train"] == nc["n_train"] and na["repetitions"] == nb["repetitions"] == nc["repetitions"]
-assert na["m"] < nb["m"] == nc["m"]
-assert [v["splits_for_every_training_observation"] for v in (na, nb, nc)] == [1, 1, 3]
-for v in (na, nb, nc):                  # the minimum was reached, the statistic leans to the side of the regressions
+na, nb, nc, nd = c["cases"]
+assert len(set(v["n_train"] for v in (na, nb, nc, nd))) == 1 and len(set(v["repetitions"] for v in (na, nb, nc, nd))) == 1
+assert na["m"] < nb["m"] == nc["m"] < nd["m"]
+assert [v["splits_for_every_training_observation"] for v in (na, nb, nc, nd)] == [1, 1, 3, 3]
+for v in (na, nb, nc, nd):              # the minimum was reached, the statistic leans to the side of the regressions
     assert v["largest_norm_of_the_gradient_at_the_minimum"] < 1e-8 and v["mean"] < 0 and v["mean_of_delta"] < 0
     assert v["mean_of_the_expectation_of_delta"] < 0 < v["largest_expectation_of_delta"]
     assert 0 < v["share_with_a_positive_expectation_of_delta"] < 0.5
 assert nb["mean"] < na["mean"] and nb["share_below"] > na["share_below"]      # the more so the more observations are compared
-assert na["share_above"] < 0.05 and nb["share_above"] < 0.05 < nc["share_above"]
+assert na["share_above"] < 0.05 and nb["share_above"] < 0.05
+# three splits: with 5000 new observations the count is within two standard errors of the share 0.05 ("do not tell
+# apart"), with 50000 it is more than twice that share
+assert abs(nc["share_above"] - 0.05) < 2 * math.sqrt(0.05 * 0.95 / nc["repetitions"])
+assert nd["share_above"] > 0.10
 put("TestNullTrain", na["n_train"]); put("TestNullReps", na["repetitions"]); put("TestNullMa", na["m"]); put("TestNullMb", nb["m"])
 put("TestNullDist", f(max(na["mean_distance_of_the_two_crystals"], nb["mean_distance_of_the_two_crystals"]), 2))
 put("TestNullMeanA", neg(f(na["mean"], 2))); put("TestNullMeanB", neg(f(nb["mean"], 2)))
@@ -471,8 +475,11 @@ put("TestNullPosB", count(nb, "share_with_a_positive_expectation_of_delta"))
 put("TestNullPosC", count(nc, "share_with_a_positive_expectation_of_delta"))
 put("TestNullDistC", f(nc["mean_distance_of_the_two_crystals"], 2)); put("TestNullAboveC", count(nc, "share_above"))
 assert nc["mean_distance_of_the_two_crystals"] < min(na["mean_distance_of_the_two_crystals"], nb["mean_distance_of_the_two_crystals"])
-assert count(nc, "share_with_a_positive_expectation_of_delta") > max(count(na, "share_with_a_positive_expectation_of_delta"),
-                                                                     count(nb, "share_with_a_positive_expectation_of_delta"))
+assert min(count(nc, "share_with_a_positive_expectation_of_delta"), count(nd, "share_with_a_positive_expectation_of_delta")) \
+    > max(count(na, "share_with_a_positive_expectation_of_delta"), count(nb, "share_with_a_positive_expectation_of_delta"))
+put("TestNullMc", nd["m"]); put("TestNullPosD", count(nd, "share_with_a_positive_expectation_of_delta"))
+put("TestNullAboveD", count(nd, "share_above"))
+assert count(nd, "share_above") < count(nd, "share_with_a_positive_expectation_of_delta")
 c = TT["D2"]
 pop = c["population"]
 assert abs(pop["a"] - 3 / 7) < 1e-12 and abs(pop["b"] - 6 / 7) < 1e-12 and abs(pop["mean_of_delta"] - 1 / 14) < 1e-12
@@ -527,39 +534,127 @@ put("TestSmallCritEHi", up(max(p["crit_over_the_splits"] for p in good), 2))
 cb = sorted(p["crit_over_the_splits"] for p in bad)
 assert cb[0] > 1 > float(up(max(p["crit_over_the_splits"] for p in good), 2))
 put("TestSmallBadCritA", f(cb[0], 2)); put("TestSmallBadCritB", f(cb[1], 2)); put("TestSmallBadCritC", f(cb[2], 2))
-# the length of the gradient, and where the parameters ended
-put("TestSmallGradT", up(max(p["largest_gradient_without"] for p in small), 1))
-put("TestSmallGradGoodLo", down(min(p["largest_gradient_over_the_splits"] for p in good), 1))
-put("TestSmallGradGoodHi", up(max(p["largest_gradient_over_the_splits"] for p in good), 1))
-gb = sorted(p["largest_gradient_over_the_splits"] for p in bad)
+# the length of the direction of a step, and where the parameters ended
+put("TestSmallGradT", up(max(p["largest_direction_without"] for p in small), 1))
+put("TestSmallGradGoodLo", down(min(p["largest_direction_over_the_splits"] for p in good), 1))
+put("TestSmallGradGoodHi", up(max(p["largest_direction_over_the_splits"] for p in good), 1))
+gb = sorted(p["largest_direction_over_the_splits"] for p in bad)
 put("TestSmallGradBadA", f(gb[0], 1)); put("TestSmallGradBadB", f(gb[1], 1)); put("TestSmallGradBadC", f(gb[2], 1))
-assert float(up(max(p["largest_gradient_without"] for p in small), 1)) < float(down(min(p["largest_gradient_over_the_splits"] for p in small), 1))
+shortest = float(down(min(p["largest_direction_over_the_splits"] for p in small), 1))        # of the ten longest steps
+assert float(up(max(p["largest_direction_without"] for p in small), 1)) < shortest
+# over the steps at which every solution of the batch was found, no direction is as long as the longest of any run
+gfound = max(p["largest_direction_where_every_solution_was_found_over_the_splits"] for p in small)
+put("TestSmallGradFound", up(gfound, 1))
+assert float(up(gfound, 1)) < shortest
 far = sorted(p["norm_of_the_parameters_over_the_splits"] for p in small if p["norm_of_the_parameters_over_the_splits"] > 20)
 near = [p["norm_of_the_parameters_over_the_splits"] for p in small if p["norm_of_the_parameters_over_the_splits"] <= 20]
-assert len(far) == 2 and len(near) == 8                                           # "two of the three", "the eight others"
-assert all(p["norm_of_the_parameters_over_the_splits"] > 20 for p in bad if p["largest_gradient_over_the_splits"] > 1000)
-assert sum(p["largest_gradient_over_the_splits"] > 1000 for p in bad) == 2
+assert len(far) == 2 and len(near) == 8                                           # "the two longest", "the eight other runs"
+assert all(p["norm_of_the_parameters_over_the_splits"] > 20 for p in bad if p["largest_direction_over_the_splits"] > 1000)
+assert sum(p["largest_direction_over_the_splits"] > 1000 for p in bad) == 2
 put("TestSmallNormFarA", f(far[0], 1)); put("TestSmallNormFarB", f(far[1], 1))
 put("TestSmallNormLo", down(min(near), 1)); put("TestSmallNormHi", up(max(near), 1))
 put("TestSmallNc", up(100 * nonconv(small), 1)); put("TestSmallUpdate", sci_up(update(small)))
+# the length of the longest step does not tell the seven from the three: one of the three has a shorter one than one of
+# the seven, and that run met a long step within its last steps
+late = [p for p in bad if p["largest_direction_over_the_splits"] < max(q["largest_direction_over_the_splits"] for q in good)]
+assert len(late) == 1 and late[0]["largest_direction_over_the_splits"] == gb[0]
+last_good = max(p["largest_direction_in_the_last_steps_over_the_splits"] for p in good)
+put("TestSmallGradLate", f(late[0]["largest_direction_in_the_last_steps_over_the_splits"], 1))
+put("TestSmallGradLateGood", up(last_good, 1))
+assert float(up(last_good, 1)) < late[0]["largest_direction_in_the_last_steps_over_the_splits"]
+# the same comparisons with the observations whose solution was not found left out of the direction
+FO = c["solutions_found_only"]
+FS, FB, FW = FO["small_step"], FO["best_against_best"], FO["sweep"]
+assert [p["seed"] for p in FS] == list(range(10)) == [p["seed"] for p in FB]
+assert all(a["crit_without"] == b["crit_without"] for a, b in zip(FS, small))     # the same partners as before
+assert all(a["crit_without"] == b["crit_without"] for a, b in zip(FB, BB))
+assert all(a["crit_over_the_splits"] == b["crit_over_the_splits"] for a, b in zip(FS, FB))
+last = small[0]["last_steps"]
+obs = small[0]["observations_in_training"]
+assert all(p["last_steps"] == last and p["observations_in_training"] == obs for p in small + FS)
+put("TestSmallLast", last); put("TestSmallObs", obs)
+
+
+def unfound(p):
+    """the observations of the training of a run whose solution was not found"""
+    a = p["share_of_solutions_not_found_in_training_over_the_splits"] * obs
+    assert abs(a - round(a)) < 1e-6
+    return int(round(a))
+
+
+put("TestSmallUnfoundLo", min(unfound(p) for p in small)); put("TestSmallUnfoundHi", max(unfound(p) for p in small))
+assert min(unfound(p) for p in small) > 0
+assert all(p["statistic"] > Z99 for p in FS) and all(p["statistic"] > Z99 for p in FB)                     # "all ten", "the ten pairs"
+put("TestFoundCritLo", down(min(p["crit_over_the_splits"] for p in FS), 2)); put("TestFoundCritHi", up(max(p["crit_over_the_splits"] for p in FS), 2))
+put("TestFoundLo", down(min(p["statistic"] for p in FS), 1)); put("TestFoundHi", up(max(p["statistic"] for p in FS), 1))
+put("TestFoundBestLo", down(min(p["statistic"] for p in FB), 1)); put("TestFoundBestHi", up(max(p["statistic"] for p in FB), 1))
+put("TestFoundGrad", up(max(p["largest_direction_over_the_splits"] for p in FS), 1))
+assert float(up(max(p["largest_direction_over_the_splits"] for p in FS), 1)) < shortest
+assert max(p["norm_of_the_parameters_over_the_splits"] for p in FS) < 20
+put("TestFoundUnfoundLo", min(unfound(p) for p in FS)); put("TestFoundUnfoundHi", max(unfound(p) for p in FS))
+assert min(unfound(p) for p in FS) > max(unfound(p) for p in small)                                        # "more than before"
+assert all(p["share_of_solutions_not_found_in_the_last_steps_over_the_splits"] > p["share_of_solutions_not_found_in_training_over_the_splits"]
+           for p in FS)                                                                                    # "their share grew"
+put("TestFoundLastLo", down(100 * min(p["share_of_solutions_not_found_in_the_last_steps_over_the_splits"] for p in FS), 2))
+put("TestFoundLastHi", up(100 * max(p["share_of_solutions_not_found_in_the_last_steps_over_the_splits"] for p in FS), 2))
+put("TestFoundNc", up(100 * max(p["share_not_converged_over_the_splits"] for p in FS), 1))
+put("TestFoundUpdate", sci_up(max(p["worst_update_over_the_splits"] for p in FS)))
 # the best bound of training without interdependency, in the mean over the runs of the table, and ten runs under it
 mean_tf = dict((k, np.mean([p["crit_without"] for p in P if p["group"] == "sweep" and p["kappa"] == k])) for k in c["bounds"])
-assert min(mean_tf, key=mean_tf.get) == 4.0 and all(b["kappa_without"] == 4.0 for b in BB)                # "the bound 4"
+assert min(mean_tf, key=mean_tf.get) == 4.0 and all(b["kappa_without"] == 4.0 for b in BB + FB)           # "the bound 4"
 assert [b["crit_without"] for b in BB[:3]] == [p["crit_without"] for p in P if p["group"] == "sweep" and p["kappa"] == 4.0]
 put("TestFourLo", down(min(b["crit_without"] for b in BB), 2)); put("TestFourHi", up(max(b["crit_without"] for b in BB), 2))
-# every one of the seven is ahead of every crystal that was trained without interdependency
-every_tf = [p["crit_without"] for p in P] + [b["crit_without"] for b in BB]
-assert max(p["crit_over_the_splits"] for p in good) < min(every_tf)
-put("TestWithoutRuns", len(P) + len(BB) - 3)                                      # crystals trained without interdependency
+# every crystal of the document that was trained without interdependency: the runs of the table, the ten with the small
+# step, the seven further ones under the bound 4, and the three runs of 12000 steps under the bound 0.9
+b_one_tf = [r["final"]["crit"] for r in L["B1"]["runs"] if r["rule"] == "tf"]
+every_tf = [p["crit_without"] for p in P] + [b["crit_without"] for b in BB[3:]] + b_one_tf
+assert len(b_one_tf) == 3 and len(every_tf) == 35
+put("TestWithoutRuns", len(every_tf))
+assert max(p["crit_over_the_splits"] for p in good) < min(every_tf)               # each of the seven is ahead of every one
+assert sum(p["crit_over_the_splits"] < min(every_tf) for p in FS) == 9            # "nine of the ten"
 bgood = [b for b in BB if b["seed"] in [p["seed"] for p in good]]
 bbad = [b for b in BB if b["seed"] in [p["seed"] for p in bad]]
 assert len(bgood) == 7 and all(b["statistic"] > Z99 for b in bgood) and all(b["statistic"] < -Z99 for b in bbad)
 put("TestBestLo", down(min(b["statistic"] for b in bgood), 1)); put("TestBestHi", up(max(b["statistic"] for b in bgood), 1))
-# with one split drawn for every test observation every statistic keeps its sign
-allp = P + BB
-assert all((p["statistic"] > 0) == (p["statistic_one_split"] > 0) for p in allp)
-assert all(abs(p["statistic_one_split"]) < abs(p["statistic"]) for p in allp)
-put("TestPairs", len(allp)); put("TestOneSmall", sum(abs(p["statistic_one_split"]) < Z95 for p in allp))
+# the criterion on the first training observations: the same order in each of the twenty pairs
+put("TestTrainM", c["training_observations_of_crit_train"])
+assert all(p["crit_train_over_the_splits"] < p["crit_train_without"] for p in FS + FB) and len(FS + FB) == 20
+put("TestTrainFoundLo", down(min(p["crit_train_over_the_splits"] for p in FS), 3))
+put("TestTrainFoundHi", up(max(p["crit_train_over_the_splits"] for p in FS), 3))
+put("TestTrainTLo", down(min(p["crit_train_without"] for p in FS), 3)); put("TestTrainTHi", up(max(p["crit_train_without"] for p in FS), 3))
+put("TestTrainFourLo", down(min(p["crit_train_without"] for p in FB), 3)); put("TestTrainFourHi", up(max(p["crit_train_without"] for p in FB), 3))
+# the runs of the table over the splits, repeated in the same way where solutions had not been found in training
+assert FO["bounds_of_the_sweep"] == [4.0, 8.0, None] and len(FW) == 9
+assert all(e["train_nonconv_mean_overall"] == 0 for e in L["B1_kappa_sweep"] if e["rule"] == "exact" and e["kappa"] in (0.9, 2.0))
+assert all(e["train_nonconv_mean_overall"] > 0 for e in L["B1_kappa_sweep"] if e["rule"] == "exact" and e["kappa"] in (4.0, 8.0, None))
+wf, we, wn = ([p for p in FW if p["kappa"] == k] for k in (4.0, 8.0, None))
+assert len(wf) == len(we) == len(wn) == 3
+assert all(p["statistic"] < -Z99 for p in wf)                                     # under the bound 4 it stays negative
+put("TestFoundFourLo", neg(down(min(p["statistic"] for p in wf), 1))); put("TestFoundFourHi", neg(up(max(p["statistic"] for p in wf), 1)))
+assert all(p["statistic"] > Z99 for p in we)                                      # under the bound 8 positive in all three
+put("TestFoundEightLo", down(min(p["statistic"] for p in we), 1)); put("TestFoundEightHi", up(max(p["statistic"] for p in we), 1))
+put("TestFoundEightCritLo", down(min(p["crit_over_the_splits"] for p in we), 2))
+put("TestFoundEightCritHi", up(max(p["crit_over_the_splits"] for p in we), 2))
+before = [p for p in loose if p["kappa"] == 8.0]                                  # "where two of them had ended above", "in one"
+assert sum(p["crit_over_the_splits"] > float(down(min(q["crit_over_the_splits"] for q in loose if q["statistic"] < 0), 2)) for p in before) == 2
+assert sum(p["statistic"] > 0 for p in before) == 1
+sn = [p["statistic"] for p in wn]
+assert sn[0] > Z99 and -Z95 < sn[1] < 0 and sn[2] > Z99
+put("TestFoundNoneA", f(sn[0], 1)); put("TestFoundNoneB", neg(f(sn[1], 1))); put("TestFoundNoneC", f(sn[2], 1))
+put("TestFoundSweepNc", up(100 * max(p["share_not_converged_over_the_splits"] for p in FW), 1))
+# the three runs of the table that had ended above TestLooseNegCrit (two under the bound 8, one without a bound) end
+# below TestLoosePosCrit when they are repeated in this way
+back = [q for p in loose if p["statistic"] < 0 for q in FW if q["kappa"] == p["kappa"] and q["seed"] == p["seed"]]
+assert len(back) == 3 and sum(q["kappa"] == 8.0 for q in back) == 2 and sum(q["kappa"] is None for q in back) == 1
+assert all(q["crit_over_the_splits"] < float(up(max(p["crit_over_the_splits"] for p in loose if p["statistic"] > 0), 2)) for q in back)
+# with one split drawn for every test observation
+allp = P + BB + FS + FB + FW
+flip = [p for p in allp if (p["statistic"] > 0) != (p["statistic_one_split"] > 0)]
+assert len(flip) == 1 and flip[0] is wn[1]                                        # the one that changes its sign
+rest = [p for p in allp if p is not flip[0]]
+assert all(abs(p["statistic_one_split"]) < abs(p["statistic"]) for p in rest)
+put("TestPairs", len(allp)); put("TestOneSame", len(rest))
+put("TestOneSmall", sum(abs(p["statistic_one_split"]) < Z95 for p in rest)); put("TestOneFlip", f(flip[0]["statistic_one_split"], 1))
 
 names = [o.split("{")[1] for o in out]
 assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]

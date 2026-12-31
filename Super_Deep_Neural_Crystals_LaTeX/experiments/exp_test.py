@@ -15,7 +15,8 @@ D1  Nothing to find: three data-nodes with one entry each under a normal distrib
     on the same sample, with one split or with three different splits drawn for every observation, that the method
     of Newton reaches from the regressions. The two have the same optimum, and what the statistic sees is the error
     of estimation. The expectation of delta, given the two crystals, is computed exactly; it is positive on the
-    training samples on which the second crystal happens to be the better one.
+    training samples on which the second crystal happens to be the better one, and the statistic finds these the
+    more often the more new observations are compared (500, 5000 and 50000).
 D2  Something to find: the example of the square, d_1 standard normal, d_2 = d_1^2, d_3 independent of both, with
     the crystals x_1 = 0, x_2 = a + b x_1^2, x_3 = 0. Fitted one by one, a = 0 and b = 1; fitted over the six splits
     with equal probabilities, a = 3/7 and b = 6/7, and the mean of delta is 1/14.
@@ -24,11 +25,17 @@ D3  The crystals of exp_learning.py: for every bound and every seed of the sweep
     against the crystal that was trained with the exact direction over the splits ("exact"), from the same initial
     parameters, with the same observations in the same order and with the same steps. delta_i is the mean over all
     30 splits for the i'th of the 1000 test observations; the statistic with one split drawn for every observation
-    is reported as well. For every run the largest norm of a gradient during training and the norm of the
-    parameters at the end are kept. Ordinary NN-training under the bound of its best mean criterion is run for the
-    same ten seeds, and compared with training over the splits without a bound with the small step.
+    is reported as well, and so is the criterion of every crystal on the first 1000 training observations.
+    Ordinary NN-training under the bound of its best mean criterion is run for the same ten seeds, and compared
+    with training over the splits without a bound with the small step.
+    The direction of a step over the splits is computed from the state that Fixed-point iteration ends at. Where
+    the iteration has not found the solution within its 500 steps, that state is no solution and the direction is
+    no gradient. For every run the largest norm of a direction during training is kept, for the runs with the
+    small step also the largest norm over the steps at which every solution was found, and these runs, and the
+    runs of the sweep under the bounds 4 and 8 and without a bound, are made once more with the observations whose
+    solution was not found left out of the direction ("found only").
 
-Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 4 minutes on 4 cores)
+Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 8 minutes on 4 cores)
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
@@ -149,7 +156,7 @@ def d1_linear_normal():
     out['all_splits_for_every_observation'] = dict(max_abs_difference_of_the_two_crystals=float(np.max(np.abs(v - B1[MASK]))),
                                                    norm_of_the_gradient=gn, newton_steps=it)
     POP, EVEN = [SIG] * len(SPLITS), [1.0 / len(SPLITS)] * len(SPLITS)
-    for n_train, m, k in ((500, 500, 1), (500, 5000, 1), (500, 5000, 3)):
+    for n_train, m, k in ((500, 500, 1), (500, 5000, 1), (500, 5000, 3), (500, 50000, 3)):
         zs, dist, gmax, dmean, exact = [], [], 0.0, [], []
         for _ in range(400):
             X = rng.normal(size=(n_train, N3)) @ Lc.T
@@ -244,8 +251,17 @@ def d2_square():
 def train(a):
     r = L.task_train(a)
     tr = r['traj']
-    return dict(a=a, status=r['status'], crit=(r['final']['crit'] if r['final'] else None), theta=r['theta'],
-                largest_gradient=float(np.nanmax(tr['train_gnorm_max'])), norm_of_the_parameters=float(tr['theta_norm'][-1]))
+    out = dict(a=a, status=r['status'], crit=(r['final']['crit'] if r['final'] else None), theta=r['theta'],
+               largest_direction=float(np.nanmax(tr['train_gnorm_max'])),
+               largest_direction_in_the_last_steps=float(tr['train_gnorm_max'][-1]),
+               norm_of_the_parameters=float(tr['theta_norm'][-1]))
+    if 'train_gnorm_found_max' in tr:                   # the runs over the splits with the key found_only
+        assert a['T'] % a.get('rec', L.CFG['rec']) == 0                 # the records cover equally many steps
+        out.update(largest_direction_where_every_solution_was_found=float(np.nanmax(tr['train_gnorm_found_max'])),
+                   share_of_solutions_not_found_in_training=float(np.nanmean(tr['train_nonconv_mean'])),
+                   share_of_solutions_not_found_in_the_last_steps=float(tr['train_nonconv_mean'][-1]),
+                   last_steps=int(a.get('rec', L.CFG['rec'])), observations_in_training=int(a['T'] * L.CFG['batch']))
+    return out
 
 
 def losses_per_observation(cr, theta, X, obsN):
@@ -276,6 +292,7 @@ def evaluate(cr, theta, Xte, obs_one):
 def d3_trained_crystals():
     cfg, cr = L.CFG, L.CR5
     Xte, obs_one = L.DATA['Xte'], L.EVAL['obs_mix']
+    Xtr1 = L.DATA['Xtr'][:Xte.shape[0]]                                 # the first training observations
     stored = {(e['kappa'], e['rule'], e['seed']): e['test_crit']
               for e in json.load(open(os.path.join(HERE, 'results_learning.json')))['B1_kappa_sweep']}
     name_c, tau_c, eta_c = cfg['B2'][2]                                 # "(c) B1 init, 10x smaller step"
@@ -290,10 +307,17 @@ def d3_trained_crystals():
             for rule in ('exact', 'tf'):
                 jobs.append(dict(rule=rule, seed=seed, kappa=kap, T=cfg['T_sweep'], rec=cfg['rec_sweep'], group='sweep'))
     for seed in small_seeds:
-        for rule in ('exact', 'tf'):
-            jobs.append(dict(rule=rule, seed=seed, kappa=None, tau=tau_c, eta0=eta_c, T=cfg['T_B2'], group='small step'))
+        small = dict(seed=seed, kappa=None, tau=tau_c, eta0=eta_c, T=cfg['T_B2'])
+        jobs.append(dict(rule='exact', found_only=False, group='small step', **small))     # the same run as without the key
+        jobs.append(dict(rule='tf', group='small step', **small))
+        jobs.append(dict(rule='exact', found_only=True, group='small step, found only', **small))
         if seed not in cfg['sweep_seeds']:                              # further runs under the bound best_tf
             jobs.append(dict(rule='tf', seed=seed, kappa=best_tf, T=cfg['T_sweep'], rec=cfg['rec_sweep'], group='further'))
+    loose = [k for k in cfg['sweep_kappas'] if k is None or k >= 4]     # the bounds under which solutions were not found
+    for kap in loose:
+        for seed in cfg['sweep_seeds']:
+            jobs.append(dict(rule='exact', found_only=True, seed=seed, kappa=kap, T=cfg['T_sweep'], rec=cfg['rec_sweep'],
+                             group='sweep, found only'))
     with mp.Pool(L.NPROC) as pool:
         runs = pool.map(train, jobs)
     ev = {}
@@ -305,22 +329,30 @@ def d3_trained_crystals():
         assert abs(e['all'].mean() - r['crit']) < 1e-9, (a, e['all'].mean(), r['crit'])
         if a['group'] == 'sweep':                                       # the runs of the table are reproduced
             worst_reproduction = max(worst_reproduction, abs(r['crit'] - stored[(a['kappa'], a['rule'], a['seed'])]))
-        ev[(a['group'], a['kappa'], a['seed'], a['rule'])] = dict(crit=r['crit'], largest_gradient=r['largest_gradient'],
-                                                                  norm_of_the_parameters=r['norm_of_the_parameters'], **e)
+        kept = {k: v for k, v in r.items() if k not in ('a', 'status', 'theta')}
+        kept['crit_train'] = float(evaluate(cr, r['theta'], Xtr1, obs_one)['all'].mean())
+        ev[(a['group'], a['kappa'], a['seed'], a['rule'])] = dict(**kept, **e)
     assert worst_reproduction < 1e-9, worst_reproduction
 
     def pair(first, second):
         """first: trained without interdependency; second: trained over the splits"""
         d_all, d_one = first['all'] - second['all'], first['one'] - second['one']
-        return dict(crit_without=first['crit'], crit_over_the_splits=second['crit'], mean_of_delta=float(d_all.mean()),
-                    sd_of_delta=float(d_all.std(ddof=1)), statistic=stat(d_all), statistic_one_split=stat(d_one),
-                    share_not_converged_without=first['share_not_converged'],
-                    share_not_converged_over_the_splits=second['share_not_converged'],
-                    worst_update_without=first['worst_update'], worst_update_over_the_splits=second['worst_update'],
-                    largest_gradient_without=first['largest_gradient'],
-                    largest_gradient_over_the_splits=second['largest_gradient'],
-                    norm_of_the_parameters_without=first['norm_of_the_parameters'],
-                    norm_of_the_parameters_over_the_splits=second['norm_of_the_parameters'])
+        out = dict(crit_without=first['crit'], crit_over_the_splits=second['crit'], mean_of_delta=float(d_all.mean()),
+                   sd_of_delta=float(d_all.std(ddof=1)), statistic=stat(d_all), statistic_one_split=stat(d_one),
+                   share_not_converged_without=first['share_not_converged'],
+                   share_not_converged_over_the_splits=second['share_not_converged'],
+                   worst_update_without=first['worst_update'], worst_update_over_the_splits=second['worst_update'],
+                   largest_direction_without=first['largest_direction'],
+                   largest_direction_over_the_splits=second['largest_direction'],
+                   norm_of_the_parameters_without=first['norm_of_the_parameters'],
+                   norm_of_the_parameters_over_the_splits=second['norm_of_the_parameters'],
+                   crit_train_without=first['crit_train'], crit_train_over_the_splits=second['crit_train'],
+                   largest_direction_in_the_last_steps_over_the_splits=second['largest_direction_in_the_last_steps'])
+        for k in ('largest_direction_where_every_solution_was_found', 'share_of_solutions_not_found_in_training',
+                  'share_of_solutions_not_found_in_the_last_steps', 'last_steps', 'observations_in_training'):
+            if k in second:
+                out[k + ('' if k in ('last_steps', 'observations_in_training') else '_over_the_splits')] = second[k]
+        return out
     pairs = []
     for group, kaps, seeds in (('sweep', cfg['sweep_kappas'], cfg['sweep_seeds']), ('small step', [None], small_seeds)):
         for kap in kaps:
@@ -330,15 +362,26 @@ def d3_trained_crystals():
     # the best of each kind: ordinary NN-training under the bound best_tf with the step of the sweep, against training
     # over the splits without a bound with the small step
     assert best_tf == min(cfg['sweep_kappas'], key=lambda k: np.mean([ev[('sweep', k, s, 'tf')]['crit'] for s in cfg['sweep_seeds']]))
-    best = [dict(kappa_without=best_tf, seed=seed,
-                 **pair(ev[('sweep' if seed in cfg['sweep_seeds'] else 'further', best_tf, seed, 'tf')],
-                        ev[('small step', None, seed, 'exact')]))
+    under_best = lambda seed: ev[('sweep' if seed in cfg['sweep_seeds'] else 'further', best_tf, seed, 'tf')]
+    best = [dict(kappa_without=best_tf, seed=seed, **pair(under_best(seed), ev[('small step', None, seed, 'exact')]))
             for seed in small_seeds]
+    # the same comparisons with the observations whose solution was not found left out of the direction of the splits
+    fo = 'small step, found only'
+    found = dict(bounds_of_the_sweep=loose,
+                 small_step=[dict(group=fo, kappa=None, seed=seed,
+                                  **pair(ev[('small step', None, seed, 'tf')], ev[(fo, None, seed, 'exact')]))
+                             for seed in small_seeds],
+                 best_against_best=[dict(kappa_without=best_tf, seed=seed, **pair(under_best(seed), ev[(fo, None, seed, 'exact')]))
+                                    for seed in small_seeds],
+                 sweep=[dict(group='sweep, found only', kappa=kap, seed=seed,
+                             **pair(ev[('sweep', kap, seed, 'tf')], ev[('sweep, found only', kap, seed, 'exact')]))
+                        for kap in loose for seed in cfg['sweep_seeds']])
     RES['D3'] = dict(m=int(Xte.shape[0]), splits=int(len(cr.subsets)), steps=cfg['T_sweep'], bounds=cfg['sweep_kappas'],
                      seeds=cfg['sweep_seeds'], seeds_of_the_small_step=small_seeds,
                      small_step=dict(name=name_c, tau=tau_c, eta0=eta_c, steps=cfg['T_B2']),
                      eta0_of_the_sweep=cfg['eta0'], reproduction_of_the_sweep=worst_reproduction, pairs=pairs,
-                     best_against_best=best)
+                     best_against_best=best, training_observations_of_crit_train=int(Xtr1.shape[0]),
+                     solutions_found_only=found)
 
 
 if __name__ == '__main__':

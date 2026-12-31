@@ -244,14 +244,19 @@ class Crystal:
         da = (nu @ Mo) * (1.0 - h * h)
         return [(da.T @ x) * S / B, gMo, da.sum(0) / B]
 
-    def exact_grad(self, theta, S, data, obsN, direct=False, tol=1e-10, cap=500):
-        """rule (i): masked equilibrium + adjoint gradient of the mean loss on the free nodes."""
+    def exact_grad(self, theta, S, data, obsN, direct=False, tol=1e-10, cap=500, found_only=False):
+        """rule (i): masked equilibrium + adjoint gradient of the mean loss on the free nodes.  Where the fixed-point
+        iteration has not found the solution of an observation within `cap` sweeps, the state is its last iterate, and
+        what the adjoint system gives there is not a gradient.  With found_only such observations are left out of the
+        direction: their part of the sum over the batch is zero."""
         W, Mo, b = theta
         Weff = W * S
         obsD = np.repeat(obsN, self.d, axis=1)
         x, out, h, info = self.solve(data, obsD, np.ascontiguousarray(Weff.T), np.ascontiguousarray(Mo.T), b, tol, cap)
         freeD = (~obsD).astype(float)
         per, du = self.loss_du(out, data, freeD, (~obsN).astype(float))
+        if found_only:
+            du = du * (info["errs"] < tol)[:, None]
         if direct:
             nu = self.adjoint_direct(du, out, h, freeD, Weff, Mo)
         else:
@@ -537,8 +542,11 @@ def diagnostics(cr, theta, ev, kappa, eta_ref=0.01, direct=False):
 
 
 def task_train(a):
-    """One SGD run.  a = dict(rule, seed, kappa[, eta0, T, tau, rec]).  kappa = None: no rescaling.  Without a
-    certificate (kappa None or >= 1) the adjoint systems are solved directly instead of iteratively."""
+    """One SGD run.  a = dict(rule, seed, kappa[, eta0, T, tau, rec, found_only]).  kappa = None: no rescaling.
+    Without a certificate (kappa None or >= 1) the adjoint systems are solved directly instead of iteratively.  If
+    a has the key found_only (rule "exact"), the trajectory also keeps the norm of the direction over the steps at
+    which every solution of the batch was found, and with found_only = True the observations whose solution was not
+    found are left out of the direction."""
     cfg, cr, ev = CFG, CR5, EVAL
     rule, seed, kappa = a["rule"], a["seed"], a["kappa"]
     eta0, T, tau, rec = a.get("eta0", cfg["eta0"]), a.get("T", cfg["T_B1"]), a.get("tau", cfg["tau"]), a.get("rec", cfg["rec"])
@@ -549,6 +557,9 @@ def task_train(a):
     S, Xtr, B = cr.S(), DATA["Xtr"], cfg["batch"]
     traj, prev = {}, [flat(theta)]
     win = dict(loss=[], sweeps=[], nonconv=[], gnorm=[])
+    found_only = a.get("found_only", False)
+    if "found_only" in a:
+        win["gnorm_found"] = []
     t_cpu, status = time.time(), "completed"
 
     def record(t):
@@ -570,8 +581,10 @@ def task_train(a):
             data = Xtr[rngb.integers(0, Xtr.shape[0], B)]
             obsN = cr.subsets[rngm.integers(0, len(cr.subsets), B)]      # drawn for every rule (aligned random streams)
             if rule == "exact":
-                per, g, info = cr.exact_grad(theta, S, data, obsN, direct=direct)
+                per, g, info = cr.exact_grad(theta, S, data, obsN, direct=direct, found_only=found_only)
                 win["sweeps"].append(info["it"]); win["nonconv"].append(float((info["errs"] >= cfg["tol"]).mean()))
+                if "gnorm_found" in win and info["errs"].max() < cfg["tol"]:
+                    win["gnorm_found"].append(float(np.linalg.norm(flat(g))))
             else:
                 per, g_tf, g_lit = cr.data_grads(theta, S, data, literal=(rule == "literal"), direct=direct)
                 g = g_lit if rule == "literal" else g_tf
