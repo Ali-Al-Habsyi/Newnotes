@@ -5,23 +5,30 @@ Two crystals are compared on m observations that were not used for training: the
 interdependency (every model equation is fitted with all the other data-nodes at their observations) and the crystal
 that was trained over the splits. For the i'th observation delta_i is the loss of the first minus the loss of the
 second, both solved for the same splits, and the statistic is  sqrt(m) mean(delta) / sd(delta).  A large positive
-value says that the crystal which was trained over the splits predicts better.
+value says that the crystal which was trained over the splits predicts better: the statistic compares two crystals
+as they were trained, and it is approximately standard normal, given the two crystals, if their expected losses are
+equal.
 
 D0  Two fixed predictors with the same expected loss: the statistic is approximately standard normal.
 D1  Nothing to find: three data-nodes with one entry each under a normal distribution, linear crystals. The first
     crystal consists of the regressions of the training sample; the second is the minimum of the loss of the splits
-    on the same sample, with one split drawn for every observation, that the method of Newton reaches from the
-    regressions. The two have the same optimum, and what the statistic sees is the error of estimation.
+    on the same sample, with one split or with three different splits drawn for every observation, that the method
+    of Newton reaches from the regressions. The two have the same optimum, and what the statistic sees is the error
+    of estimation. The expectation of delta, given the two crystals, is computed exactly; it is positive on the
+    training samples on which the second crystal happens to be the better one.
 D2  Something to find: the example of the square, d_1 standard normal, d_2 = d_1^2, d_3 independent of both, with
     the crystals x_1 = 0, x_2 = a + b x_1^2, x_3 = 0. Fitted one by one, a = 0 and b = 1; fitted over the six splits
     with equal probabilities, a = 3/7 and b = 6/7, and the mean of delta is 1/14.
-D3  The crystals of exp_learning.py: for every bound and every seed of the sweep, and without a bound with the
-    tenfold smaller step, the crystal that was trained with the direction of ordinary NN-training ("tf") against
-    the crystal that was trained with the exact direction over the splits ("exact"), from the same initial
-    parameters, with the same observations, splits and steps. delta_i is the mean over all 30 splits for the i'th
-    of the 1000 test observations; the statistic with one split drawn for every observation is reported as well.
+D3  The crystals of exp_learning.py: for every bound and every seed of the sweep, and for ten seeds without a bound
+    with the tenfold smaller step, the crystal that was trained with the direction of ordinary NN-training ("tf")
+    against the crystal that was trained with the exact direction over the splits ("exact"), from the same initial
+    parameters, with the same observations in the same order and with the same steps. delta_i is the mean over all
+    30 splits for the i'th of the 1000 test observations; the statistic with one split drawn for every observation
+    is reported as well. For every run the largest norm of a gradient during training and the norm of the
+    parameters at the end are kept. Ordinary NN-training under the bound of its best mean criterion is run for the
+    same ten seeds, and compared with training over the splits without a bound with the small step.
 
-Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 3 minutes on 4 cores)
+Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 4 minutes on 4 cores)
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
@@ -141,29 +148,41 @@ def d1_linear_normal():
     v, q, gn, it = minimize_newton(B1[MASK] + 0.05 * rng.normal(size=6), [S] * len(SPLITS), [1.0 / len(SPLITS)] * len(SPLITS))
     out['all_splits_for_every_observation'] = dict(max_abs_difference_of_the_two_crystals=float(np.max(np.abs(v - B1[MASK]))),
                                                    norm_of_the_gradient=gn, newton_steps=it)
-    for n_train, m in ((500, 500), (500, 5000)):
-        zs, dist, gmax, dmean = [], [], 0.0, []
+    POP, EVEN = [SIG] * len(SPLITS), [1.0 / len(SPLITS)] * len(SPLITS)
+    for n_train, m, k in ((500, 500, 1), (500, 5000, 1), (500, 5000, 3)):
+        zs, dist, gmax, dmean, exact = [], [], 0.0, [], []
         for _ in range(400):
             X = rng.normal(size=(n_train, N3)) @ Lc.T
             S = X.T @ X / n_train
             Th = np.linalg.inv(S)
             B1 = np.eye(N3) - np.diag(1 / np.diag(Th)) @ Th                  # the regressions of the sample
-            sp = rng.integers(len(SPLITS), size=n_train)                     # one split for every observation
-            S_list = [X[sp == j].T @ X[sp == j] / max(1, int((sp == j).sum())) for j in range(len(SPLITS))]
-            w = [float((sp == j).mean()) for j in range(len(SPLITS))]
+            member = np.zeros((n_train, len(SPLITS)), dtype=bool)            # which splits an observation is used with
+            if k == 1:                                                       # one split for every observation
+                member[np.arange(n_train), rng.integers(len(SPLITS), size=n_train)] = True
+            else:                                                            # k different splits for every observation
+                member[np.arange(n_train)[:, None], np.argsort(rng.random((n_train, len(SPLITS))), axis=1)[:, :k]] = True
+            assert (member.sum(1) == k).all()
+            S_list = [X[member[:, j]].T @ X[member[:, j]] / max(1, int(member[:, j].sum())) for j in range(len(SPLITS))]
+            w = [float(member[:, j].sum() / member.sum()) for j in range(len(SPLITS))]
             v, q, gn, it = minimize_newton(B1[MASK].copy(), S_list, w)
             assert gn < 1e-8, gn
             gmax = max(gmax, gn)
             B2 = np.zeros((N3, N3))
             B2[MASK] = v
+            # the expectation of delta for these two crystals, exactly: a new observation, its split drawn evenly
+            exact.append(loss_of_the_splits(B1[MASK], POP, EVEN)[0] - loss_of_the_splits(v, POP, EVEN)[0])
             Xt = rng.normal(size=(m, N3)) @ Lc.T
             spt = rng.integers(len(SPLITS), size=m)
             delta = losses_linear(B1, Xt, spt) - losses_linear(B2, Xt, spt)
             zs.append(stat(delta))
             dmean.append(float(delta.mean()))
             dist.append(float(np.max(np.abs(B1 - B2))))
-        out['cases'].append(dict(n_train=n_train, m=m, mean_of_delta=float(np.mean(dmean)),
+        out['cases'].append(dict(n_train=n_train, m=m, splits_for_every_training_observation=k,
+                                 mean_of_delta=float(np.mean(dmean)),
                                  mean_distance_of_the_two_crystals=float(np.mean(dist)),
+                                 mean_of_the_expectation_of_delta=float(np.mean(exact)),
+                                 share_with_a_positive_expectation_of_delta=float(np.mean(np.array(exact) > 0)),
+                                 largest_expectation_of_delta=float(np.max(exact)),
                                  largest_norm_of_the_gradient_at_the_minimum=gmax, **summary(zs)))
     RES['D1'] = out
 
@@ -224,7 +243,9 @@ def d2_square():
 # ----------------------------------------------------------------------------- D3: the crystals of exp_learning.py
 def train(a):
     r = L.task_train(a)
-    return dict(a=a, status=r['status'], crit=(r['final']['crit'] if r['final'] else None), theta=r['theta'])
+    tr = r['traj']
+    return dict(a=a, status=r['status'], crit=(r['final']['crit'] if r['final'] else None), theta=r['theta'],
+                largest_gradient=float(np.nanmax(tr['train_gnorm_max'])), norm_of_the_parameters=float(tr['theta_norm'][-1]))
 
 
 def losses_per_observation(cr, theta, X, obsN):
@@ -258,14 +279,21 @@ def d3_trained_crystals():
     stored = {(e['kappa'], e['rule'], e['seed']): e['test_crit']
               for e in json.load(open(os.path.join(HERE, 'results_learning.json')))['B1_kappa_sweep']}
     name_c, tau_c, eta_c = cfg['B2'][2]                                 # "(c) B1 init, 10x smaller step"
+    small_seeds = list(range(10))                                       # the seeds of the sweep come first
+    assert small_seeds[:len(cfg['sweep_seeds'])] == cfg['sweep_seeds']
+    # the bound under which ordinary NN-training has its best criterion in the mean over the seeds of the sweep
+    best_tf = min(cfg['sweep_kappas'], key=lambda k: np.mean([stored[(k, 'tf', s)] for s in cfg['sweep_seeds']]))
+    assert best_tf is not None
     jobs = []
     for kap in cfg['sweep_kappas']:
         for seed in cfg['sweep_seeds']:
             for rule in ('exact', 'tf'):
                 jobs.append(dict(rule=rule, seed=seed, kappa=kap, T=cfg['T_sweep'], rec=cfg['rec_sweep'], group='sweep'))
-    for seed in cfg['sweep_seeds']:
+    for seed in small_seeds:
         for rule in ('exact', 'tf'):
             jobs.append(dict(rule=rule, seed=seed, kappa=None, tau=tau_c, eta0=eta_c, T=cfg['T_B2'], group='small step'))
+        if seed not in cfg['sweep_seeds']:                              # further runs under the bound best_tf
+            jobs.append(dict(rule='tf', seed=seed, kappa=best_tf, T=cfg['T_sweep'], rec=cfg['rec_sweep'], group='further'))
     with mp.Pool(L.NPROC) as pool:
         runs = pool.map(train, jobs)
     ev = {}
@@ -277,7 +305,8 @@ def d3_trained_crystals():
         assert abs(e['all'].mean() - r['crit']) < 1e-9, (a, e['all'].mean(), r['crit'])
         if a['group'] == 'sweep':                                       # the runs of the table are reproduced
             worst_reproduction = max(worst_reproduction, abs(r['crit'] - stored[(a['kappa'], a['rule'], a['seed'])]))
-        ev[(a['group'], a['kappa'], a['seed'], a['rule'])] = dict(crit=r['crit'], **e)
+        ev[(a['group'], a['kappa'], a['seed'], a['rule'])] = dict(crit=r['crit'], largest_gradient=r['largest_gradient'],
+                                                                  norm_of_the_parameters=r['norm_of_the_parameters'], **e)
     assert worst_reproduction < 1e-9, worst_reproduction
 
     def pair(first, second):
@@ -287,21 +316,27 @@ def d3_trained_crystals():
                     sd_of_delta=float(d_all.std(ddof=1)), statistic=stat(d_all), statistic_one_split=stat(d_one),
                     share_not_converged_without=first['share_not_converged'],
                     share_not_converged_over_the_splits=second['share_not_converged'],
-                    worst_update_without=first['worst_update'], worst_update_over_the_splits=second['worst_update'])
+                    worst_update_without=first['worst_update'], worst_update_over_the_splits=second['worst_update'],
+                    largest_gradient_without=first['largest_gradient'],
+                    largest_gradient_over_the_splits=second['largest_gradient'],
+                    norm_of_the_parameters_without=first['norm_of_the_parameters'],
+                    norm_of_the_parameters_over_the_splits=second['norm_of_the_parameters'])
     pairs = []
-    for group, kaps in (('sweep', cfg['sweep_kappas']), ('small step', [None])):
+    for group, kaps, seeds in (('sweep', cfg['sweep_kappas'], cfg['sweep_seeds']), ('small step', [None], small_seeds)):
         for kap in kaps:
-            for seed in cfg['sweep_seeds']:
+            for seed in seeds:
                 pairs.append(dict(group=group, kappa=kap, seed=seed,
                                   **pair(ev[(group, kap, seed, 'tf')], ev[(group, kap, seed, 'exact')])))
-    # the best of each kind in the mean over the seeds: ordinary NN-training under the bound 4 with the step of the
-    # sweep, against training over the splits without a bound with the small step
-    best_tf = min(cfg['sweep_kappas'], key=lambda k: np.mean([ev[('sweep', k, s, 'tf')]['crit'] for s in cfg['sweep_seeds']]))
+    # the best of each kind: ordinary NN-training under the bound best_tf with the step of the sweep, against training
+    # over the splits without a bound with the small step
+    assert best_tf == min(cfg['sweep_kappas'], key=lambda k: np.mean([ev[('sweep', k, s, 'tf')]['crit'] for s in cfg['sweep_seeds']]))
     best = [dict(kappa_without=best_tf, seed=seed,
-                 **pair(ev[('sweep', best_tf, seed, 'tf')], ev[('small step', None, seed, 'exact')]))
-            for seed in cfg['sweep_seeds']]
+                 **pair(ev[('sweep' if seed in cfg['sweep_seeds'] else 'further', best_tf, seed, 'tf')],
+                        ev[('small step', None, seed, 'exact')]))
+            for seed in small_seeds]
     RES['D3'] = dict(m=int(Xte.shape[0]), splits=int(len(cr.subsets)), steps=cfg['T_sweep'], bounds=cfg['sweep_kappas'],
-                     seeds=cfg['sweep_seeds'], small_step=dict(name=name_c, tau=tau_c, eta0=eta_c, steps=cfg['T_B2']),
+                     seeds=cfg['sweep_seeds'], seeds_of_the_small_step=small_seeds,
+                     small_step=dict(name=name_c, tau=tau_c, eta0=eta_c, steps=cfg['T_B2']),
                      eta0_of_the_sweep=cfg['eta0'], reproduction_of_the_sweep=worst_reproduction, pairs=pairs,
                      best_against_best=best)
 

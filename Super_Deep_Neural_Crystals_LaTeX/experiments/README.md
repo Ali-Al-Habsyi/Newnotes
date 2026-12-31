@@ -12,13 +12,13 @@ all seeds are fixed.
 | `exp_count.py` | the count of configurations and of different neural networks, by enumeration and by simulation; the number of steps until every interlink has taken part in training | `results_count.json` | seconds |
 | `exp_untrained.py` | the criterion of the crystals of `exp_learning.py` before training, over all 30 splits | `results_untrained.json` | seconds |
 | `exp_extensions.py` | C1 to C9, for the notebook pages 21 to 39: the staircase system, which sources of a tree can interact, the first level as one neural network, the circular crystal, a recurrent crystal, the linear crystal under a normal distribution, the agent that switches between crystals, a convolutional crystal, the activation `sigma_{alpha,beta}` and universal approximation with and without thresholds | `results_extensions.json` | about half a minute |
-| `exp_test.py` | D0 to D3: the test for interdependency. The statistic for two fixed predictions with the same expected loss, for linear crystals under a normal distribution, for the example of the square, and for the crystals of `exp_learning.py`: for every bound and every run of its sweep, and without a bound with the small step, the crystal of ordinary NN-training against the crystal that was trained over the splits | `results_test.json` | about 3 minutes on 4 cores |
+| `exp_test.py` | D0 to D3: the test for interdependency. The statistic for two fixed predictions with the same expected loss, for linear crystals under a normal distribution, for the example of the square, and for the crystals of `exp_learning.py`: for every bound and every run of its sweep, and for ten runs without a bound with the small step, the crystal of ordinary NN-training against the crystal that was trained over the splits | `results_test.json` | about 4 minutes on 4 cores |
 | `make_macros.py` | turns the seven result files into the LaTeX macros `\exp...` | standard output | at once |
 
 `crystal_core.py` is the library that `exp_structure.py` and `exp_extensions.py` use, and `summary_structure.py` renders its summary.
 `run_log.txt` is the log of the run of `exp_structure.py` whose results are stored here.
-`exp_test.py` uses the functions of `exp_learning.py`, trains its crystals again and checks their criteria against
-`results_learning.json`, so that it has to be run after `exp_learning.py`.
+`exp_test.py` uses the functions of `exp_learning.py`, trains its crystals again and checks the criteria of the
+crystals of the sweep against `results_learning.json`, so that it has to be run after `exp_learning.py`.
 
 To reproduce the numbers of the document:
 

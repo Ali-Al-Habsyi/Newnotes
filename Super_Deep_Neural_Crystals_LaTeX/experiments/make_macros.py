@@ -422,15 +422,24 @@ put("ThreshNone", down(min(v["sup_error_without_thresholds"] for v in fits.value
 Z95, Z99 = 1.6448536269514722, 2.3263478740408408     # exceeded by a standard normal variable with probability 0.05, 0.01
 
 
-def count(c):
-    """the number of repetitions with a statistic above the point Z95, and below its negative"""
-    a, b = c["share_above"] * c["repetitions"], c["share_below"] * c["repetitions"]
-    assert abs(a - round(a)) < 1e-6 and abs(b - round(b)) < 1e-6
-    return int(round(a)), int(round(b))
+def count(c, key):
+    """a share of the repetitions as a number of repetitions"""
+    a = c[key] * c["repetitions"]
+    assert abs(a - round(a)) < 1e-6
+    return int(round(a))
 
 
 def neg(s):
     return "$%s$" % s
+
+
+def sci_up(x):
+    """a . 10^b with two significant digits, rounded up (for bounds)"""
+    e = int(math.floor(math.log10(abs(x))))
+    m = math.ceil(x / 10 ** e * 10 - 1e-9) / 10
+    if m >= 10:
+        m, e = m / 10, e + 1
+    return "$%.1f \\cdot 10^{%d}$" % (m, e)
 
 
 c = TT["D0"]
@@ -441,16 +450,29 @@ c = TT["D1"]
 assert c["gradient_against_differences"] < 1e-8 and c["splits"] == 6
 assert c["all_splits_for_every_observation"]["max_abs_difference_of_the_two_crystals"] < 1e-12
 put("TestNullSame", sci(c["all_splits_for_every_observation"]["max_abs_difference_of_the_two_crystals"]))
-na, nb = c["cases"]
-assert na["n_train"] == nb["n_train"] and na["repetitions"] == nb["repetitions"] and na["m"] < nb["m"]
-for v in (na, nb):                      # the minimum was reached, the statistic leans to the side of the regressions
+na, nb, nc = c["cases"]
+assert na["n_train"] == nb["n_train"] == nc["n_train"] and na["repetitions"] == nb["repetitions"] == nc["repetitions"]
+assert na["m"] < nb["m"] == nc["m"]
+assert [v["splits_for_every_training_observation"] for v in (na, nb, nc)] == [1, 1, 3]
+for v in (na, nb, nc):                  # the minimum was reached, the statistic leans to the side of the regressions
     assert v["largest_norm_of_the_gradient_at_the_minimum"] < 1e-8 and v["mean"] < 0 and v["mean_of_delta"] < 0
-    assert v["share_above"] < 0.05 < v["share_below"]
+    assert v["mean_of_the_expectation_of_delta"] < 0 < v["largest_expectation_of_delta"]
+    assert 0 < v["share_with_a_positive_expectation_of_delta"] < 0.5
+assert nb["mean"] < na["mean"] and nb["share_below"] > na["share_below"]      # the more so the more observations are compared
+assert na["share_above"] < 0.05 and nb["share_above"] < 0.05 < nc["share_above"]
 put("TestNullTrain", na["n_train"]); put("TestNullReps", na["repetitions"]); put("TestNullMa", na["m"]); put("TestNullMb", nb["m"])
 put("TestNullDist", f(max(na["mean_distance_of_the_two_crystals"], nb["mean_distance_of_the_two_crystals"]), 2))
 put("TestNullMeanA", neg(f(na["mean"], 2))); put("TestNullMeanB", neg(f(nb["mean"], 2)))
-put("TestNullAboveA", count(na)[0]); put("TestNullBelowA", count(na)[1])
-put("TestNullAboveB", count(nb)[0]); put("TestNullBelowB", count(nb)[1])
+put("TestNullAboveA", count(na, "share_above")); put("TestNullBelowA", count(na, "share_below"))
+put("TestNullAboveB", count(nb, "share_above")); put("TestNullBelowB", count(nb, "share_below"))
+# the training samples on which the crystal that was fitted over the splits is the better one in expectation
+put("TestNullPosA", count(na, "share_with_a_positive_expectation_of_delta"))
+put("TestNullPosB", count(nb, "share_with_a_positive_expectation_of_delta"))
+put("TestNullPosC", count(nc, "share_with_a_positive_expectation_of_delta"))
+put("TestNullDistC", f(nc["mean_distance_of_the_two_crystals"], 2)); put("TestNullAboveC", count(nc, "share_above"))
+assert nc["mean_distance_of_the_two_crystals"] < min(na["mean_distance_of_the_two_crystals"], nb["mean_distance_of_the_two_crystals"])
+assert count(nc, "share_with_a_positive_expectation_of_delta") > max(count(na, "share_with_a_positive_expectation_of_delta"),
+                                                                     count(nb, "share_with_a_positive_expectation_of_delta"))
 c = TT["D2"]
 pop = c["population"]
 assert abs(pop["a"] - 3 / 7) < 1e-12 and abs(pop["b"] - 6 / 7) < 1e-12 and abs(pop["mean_of_delta"] - 1 / 14) < 1e-12
@@ -463,10 +485,11 @@ for v in (sa, sb):                      # fitted one by one: a = 0 and b = 1; ov
 put("TestSquareTrain", sa["n_train"]); put("TestSquareReps", sa["repetitions"]); put("TestSquareMa", sa["m"]); put("TestSquareMb", sb["m"])
 put("TestSquareA", f(sb["mean_a"], 3)); put("TestSquareB", f(sb["mean_b"], 3)); put("TestSquareDelta", f(sb["mean_of_delta"], 3))
 put("TestSquareMeanA", f(sa["mean"], 1)); put("TestSquareMeanB", f(sb["mean"], 1))
-put("TestSquareAboveA", count(sa)[0])
-assert count(sb)[0] == sb["repetitions"]        # "in all of them"
+put("TestSquareAboveA", count(sa, "share_above"))
+assert count(sb, "share_above") == sb["repetitions"]        # "in all of them"
 c = TT["D3"]
 assert c["reproduction_of_the_sweep"] < 1e-9 and c["bounds"] == [0.9, 2.0, 4.0, 8.0, None] and c["seeds"] == [0, 1, 2]
+assert c["seeds_of_the_small_step"] == list(range(10))
 assert c["steps"] == cfg["T_sweep"] == c["small_step"]["steps"] and c["small_step"]["name"].startswith("(c)")
 assert abs(c["small_step"]["eta0"] * 10 - c["eta0_of_the_sweep"]) < 1e-12
 put("TestM", c["m"]); put("TestSplits", c["splits"])
@@ -474,7 +497,9 @@ P, BB = c["pairs"], c["best_against_best"]
 tight = [p for p in P if p["group"] == "sweep" and p["kappa"] in (0.9, 2.0, 4.0)]
 loose = [p for p in P if p["group"] == "sweep" and p["kappa"] in (8.0, None)]
 small = [p for p in P if p["group"] == "small step"]
-assert len(tight) == 9 and len(loose) == 6 and len(small) == 3 and len(P) == 18 and len(BB) == 3
+assert len(tight) == 9 and len(loose) == 6 and len(small) == 10 and len(P) == 25 and len(BB) == 10     # "nine", "ten" in the text
+nonconv = lambda ps: max(max(p["share_not_converged_without"], p["share_not_converged_over_the_splits"]) for p in ps)
+update = lambda ps: max(max(p["worst_update_without"], p["worst_update_over_the_splits"]) for p in ps)
 # under the bounds 0.9, 2 and 4 the crystal that was trained without interdependency is the better one in every pair
 assert all(p["statistic"] < -Z99 for p in tight)
 put("TestBoundLo", neg(down(min(p["statistic"] for p in tight), 1))); put("TestBoundHi", neg(up(max(p["statistic"] for p in tight), 1)))
@@ -486,25 +511,55 @@ put("TestLooseNegLo", neg(down(ngs[0], 1))); put("TestLooseNegHi", neg(up(ngs[-1
 put("TestLooseNegCrit", down(min(p["crit_over_the_splits"] for p in loose if p["statistic"] < 0), 2))
 put("TestLoosePosCrit", up(max(p["crit_over_the_splits"] for p in loose if p["statistic"] > 0), 2))
 assert float(up(max(p["crit_over_the_splits"] for p in loose if p["statistic"] > 0), 2)) < 1 < float(down(min(p["crit_over_the_splits"] for p in loose if p["statistic"] < 0), 2))
-# without a bound and with the small step the crystal that was trained over the splits is the better one in every pair
-assert all(p["statistic"] > Z99 for p in small) and [p["seed"] for p in small] == [0, 1, 2]
-put("TestSmallA", f(small[0]["statistic"], 1)); put("TestSmallB", f(small[1]["statistic"], 1)); put("TestSmallC", f(small[2]["statistic"], 1))
-ct, ce = np.array([p["crit_without"] for p in small]), np.array([p["crit_over_the_splits"] for p in small])
-put("TestSmallCritT", pm(ct.mean(), ct.std(), 2)); put("TestSmallCritE", pm(ce.mean(), ce.std(), 2))
-assert abs(ce[0] - B2["(c)"]["test_crit"]) < 1e-9          # the first of the three is the best crystal of the section
-put("TestSmallNc", up(100 * max(max(p["share_not_converged_without"], p["share_not_converged_over_the_splits"]) for p in small), 1))
-put("TestSmallUpdate", sci(max(max(p["worst_update_without"], p["worst_update_over_the_splits"]) for p in small)))
-# the best crystals of each kind: without interdependency under the bound 4, over the splits with the small step
+put("TestLooseNc", up(100 * nonconv(loose), 1)); put("TestLooseUpdate", up(update(loose), 1))
+# without a bound and with the small step: ten pairs of runs, the first three from the initial parameters of the table
+assert [p["seed"] for p in small] == list(range(10)) and [b["seed"] for b in BB] == list(range(10))
+assert abs(small[0]["crit_over_the_splits"] - B2["(c)"]["test_crit"]) < 1e-9      # the first is the crystal (c) of the section
+good = [p for p in small if p["statistic"] > 0]
+bad = [p for p in small if p["statistic"] < 0]
+assert len(good) == 7 and len(bad) == 3 and small[0] in good                      # "seven" and "three" in the text
+assert all(p["statistic"] > Z99 for p in good) and all(p["statistic"] < -Z99 for p in bad)
+put("TestSmallGoodLo", down(min(p["statistic"] for p in good), 1)); put("TestSmallGoodHi", up(max(p["statistic"] for p in good), 1))
+put("TestSmallBadLo", neg(down(min(p["statistic"] for p in bad), 1))); put("TestSmallBadHi", neg(up(max(p["statistic"] for p in bad), 1)))
+put("TestSmallCritTLo", down(min(p["crit_without"] for p in small), 2)); put("TestSmallCritTHi", up(max(p["crit_without"] for p in small), 2))
+put("TestSmallCritELo", down(min(p["crit_over_the_splits"] for p in good), 2))
+put("TestSmallCritEHi", up(max(p["crit_over_the_splits"] for p in good), 2))
+cb = sorted(p["crit_over_the_splits"] for p in bad)
+assert cb[0] > 1 > float(up(max(p["crit_over_the_splits"] for p in good), 2))
+put("TestSmallBadCritA", f(cb[0], 2)); put("TestSmallBadCritB", f(cb[1], 2)); put("TestSmallBadCritC", f(cb[2], 2))
+# the length of the gradient, and where the parameters ended
+put("TestSmallGradT", up(max(p["largest_gradient_without"] for p in small), 1))
+put("TestSmallGradGoodLo", down(min(p["largest_gradient_over_the_splits"] for p in good), 1))
+put("TestSmallGradGoodHi", up(max(p["largest_gradient_over_the_splits"] for p in good), 1))
+gb = sorted(p["largest_gradient_over_the_splits"] for p in bad)
+put("TestSmallGradBadA", f(gb[0], 1)); put("TestSmallGradBadB", f(gb[1], 1)); put("TestSmallGradBadC", f(gb[2], 1))
+assert float(up(max(p["largest_gradient_without"] for p in small), 1)) < float(down(min(p["largest_gradient_over_the_splits"] for p in small), 1))
+far = sorted(p["norm_of_the_parameters_over_the_splits"] for p in small if p["norm_of_the_parameters_over_the_splits"] > 20)
+near = [p["norm_of_the_parameters_over_the_splits"] for p in small if p["norm_of_the_parameters_over_the_splits"] <= 20]
+assert len(far) == 2 and len(near) == 8                                           # "two of the three", "the eight others"
+assert all(p["norm_of_the_parameters_over_the_splits"] > 20 for p in bad if p["largest_gradient_over_the_splits"] > 1000)
+assert sum(p["largest_gradient_over_the_splits"] > 1000 for p in bad) == 2
+put("TestSmallNormFarA", f(far[0], 1)); put("TestSmallNormFarB", f(far[1], 1))
+put("TestSmallNormLo", down(min(near), 1)); put("TestSmallNormHi", up(max(near), 1))
+put("TestSmallNc", up(100 * nonconv(small), 1)); put("TestSmallUpdate", sci_up(update(small)))
+# the best bound of training without interdependency, in the mean over the runs of the table, and ten runs under it
 mean_tf = dict((k, np.mean([p["crit_without"] for p in P if p["group"] == "sweep" and p["kappa"] == k])) for k in c["bounds"])
-assert min(mean_tf, key=mean_tf.get) == 4.0 and mean_tf[4.0] < ct.mean() and all(b["kappa_without"] == 4.0 for b in BB)
-assert max(ce) < min(p["crit_without"] for p in P)          # every one of the three is ahead of every crystal of the other kind
-assert all(b["statistic"] > Z99 for b in BB)
-put("TestBestLo", down(min(b["statistic"] for b in BB), 1)); put("TestBestHi", up(max(b["statistic"] for b in BB), 1))
+assert min(mean_tf, key=mean_tf.get) == 4.0 and all(b["kappa_without"] == 4.0 for b in BB)                # "the bound 4"
+assert [b["crit_without"] for b in BB[:3]] == [p["crit_without"] for p in P if p["group"] == "sweep" and p["kappa"] == 4.0]
+put("TestFourLo", down(min(b["crit_without"] for b in BB), 2)); put("TestFourHi", up(max(b["crit_without"] for b in BB), 2))
+# every one of the seven is ahead of every crystal that was trained without interdependency
+every_tf = [p["crit_without"] for p in P] + [b["crit_without"] for b in BB]
+assert max(p["crit_over_the_splits"] for p in good) < min(every_tf)
+put("TestWithoutRuns", len(P) + len(BB) - 3)                                      # crystals trained without interdependency
+bgood = [b for b in BB if b["seed"] in [p["seed"] for p in good]]
+bbad = [b for b in BB if b["seed"] in [p["seed"] for p in bad]]
+assert len(bgood) == 7 and all(b["statistic"] > Z99 for b in bgood) and all(b["statistic"] < -Z99 for b in bbad)
+put("TestBestLo", down(min(b["statistic"] for b in bgood), 1)); put("TestBestHi", up(max(b["statistic"] for b in bgood), 1))
 # with one split drawn for every test observation every statistic keeps its sign
 allp = P + BB
 assert all((p["statistic"] > 0) == (p["statistic_one_split"] > 0) for p in allp)
-put("TestPairs", len(allp)); put("TestOneMin", down(min(abs(p["statistic_one_split"]) for p in allp), 1))
-assert float(down(min(abs(p["statistic_one_split"]) for p in allp), 1)) > Z99
+assert all(abs(p["statistic_one_split"]) < abs(p["statistic"]) for p in allp)
+put("TestPairs", len(allp)); put("TestOneSmall", sum(abs(p["statistic_one_split"]) < Z95 for p in allp))
 
 names = [o.split("{")[1] for o in out]
 assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]
