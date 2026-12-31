@@ -15,8 +15,9 @@ C3  The first level as one neural network, x = sigma(M_1 sigma(M_2 J x)): equali
 C4  The circular crystal: gains above 1 on single links with a product below 1; det(I - A) and rho(A) against the
     product of the Jacobians around the ring; the contraction in the norm with weights; one observed data-node.
 C5  A recurrent crystal x_t = tanh(W x_t + R x_{t-1} + c): Fixed-point iteration over all times at once against
-    the bound of the weighted norm; the gradient by the backward recursion against the linear system over all
-    times and against central differences; prediction k times ahead against the rate q^k.
+    the bound of the weighted norm, from one initial point and from 401 further ones; the gradient by the backward
+    recursion against the linear system over all times and against central differences; prediction k times ahead
+    against the rate q^k.
 C6  The linear crystal of the regressions of every data-node on all the others, under a normal distribution:
     its solution for every split against the conditional expectation; Fixed-point iteration as Jacobi iteration,
     run for every split; the example of the square; a local minimum of the loss of the splits that is not the
@@ -467,6 +468,26 @@ def c5_recurrent():
             Mm[i, j] -= h
             fd = (loss(Mp, R) - loss(Mm, R)) / (2 * h) if which == 'W' else (loss(W, Mp) - loss(W, Mm)) / (2 * h)
             fd_err = max(fd_err, abs(fd - gM[i, j]) / max(1.0, abs(fd)))
+    # Fixed-point iteration over all times from further initial points, drawn by a generator of their own: uniform
+    # in the cube, close to the solution, and close to it along the signs of the row of A with the largest sum of
+    # absolute values, for which the first step increases the error by the factor ||A||_inf
+    rng2 = np.random.default_rng(22)
+    normA = float(np.max(np.abs(A).sum(1)))
+    row = int(np.argmax(np.abs(A).sum(1)))
+    starts = [rng2.uniform(-1, 1, size=(T, n)) for _ in range(200)]
+    starts += [xs + 1e-3 * rng2.choice([-1.0, 1.0], size=(T, n)) for _ in range(200)]
+    starts += [xs + 1e-6 * np.where(A[row] >= 0, 1.0, -1.0).reshape(T, n)]
+    further_bound, further_plain = 0.0, 0.0
+    for Xi in starts:
+        e0i = float(np.max(np.abs(Xi - xs)))
+        for k in range(1, 400):
+            prev = np.vstack([x0[None], Xi[:-1]])
+            Xi = np.tanh(Xi @ W.T + prev @ R.T + c)
+            e = float(np.max(np.abs(Xi - xs)))
+            if e < 1e-11:
+                break
+            further_bound = max(further_bound, e / (eps ** (1 - T) * kprime ** k * e0i))
+            further_plain = max(further_plain, e / (kprime ** k * e0i))
     # prediction k times ahead: with the gain lam2 from one time to the next the map Phi from x_{t-1} to the solution
     # x_t has the Lipschitz constant q = lam2 / (1 - kappa)
     lam2 = 0.3
@@ -506,6 +527,8 @@ def c5_recurrent():
                                 worst_ratio_of_two_states=ahead_pair, starts=20),
                      kappa_prime=kprime, epsilon=eps, bound_factor=eps ** (1 - T),
                      worst_ratio_to_bound=worst, worst_ratio_without_the_factor=worst_plain, sweeps_to_1e13=sweeps, rhoA=cc.rho(A),
+                     norm_of_A=normA, further_starts=len(starts), worst_ratio_to_bound_further=further_bound,
+                     worst_ratio_without_the_factor_further=further_plain,
                      adjoint_vs_full_system=float(max(np.max(np.abs(gW - gW2)), np.max(np.abs(gR - gR2)))),
                      adjoint_vs_differences_rel=fd_err)
 

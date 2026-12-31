@@ -356,6 +356,10 @@
   "worst_ratio_without_the_factor": 0.9464331430148331,
   "sweeps_to_1e13": 22,
   "rhoA": 0.12437800629308213,
+  "norm_of_A": 3.1309222785828927,
+  "further_starts": 401,
+  "worst_ratio_to_bound_further": 2.071188878002068e-06,
+  "worst_ratio_without_the_factor_further": 3.9136522258286046,
   "adjoint_vs_full_system": 1.7763568394002505e-15,
   "adjoint_vs_differences_rel": 1.0681128592704425e-08
  },
