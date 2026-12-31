@@ -266,8 +266,9 @@ class Crystal:
         iteration has not found the solution of an observation within `cap` sweeps, the state is its last iterate, and
         what the adjoint system gives there is the gradient only as far as that iterate is close to a solution.  With
         more > cap such an observation is iterated further, up to `more` sweeps in all (info["errs_cap"] keeps the
-        update sizes after `cap` sweeps).  With found_only the observations whose solution is not found are left
-        out of the direction: their part of the sum over the batch is zero."""
+        update sizes after `cap` sweeps; info["it"] and info["its"] count the first `cap` sweeps only).  With
+        found_only the observations whose solution is not found are left out of the direction: their part of the
+        sum over the batch is zero."""
         W, Mo, b = theta
         Weff = W * S
         obsD = np.repeat(obsN, self.d, axis=1)
@@ -280,6 +281,7 @@ class Crystal:
                 info["errs"] = info["errs"].copy()
                 x[j], info["errs"][j] = self.more_sweeps(x[j], data[j], obsD[j], Wt, Mot, b, tol, more - cap)
                 out, h = self.F(x, Wt, Mot, b)
+                info["err"] = float(info["errs"].max())
         freeD = (~obsD).astype(float)
         per, du = self.loss_du(out, data, freeD, (~obsN).astype(float))
         if found_only:
@@ -568,15 +570,34 @@ def diagnostics(cr, theta, ev, kappa, eta_ref=0.01, direct=False):
     return {k: float(v) for k, v in o.items()}
 
 
+def eval_loss(cr, theta, ev, tol=1e-10, cap=500):
+    """the loss of the splits on the evaluation observations, one split for each: L_mask of `diagnostics`, alone"""
+    W, Mo, b = theta
+    Weff = W * cr.S()
+    Wt, Mot = np.ascontiguousarray(Weff.T), np.ascontiguousarray(Mo.T)
+    Xe, Oe = ev["X"], ev["obsN"]
+    nh = Xe.shape[0] // 2
+    parts = []
+    for sl in (slice(0, nh), slice(nh, 2 * nh)):
+        obsD = np.repeat(Oe[sl], cr.d, axis=1)
+        x, out, h, info = cr.solve(Xe[sl], obsD, Wt, Mot, b, tol, cap)
+        per, du = cr.loss_du(out, Xe[sl], (~obsD).astype(float), (~Oe[sl]).astype(float))
+        parts.append(per.mean())
+    return float(0.5 * (parts[0] + parts[1]))
+
+
 def task_train(a):
-    """One SGD run.  a = dict(rule, seed, kappa[, eta0, T, tau, rec, found_only, more]).  kappa = None: no rescaling.
+    """One SGD run.  a = dict(rule, seed, kappa[, eta0, T, tau, rec, found_only, more, jump]).  kappa = None: no rescaling.
     Without a certificate (kappa None or >= 1) the adjoint systems are solved directly instead of iteratively.  If
     a has the key found_only (rule "exact"), the trajectory also keeps the norm of the direction over the steps at
     which every solution of the batch was found, and with found_only = True the observations whose solution was not
     found are left out of the direction.  If a has the key more, an observation whose solution was not found within
     the cap of sweeps is iterated up to `more` sweeps in all, and the trajectory also keeps the share of the
     observations that were not found within the cap (train_nonconv_cap); train_nonconv is then the share that was
-    not found within `more` sweeps."""
+    not found within `more` sweeps.  If a has the key jump, then for every step whose direction has a norm above
+    a["jump"] the loss on the evaluation observations is computed before and after the step, and the result has
+    the list "jumps" of these steps (step, norm, the two losses, whether every solution of the batch was found,
+    and whether every one was found within the cap of sweeps).  This changes nothing in the run."""
     cfg, cr, ev = CFG, CR5, EVAL
     rule, seed, kappa = a["rule"], a["seed"], a["kappa"]
     eta0, T, tau, rec = a.get("eta0", cfg["eta0"]), a.get("T", cfg["T_B1"]), a.get("tau", cfg["tau"]), a.get("rec", cfg["rec"])
@@ -592,6 +613,7 @@ def task_train(a):
         win["gnorm_found"] = []
     if "more" in a:
         win["nonconv_cap"] = []
+    jump, jumps = a.get("jump"), []
     t_cpu, status = time.time(), "completed"
 
     def record(t):
@@ -623,19 +645,29 @@ def task_train(a):
                 per, g_tf, g_lit = cr.data_grads(theta, S, data, literal=(rule == "literal"), direct=direct)
                 g = g_lit if rule == "literal" else g_tf
             win["loss"].append(float(per.mean())); win["gnorm"].append(float(np.linalg.norm(flat(g))))
+            big = jump is not None and win["gnorm"][-1] > jump
+            if big:
+                before = eval_loss(cr, theta, ev)
             for a_, ga in zip(theta, g):
                 a_ -= eta * ga
             project(cr, theta[0], theta[1], kappa)
             if not all(np.isfinite(a_).all() for a_ in theta):
                 status = "non-finite parameters at step %d" % t
                 break
+            if big:
+                jumps.append(dict(step=t, norm=win["gnorm"][-1], loss_before=before, loss_after=eval_loss(cr, theta, ev),
+                                  found=bool(rule != "exact" or info["errs"].max() < cfg["tol"]),
+                                  found_within_cap=bool(rule != "exact" or info.get("errs_cap", info["errs"]).max() < cfg["tol"])))
         if status == "completed":
             record(T)
     except np.linalg.LinAlgError:
         status = "singular linear system at step %d" % t
     fin = final_eval(cr, theta, S, DATA["Xte"]) if status == "completed" else None
-    return dict(rule=rule, seed=seed, kappa=kappa, eta0=eta0, T=T, tau=tau, status=status, traj=traj, final=fin,
-                theta=[x.copy() for x in theta], cpu=time.time() - t_cpu)
+    res = dict(rule=rule, seed=seed, kappa=kappa, eta0=eta0, T=T, tau=tau, status=status, traj=traj, final=fin,
+               theta=[x.copy() for x in theta], cpu=time.time() - t_cpu)
+    if jump is not None:
+        res["jumps"] = jumps
+    return res
 
 
 def loglog_slope(t, y, tmin):

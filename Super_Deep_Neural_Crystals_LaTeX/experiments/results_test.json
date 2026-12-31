@@ -5115,6 +5115,7 @@
   },
   "more_steps": {
    "steps_of_the_iteration_in_all": 5000,
+   "long_directions_are_those_above": 16.0,
    "small_step": [
     {
      "group": "small step, more steps",
@@ -5216,6 +5217,35 @@
        6.303630908144178
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1570,
+       "steps_of_training_that_followed": 2429,
+       "norm": 19.097030321635565,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9539682826156546,
+       "loss_on_the_evaluation_observations_after": 1.5542923532309956
+      },
+      {
+       "step": 1606,
+       "steps_of_training_that_followed": 2393,
+       "norm": 20.46408204725325,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9386413500373736,
+       "loss_on_the_evaluation_observations_after": 1.6937217422075466
+      },
+      {
+       "step": 3056,
+       "steps_of_training_that_followed": 943,
+       "norm": 19.948841421319816,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.825918278406703,
+       "loss_on_the_evaluation_observations_after": 1.3741573823323892
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5318,6 +5348,44 @@
        11.180843715517454
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 710,
+       "steps_of_training_that_followed": 3289,
+       "norm": 18.2687310316976,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.293198141690654,
+       "loss_on_the_evaluation_observations_after": 2.0653931618477115
+      },
+      {
+       "step": 1116,
+       "steps_of_training_that_followed": 2883,
+       "norm": 29.719317427336758,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0555674904783614,
+       "loss_on_the_evaluation_observations_after": 2.8618467217029204
+      },
+      {
+       "step": 2570,
+       "steps_of_training_that_followed": 1429,
+       "norm": 16.500398330227682,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9218850127111685,
+       "loss_on_the_evaluation_observations_after": 1.4081291671176186
+      },
+      {
+       "step": 2607,
+       "steps_of_training_that_followed": 1392,
+       "norm": 25.77322283661588,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8086585332030914,
+       "loss_on_the_evaluation_observations_after": 1.6240927020233036
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5420,6 +5488,35 @@
        11.480426271337917
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1953,
+       "steps_of_training_that_followed": 2046,
+       "norm": 29.091923928944905,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8717984324582511,
+       "loss_on_the_evaluation_observations_after": 1.9438712520446395
+      },
+      {
+       "step": 2024,
+       "steps_of_training_that_followed": 1975,
+       "norm": 22.496859061697236,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9410249005176523,
+       "loss_on_the_evaluation_observations_after": 1.4273060875588568
+      },
+      {
+       "step": 2659,
+       "steps_of_training_that_followed": 1340,
+       "norm": 24.77744150963538,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9967874616438942,
+       "loss_on_the_evaluation_observations_after": 1.2342755836794277
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5522,6 +5619,26 @@
        15.61262125315456
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1206,
+       "steps_of_training_that_followed": 2793,
+       "norm": 17.007818808581536,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0855790002757302,
+       "loss_on_the_evaluation_observations_after": 1.7308874750921812
+      },
+      {
+       "step": 2385,
+       "steps_of_training_that_followed": 1614,
+       "norm": 18.29346048823242,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8524860768234002,
+       "loss_on_the_evaluation_observations_after": 1.251953318408928
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5624,6 +5741,62 @@
        12.211287053499143
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 699,
+       "steps_of_training_that_followed": 3300,
+       "norm": 16.42512523876211,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.298595982306528,
+       "loss_on_the_evaluation_observations_after": 1.8723279559357833
+      },
+      {
+       "step": 1117,
+       "steps_of_training_that_followed": 2882,
+       "norm": 19.769609934761,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.071567611819944,
+       "loss_on_the_evaluation_observations_after": 2.0506866939853383
+      },
+      {
+       "step": 1238,
+       "steps_of_training_that_followed": 2761,
+       "norm": 16.347600629970664,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0163095702775267,
+       "loss_on_the_evaluation_observations_after": 1.5246661657126896
+      },
+      {
+       "step": 2467,
+       "steps_of_training_that_followed": 1532,
+       "norm": 16.739470701013037,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8294024737581269,
+       "loss_on_the_evaluation_observations_after": 1.1615008720970375
+      },
+      {
+       "step": 3123,
+       "steps_of_training_that_followed": 876,
+       "norm": 20.004984620281576,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8094950920747408,
+       "loss_on_the_evaluation_observations_after": 1.155836280471451
+      },
+      {
+       "step": 3766,
+       "steps_of_training_that_followed": 233,
+       "norm": 26.955619397392972,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8291054371078427,
+       "loss_on_the_evaluation_observations_after": 1.434955064605541
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5726,6 +5899,71 @@
        6.249366715366215
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1477,
+       "steps_of_training_that_followed": 2522,
+       "norm": 26.06744370421794,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9361545832677436,
+       "loss_on_the_evaluation_observations_after": 1.820782020240395
+      },
+      {
+       "step": 1989,
+       "steps_of_training_that_followed": 2010,
+       "norm": 48.170852484676296,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9121823265175419,
+       "loss_on_the_evaluation_observations_after": 2.8101576474815673
+      },
+      {
+       "step": 3197,
+       "steps_of_training_that_followed": 802,
+       "norm": 16.40191747735826,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8028485632049872,
+       "loss_on_the_evaluation_observations_after": 1.1469242732747666
+      },
+      {
+       "step": 3477,
+       "steps_of_training_that_followed": 522,
+       "norm": 20.696989684852607,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7805949416214827,
+       "loss_on_the_evaluation_observations_after": 1.2968314352775672
+      },
+      {
+       "step": 3482,
+       "steps_of_training_that_followed": 517,
+       "norm": 57.33322972371104,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0409931792059077,
+       "loss_on_the_evaluation_observations_after": 2.097891626022289
+      },
+      {
+       "step": 3533,
+       "steps_of_training_that_followed": 466,
+       "norm": 18.57796252370351,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.028057629662724,
+       "loss_on_the_evaluation_observations_after": 1.344095329710947
+      },
+      {
+       "step": 3611,
+       "steps_of_training_that_followed": 388,
+       "norm": 34.787711699428996,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9368379665067057,
+       "loss_on_the_evaluation_observations_after": 1.6919364967055075
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5828,6 +6066,35 @@
        8.626899283866548
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1018,
+       "steps_of_training_that_followed": 2981,
+       "norm": 27.71078038570501,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0667110782125357,
+       "loss_on_the_evaluation_observations_after": 2.5870943263951394
+      },
+      {
+       "step": 1490,
+       "steps_of_training_that_followed": 2509,
+       "norm": 21.281132677973364,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9533561078880818,
+       "loss_on_the_evaluation_observations_after": 1.6793642166219434
+      },
+      {
+       "step": 2339,
+       "steps_of_training_that_followed": 1660,
+       "norm": 16.76400920253747,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9321819425273065,
+       "loss_on_the_evaluation_observations_after": 1.2079588834440915
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -5930,6 +6197,44 @@
        12.082924638902043
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 2108,
+       "steps_of_training_that_followed": 1891,
+       "norm": 22.322038084813467,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.008909900608798,
+       "loss_on_the_evaluation_observations_after": 1.679089604420079
+      },
+      {
+       "step": 2469,
+       "steps_of_training_that_followed": 1530,
+       "norm": 39.71002465099441,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8327133434272627,
+       "loss_on_the_evaluation_observations_after": 2.0707980120059677
+      },
+      {
+       "step": 3492,
+       "steps_of_training_that_followed": 507,
+       "norm": 24.54618826360998,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7872627557513909,
+       "loss_on_the_evaluation_observations_after": 1.5575419015682206
+      },
+      {
+       "step": 3780,
+       "steps_of_training_that_followed": 219,
+       "norm": 21.832741563192098,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.79665692505993,
+       "loss_on_the_evaluation_observations_after": 1.1259017657488055
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6032,6 +6337,62 @@
        17.295679995678192
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1310,
+       "steps_of_training_that_followed": 2689,
+       "norm": 37.4088173501117,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9190533894768746,
+       "loss_on_the_evaluation_observations_after": 2.3489048222100593
+      },
+      {
+       "step": 1334,
+       "steps_of_training_that_followed": 2665,
+       "norm": 21.607866601944938,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.1808672133599134,
+       "loss_on_the_evaluation_observations_after": 1.855171882597781
+      },
+      {
+       "step": 2219,
+       "steps_of_training_that_followed": 1780,
+       "norm": 16.54021676227956,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8787515424216881,
+       "loss_on_the_evaluation_observations_after": 1.225323407253608
+      },
+      {
+       "step": 3048,
+       "steps_of_training_that_followed": 951,
+       "norm": 19.468260734075766,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8006874941436546,
+       "loss_on_the_evaluation_observations_after": 1.394340290404927
+      },
+      {
+       "step": 3551,
+       "steps_of_training_that_followed": 448,
+       "norm": 20.0917349157911,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7792438328449335,
+       "loss_on_the_evaluation_observations_after": 1.3228698505448606
+      },
+      {
+       "step": 3801,
+       "steps_of_training_that_followed": 198,
+       "norm": 17.295679995678192,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7689905964326456,
+       "loss_on_the_evaluation_observations_after": 1.0678170933655244
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6134,6 +6495,44 @@
        7.050578916622744
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1666,
+       "steps_of_training_that_followed": 2333,
+       "norm": 20.001389517285624,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9163568104874401,
+       "loss_on_the_evaluation_observations_after": 1.4743582682548966
+      },
+      {
+       "step": 1934,
+       "steps_of_training_that_followed": 2065,
+       "norm": 32.27570776121522,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.193960530362213,
+       "loss_on_the_evaluation_observations_after": 2.3304176825187426
+      },
+      {
+       "step": 2722,
+       "steps_of_training_that_followed": 1277,
+       "norm": 18.731169541644405,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8216198026985804,
+       "loss_on_the_evaluation_observations_after": 1.293202608255514
+      },
+      {
+       "step": 2780,
+       "steps_of_training_that_followed": 1219,
+       "norm": 23.14537253916335,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8744548438402291,
+       "loss_on_the_evaluation_observations_after": 1.4596887420323366
+      }
+     ],
      "steps_between_records": 200
     }
    ],
@@ -6237,6 +6636,35 @@
        6.303630908144178
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1570,
+       "steps_of_training_that_followed": 2429,
+       "norm": 19.097030321635565,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9539682826156546,
+       "loss_on_the_evaluation_observations_after": 1.5542923532309956
+      },
+      {
+       "step": 1606,
+       "steps_of_training_that_followed": 2393,
+       "norm": 20.46408204725325,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9386413500373736,
+       "loss_on_the_evaluation_observations_after": 1.6937217422075466
+      },
+      {
+       "step": 3056,
+       "steps_of_training_that_followed": 943,
+       "norm": 19.948841421319816,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.825918278406703,
+       "loss_on_the_evaluation_observations_after": 1.3741573823323892
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6338,6 +6766,44 @@
        11.180843715517454
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 710,
+       "steps_of_training_that_followed": 3289,
+       "norm": 18.2687310316976,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.293198141690654,
+       "loss_on_the_evaluation_observations_after": 2.0653931618477115
+      },
+      {
+       "step": 1116,
+       "steps_of_training_that_followed": 2883,
+       "norm": 29.719317427336758,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0555674904783614,
+       "loss_on_the_evaluation_observations_after": 2.8618467217029204
+      },
+      {
+       "step": 2570,
+       "steps_of_training_that_followed": 1429,
+       "norm": 16.500398330227682,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9218850127111685,
+       "loss_on_the_evaluation_observations_after": 1.4081291671176186
+      },
+      {
+       "step": 2607,
+       "steps_of_training_that_followed": 1392,
+       "norm": 25.77322283661588,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8086585332030914,
+       "loss_on_the_evaluation_observations_after": 1.6240927020233036
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6439,6 +6905,35 @@
        11.480426271337917
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1953,
+       "steps_of_training_that_followed": 2046,
+       "norm": 29.091923928944905,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8717984324582511,
+       "loss_on_the_evaluation_observations_after": 1.9438712520446395
+      },
+      {
+       "step": 2024,
+       "steps_of_training_that_followed": 1975,
+       "norm": 22.496859061697236,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9410249005176523,
+       "loss_on_the_evaluation_observations_after": 1.4273060875588568
+      },
+      {
+       "step": 2659,
+       "steps_of_training_that_followed": 1340,
+       "norm": 24.77744150963538,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9967874616438942,
+       "loss_on_the_evaluation_observations_after": 1.2342755836794277
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6540,6 +7035,26 @@
        15.61262125315456
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1206,
+       "steps_of_training_that_followed": 2793,
+       "norm": 17.007818808581536,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0855790002757302,
+       "loss_on_the_evaluation_observations_after": 1.7308874750921812
+      },
+      {
+       "step": 2385,
+       "steps_of_training_that_followed": 1614,
+       "norm": 18.29346048823242,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8524860768234002,
+       "loss_on_the_evaluation_observations_after": 1.251953318408928
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6641,6 +7156,62 @@
        12.211287053499143
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 699,
+       "steps_of_training_that_followed": 3300,
+       "norm": 16.42512523876211,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.298595982306528,
+       "loss_on_the_evaluation_observations_after": 1.8723279559357833
+      },
+      {
+       "step": 1117,
+       "steps_of_training_that_followed": 2882,
+       "norm": 19.769609934761,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.071567611819944,
+       "loss_on_the_evaluation_observations_after": 2.0506866939853383
+      },
+      {
+       "step": 1238,
+       "steps_of_training_that_followed": 2761,
+       "norm": 16.347600629970664,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0163095702775267,
+       "loss_on_the_evaluation_observations_after": 1.5246661657126896
+      },
+      {
+       "step": 2467,
+       "steps_of_training_that_followed": 1532,
+       "norm": 16.739470701013037,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8294024737581269,
+       "loss_on_the_evaluation_observations_after": 1.1615008720970375
+      },
+      {
+       "step": 3123,
+       "steps_of_training_that_followed": 876,
+       "norm": 20.004984620281576,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8094950920747408,
+       "loss_on_the_evaluation_observations_after": 1.155836280471451
+      },
+      {
+       "step": 3766,
+       "steps_of_training_that_followed": 233,
+       "norm": 26.955619397392972,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8291054371078427,
+       "loss_on_the_evaluation_observations_after": 1.434955064605541
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6742,6 +7313,71 @@
        6.249366715366215
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1477,
+       "steps_of_training_that_followed": 2522,
+       "norm": 26.06744370421794,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9361545832677436,
+       "loss_on_the_evaluation_observations_after": 1.820782020240395
+      },
+      {
+       "step": 1989,
+       "steps_of_training_that_followed": 2010,
+       "norm": 48.170852484676296,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9121823265175419,
+       "loss_on_the_evaluation_observations_after": 2.8101576474815673
+      },
+      {
+       "step": 3197,
+       "steps_of_training_that_followed": 802,
+       "norm": 16.40191747735826,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8028485632049872,
+       "loss_on_the_evaluation_observations_after": 1.1469242732747666
+      },
+      {
+       "step": 3477,
+       "steps_of_training_that_followed": 522,
+       "norm": 20.696989684852607,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7805949416214827,
+       "loss_on_the_evaluation_observations_after": 1.2968314352775672
+      },
+      {
+       "step": 3482,
+       "steps_of_training_that_followed": 517,
+       "norm": 57.33322972371104,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0409931792059077,
+       "loss_on_the_evaluation_observations_after": 2.097891626022289
+      },
+      {
+       "step": 3533,
+       "steps_of_training_that_followed": 466,
+       "norm": 18.57796252370351,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.028057629662724,
+       "loss_on_the_evaluation_observations_after": 1.344095329710947
+      },
+      {
+       "step": 3611,
+       "steps_of_training_that_followed": 388,
+       "norm": 34.787711699428996,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9368379665067057,
+       "loss_on_the_evaluation_observations_after": 1.6919364967055075
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6843,6 +7479,35 @@
        8.626899283866548
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1018,
+       "steps_of_training_that_followed": 2981,
+       "norm": 27.71078038570501,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0667110782125357,
+       "loss_on_the_evaluation_observations_after": 2.5870943263951394
+      },
+      {
+       "step": 1490,
+       "steps_of_training_that_followed": 2509,
+       "norm": 21.281132677973364,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9533561078880818,
+       "loss_on_the_evaluation_observations_after": 1.6793642166219434
+      },
+      {
+       "step": 2339,
+       "steps_of_training_that_followed": 1660,
+       "norm": 16.76400920253747,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9321819425273065,
+       "loss_on_the_evaluation_observations_after": 1.2079588834440915
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -6944,6 +7609,44 @@
        12.082924638902043
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 2108,
+       "steps_of_training_that_followed": 1891,
+       "norm": 22.322038084813467,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.008909900608798,
+       "loss_on_the_evaluation_observations_after": 1.679089604420079
+      },
+      {
+       "step": 2469,
+       "steps_of_training_that_followed": 1530,
+       "norm": 39.71002465099441,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8327133434272627,
+       "loss_on_the_evaluation_observations_after": 2.0707980120059677
+      },
+      {
+       "step": 3492,
+       "steps_of_training_that_followed": 507,
+       "norm": 24.54618826360998,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7872627557513909,
+       "loss_on_the_evaluation_observations_after": 1.5575419015682206
+      },
+      {
+       "step": 3780,
+       "steps_of_training_that_followed": 219,
+       "norm": 21.832741563192098,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.79665692505993,
+       "loss_on_the_evaluation_observations_after": 1.1259017657488055
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -7045,6 +7748,62 @@
        17.295679995678192
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1310,
+       "steps_of_training_that_followed": 2689,
+       "norm": 37.4088173501117,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9190533894768746,
+       "loss_on_the_evaluation_observations_after": 2.3489048222100593
+      },
+      {
+       "step": 1334,
+       "steps_of_training_that_followed": 2665,
+       "norm": 21.607866601944938,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.1808672133599134,
+       "loss_on_the_evaluation_observations_after": 1.855171882597781
+      },
+      {
+       "step": 2219,
+       "steps_of_training_that_followed": 1780,
+       "norm": 16.54021676227956,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8787515424216881,
+       "loss_on_the_evaluation_observations_after": 1.225323407253608
+      },
+      {
+       "step": 3048,
+       "steps_of_training_that_followed": 951,
+       "norm": 19.468260734075766,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8006874941436546,
+       "loss_on_the_evaluation_observations_after": 1.394340290404927
+      },
+      {
+       "step": 3551,
+       "steps_of_training_that_followed": 448,
+       "norm": 20.0917349157911,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7792438328449335,
+       "loss_on_the_evaluation_observations_after": 1.3228698505448606
+      },
+      {
+       "step": 3801,
+       "steps_of_training_that_followed": 198,
+       "norm": 17.295679995678192,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7689905964326456,
+       "loss_on_the_evaluation_observations_after": 1.0678170933655244
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -7146,6 +7905,44 @@
        7.050578916622744
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1666,
+       "steps_of_training_that_followed": 2333,
+       "norm": 20.001389517285624,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9163568104874401,
+       "loss_on_the_evaluation_observations_after": 1.4743582682548966
+      },
+      {
+       "step": 1934,
+       "steps_of_training_that_followed": 2065,
+       "norm": 32.27570776121522,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.193960530362213,
+       "loss_on_the_evaluation_observations_after": 2.3304176825187426
+      },
+      {
+       "step": 2722,
+       "steps_of_training_that_followed": 1277,
+       "norm": 18.731169541644405,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8216198026985804,
+       "loss_on_the_evaluation_observations_after": 1.293202608255514
+      },
+      {
+       "step": 2780,
+       "steps_of_training_that_followed": 1219,
+       "norm": 23.14537253916335,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8744548438402291,
+       "loss_on_the_evaluation_observations_after": 1.4596887420323366
+      }
+     ],
      "steps_between_records": 200
     }
    ]
@@ -9248,6 +10045,26 @@
        10.358039812082719
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1897,
+       "steps_of_training_that_followed": 2102,
+       "norm": 32.02498446904658,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8808194302298171,
+       "loss_on_the_evaluation_observations_after": 1.897620038792694
+      },
+      {
+       "step": 2549,
+       "steps_of_training_that_followed": 1450,
+       "norm": 19.382768384355934,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9054277883184081,
+       "loss_on_the_evaluation_observations_after": 1.3638273286312788
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9350,6 +10167,44 @@
        6.143436154040692
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 951,
+       "steps_of_training_that_followed": 3048,
+       "norm": 19.768792576140857,
+       "every_solution_found": false,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.1235861396176308,
+       "loss_on_the_evaluation_observations_after": 1.9466588271214178
+      },
+      {
+       "step": 2113,
+       "steps_of_training_that_followed": 1886,
+       "norm": 20.71500886190824,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9154954588360402,
+       "loss_on_the_evaluation_observations_after": 1.3237705276944598
+      },
+      {
+       "step": 3178,
+       "steps_of_training_that_followed": 821,
+       "norm": 25.323478937262657,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8133602407787033,
+       "loss_on_the_evaluation_observations_after": 1.2981442839519879
+      },
+      {
+       "step": 3762,
+       "steps_of_training_that_followed": 237,
+       "norm": 17.760061860947413,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8049373065040724,
+       "loss_on_the_evaluation_observations_after": 1.080108476922978
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9452,6 +10307,62 @@
        9.66872456945649
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1517,
+       "steps_of_training_that_followed": 2482,
+       "norm": 16.382650753615593,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9902083259993264,
+       "loss_on_the_evaluation_observations_after": 1.359108122869511
+      },
+      {
+       "step": 1724,
+       "steps_of_training_that_followed": 2275,
+       "norm": 19.92507252142863,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8771038373570903,
+       "loss_on_the_evaluation_observations_after": 1.4342315019736231
+      },
+      {
+       "step": 2156,
+       "steps_of_training_that_followed": 1843,
+       "norm": 21.872321167121502,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.845483305527201,
+       "loss_on_the_evaluation_observations_after": 1.5616271496072933
+      },
+      {
+       "step": 2572,
+       "steps_of_training_that_followed": 1427,
+       "norm": 16.30180092048065,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8545338715634836,
+       "loss_on_the_evaluation_observations_after": 1.1943804760456926
+      },
+      {
+       "step": 3315,
+       "steps_of_training_that_followed": 684,
+       "norm": 17.149496267764626,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8240822492926578,
+       "loss_on_the_evaluation_observations_after": 1.238871410684817
+      },
+      {
+       "step": 3626,
+       "steps_of_training_that_followed": 373,
+       "norm": 19.117578452489557,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7865918407382919,
+       "loss_on_the_evaluation_observations_after": 1.1117053564648645
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9554,6 +10465,62 @@
        34.97660179499006
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 752,
+       "steps_of_training_that_followed": 3247,
+       "norm": 17.437807221380407,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.2882716687008826,
+       "loss_on_the_evaluation_observations_after": 2.2854695697344463
+      },
+      {
+       "step": 1020,
+       "steps_of_training_that_followed": 2979,
+       "norm": 20.38073591055542,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.1817435424315648,
+       "loss_on_the_evaluation_observations_after": 1.845780216439865
+      },
+      {
+       "step": 1219,
+       "steps_of_training_that_followed": 2780,
+       "norm": 17.310673297255253,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0786850531603926,
+       "loss_on_the_evaluation_observations_after": 1.8510833317493116
+      },
+      {
+       "step": 1772,
+       "steps_of_training_that_followed": 2227,
+       "norm": 24.35753318215977,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9098474135916528,
+       "loss_on_the_evaluation_observations_after": 1.7322775028026154
+      },
+      {
+       "step": 2330,
+       "steps_of_training_that_followed": 1669,
+       "norm": 22.070713772197962,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8477259968340909,
+       "loss_on_the_evaluation_observations_after": 1.5842209851722182
+      },
+      {
+       "step": 3985,
+       "steps_of_training_that_followed": 14,
+       "norm": 34.97660179499006,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7928938979262188,
+       "loss_on_the_evaluation_observations_after": 1.6587675187740252
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9656,6 +10623,44 @@
        7.7120733694108905
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 768,
+       "steps_of_training_that_followed": 3231,
+       "norm": 23.51107666724143,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.209772863615721,
+       "loss_on_the_evaluation_observations_after": 2.395586235171532
+      },
+      {
+       "step": 1130,
+       "steps_of_training_that_followed": 2869,
+       "norm": 27.941711580305864,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0840228289638174,
+       "loss_on_the_evaluation_observations_after": 2.5000013756503843
+      },
+      {
+       "step": 3317,
+       "steps_of_training_that_followed": 682,
+       "norm": 19.01949316378349,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.842538384711998,
+       "loss_on_the_evaluation_observations_after": 1.1494753983616235
+      },
+      {
+       "step": 3570,
+       "steps_of_training_that_followed": 429,
+       "norm": 16.450588559540147,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8260737121894292,
+       "loss_on_the_evaluation_observations_after": 1.1421729023033143
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9758,6 +10763,35 @@
        8.137959613843034
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1125,
+       "steps_of_training_that_followed": 2874,
+       "norm": 16.497179233434444,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.1080391217136323,
+       "loss_on_the_evaluation_observations_after": 1.511651823863592
+      },
+      {
+       "step": 1714,
+       "steps_of_training_that_followed": 2285,
+       "norm": 17.256392882712763,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9535499315467258,
+       "loss_on_the_evaluation_observations_after": 1.2979826330557005
+      },
+      {
+       "step": 3331,
+       "steps_of_training_that_followed": 668,
+       "norm": 19.89220430275986,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.802699360192973,
+       "loss_on_the_evaluation_observations_after": 1.4668983942486187
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9860,6 +10894,17 @@
        6.034052620664616
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 1936,
+       "steps_of_training_that_followed": 2063,
+       "norm": 59.52775841195664,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9232556084166917,
+       "loss_on_the_evaluation_observations_after": 3.713927771421482
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -9962,6 +11007,71 @@
        8.304172470492794
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 633,
+       "steps_of_training_that_followed": 3366,
+       "norm": 28.742816880175067,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.3747954260299382,
+       "loss_on_the_evaluation_observations_after": 3.1504467526996853
+      },
+      {
+       "step": 1270,
+       "steps_of_training_that_followed": 2729,
+       "norm": 43.35459866213174,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9579100735534634,
+       "loss_on_the_evaluation_observations_after": 2.4905779717176793
+      },
+      {
+       "step": 1485,
+       "steps_of_training_that_followed": 2514,
+       "norm": 16.96434192212328,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9367610409435608,
+       "loss_on_the_evaluation_observations_after": 1.4174505323360092
+      },
+      {
+       "step": 1523,
+       "steps_of_training_that_followed": 2476,
+       "norm": 17.751285832650282,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9327625215547148,
+       "loss_on_the_evaluation_observations_after": 1.3472367550098894
+      },
+      {
+       "step": 1778,
+       "steps_of_training_that_followed": 2221,
+       "norm": 30.78890187301129,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.9438368787764677,
+       "loss_on_the_evaluation_observations_after": 1.8145001387908966
+      },
+      {
+       "step": 2261,
+       "steps_of_training_that_followed": 1738,
+       "norm": 21.601516975972782,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8931537330602927,
+       "loss_on_the_evaluation_observations_after": 1.6937301784374246
+      },
+      {
+       "step": 2473,
+       "steps_of_training_that_followed": 1526,
+       "norm": 28.614707753580756,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8118356548490617,
+       "loss_on_the_evaluation_observations_after": 1.7369157689051973
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -10064,6 +11174,53 @@
        38.78376787918384
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 999,
+       "steps_of_training_that_followed": 3000,
+       "norm": 17.521801521468866,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0546252832575362,
+       "loss_on_the_evaluation_observations_after": 1.7710817005708768
+      },
+      {
+       "step": 1352,
+       "steps_of_training_that_followed": 2647,
+       "norm": 27.671052616135604,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0365910339957276,
+       "loss_on_the_evaluation_observations_after": 2.049778535742943
+      },
+      {
+       "step": 2129,
+       "steps_of_training_that_followed": 1870,
+       "norm": 28.65101536418754,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8371946910723105,
+       "loss_on_the_evaluation_observations_after": 1.6568857823649454
+      },
+      {
+       "step": 2720,
+       "steps_of_training_that_followed": 1279,
+       "norm": 22.779690158809224,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.850967561774606,
+       "loss_on_the_evaluation_observations_after": 1.4473076979692816
+      },
+      {
+       "step": 3941,
+       "steps_of_training_that_followed": 58,
+       "norm": 38.78376787918384,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8115410309184741,
+       "loss_on_the_evaluation_observations_after": 1.7458500524791782
+      }
+     ],
      "steps_between_records": 200
     },
     {
@@ -10166,6 +11323,53 @@
        19.848276574342847
       ]
      },
+     "long_directions_over_the_splits": [
+      {
+       "step": 714,
+       "steps_of_training_that_followed": 3285,
+       "norm": 19.416208235758674,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.2996116266671773,
+       "loss_on_the_evaluation_observations_after": 2.2413216278009935
+      },
+      {
+       "step": 1107,
+       "steps_of_training_that_followed": 2892,
+       "norm": 35.437601624027046,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 1.0185431650571335,
+       "loss_on_the_evaluation_observations_after": 2.8725672291783804
+      },
+      {
+       "step": 2686,
+       "steps_of_training_that_followed": 1313,
+       "norm": 18.918345024550707,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.8324586022366958,
+       "loss_on_the_evaluation_observations_after": 1.384245687590421
+      },
+      {
+       "step": 3676,
+       "steps_of_training_that_followed": 323,
+       "norm": 36.25951365825485,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.813134523982826,
+       "loss_on_the_evaluation_observations_after": 1.9764170824635228
+      },
+      {
+       "step": 3906,
+       "steps_of_training_that_followed": 93,
+       "norm": 19.848276574342847,
+       "every_solution_found": true,
+       "every_solution_found_within_the_cap": false,
+       "loss_on_the_evaluation_observations_before": 0.7698489865878402,
+       "loss_on_the_evaluation_observations_after": 1.2033098194056513
+      }
+     ],
      "steps_between_records": 200
     }
    ]

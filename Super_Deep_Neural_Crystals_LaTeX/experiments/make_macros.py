@@ -748,16 +748,56 @@ assert (mbad[0]["largest_direction_over_the_splits"] == mbad[0]["largest_directi
 put("TestNewMoreBadGrad", f(mbad[0]["largest_direction_over_the_splits"], 1))
 los, gmx = records(mbad[0])
 assert gmx[-1] == mbad[0]["largest_direction_over_the_splits"] and los[-1] > 1.1 * los[-2]
-put("TestNewMoreBadBefore", f(los[-2], 2)); put("TestNewMoreBadAfter", f(los[-1], 2))
-# a gradient of this length does not set every run back: another of the nine had a longer one within its last steps,
-# at a step at which every solution was found, and ended ahead of its partner
+put("TestNewMoreBadAfter", f(los[-1], 2))                                         # the last record: at the end of training
+# the steps along long directions in the runs with the longer iteration: for every direction above JUMP exp_test.py
+# keeps the loss on the evaluation observations (those of the records) before and after the step
+JUMP = c["more_steps"]["long_directions_are_those_above"]
+assert JUMP == int(JUMP)
+put("TestJump", int(JUMP))
+LB, LA = "loss_on_the_evaluation_observations_before", "loss_on_the_evaluation_observations_after"
+
+
+def long_steps(p):
+    js = p["long_directions_over_the_splits"]
+    assert js and all(j["norm"] > JUMP for j in js)
+    assert max(j["norm"] for j in js) == p["largest_direction_over_the_splits"]   # the longest direction of the run is among them
+    assert all(0 <= j["steps_of_training_that_followed"] == c["small_step"]["steps"] - 1 - j["step"] for j in js)
+    return js
+
+
+every = [j for p in MS + NM for j in long_steps(p)]
+rise = [j[LA] / j[LB] for j in every]
+assert min(rise) > 1.2                                                            # "at every one of them this loss rose"
+put("TestJumpSteps", len(every)); put("TestJumpRiseLo", down(min(rise), 1)); put("TestJumpRiseHi", up(max(rise), 1))
+# JUMP is more than any direction of the twenty runs as first computed, and of the twenty runs with the omission, had at
+# a step at which every solution was found within the first steps of the iteration
+assert max(p["largest_direction_where_every_solution_was_found_over_the_splits"] for p in small + NP + FS + NF) < JUMP
+# at each of these steps the batch held an observation whose solution was found only after the first steps of the
+# iteration, or was not found
+assert not any(j["every_solution_found_within_the_cap"] for j in every)           # "Each of them had in its batch ..."
+assert sum(not j["every_solution_found"] for j in every) <= 1                     # at all others every solution was found then
+# the run that ended behind its partner: its longest direction is a gradient, and few steps of training followed it
+jb = max(long_steps(mbad[0]), key=lambda j: j["norm"])
+assert jb["norm"] == mbad[0]["largest_direction_over_the_splits"] and jb["every_solution_found"]
+assert jb["steps_of_training_that_followed"] < last and jb[LA] > 1.5 * jb[LB]
+put("TestNewMoreBadLeft", jb["steps_of_training_that_followed"])
+put("TestNewMoreBadJumpBefore", f(jb[LB], 2)); put("TestNewMoreBadJumpAfter", f(jb[LA], 2))
+assert los[-1] > 1.1 * jb[LB] and float(f(los[-1], 2)) < float(f(jb[LA], 2))     # at the end between the two
+# another of the nine met a longer gradient within its last steps, with more steps left, and ended ahead of its partner
 mlate = max(mgood, key=lambda q: q["largest_direction_in_the_last_steps_over_the_splits"])
 assert (mlate["largest_direction_in_the_last_steps_over_the_splits"] == mlate["largest_direction_over_the_splits"]
         == mlate["largest_direction_where_every_solution_was_found_over_the_splits"])
-assert float(f(mlate["largest_direction_over_the_splits"], 1)) > float(f(mbad[0]["largest_direction_over_the_splits"], 1)) and mlate["statistic"] > Z99
+jl = max(long_steps(mlate), key=lambda j: j["norm"])
+assert jl["norm"] == mlate["largest_direction_over_the_splits"] and jl["every_solution_found"]
+assert jb["steps_of_training_that_followed"] < jl["steps_of_training_that_followed"] < last
+assert jl[LA] > 1.5 * jl[LB] and mlate["statistic"] > Z99
+assert float(f(mlate["largest_direction_over_the_splits"], 1)) > float(f(mbad[0]["largest_direction_over_the_splits"], 1))
 put("TestNewMoreLateGrad", f(mlate["largest_direction_over_the_splits"], 1)); put("TestNewMoreLateCrit", f(mlate["crit_over_the_splits"], 2))
+put("TestNewMoreLateLeft", jl["steps_of_training_that_followed"])
+put("TestNewMoreLateJumpBefore", f(jl[LB], 2)); put("TestNewMoreLateJumpAfter", f(jl[LA], 2))
 # the counts over the twenty runs of each kind: "sixteen", "nineteen", "all twenty"; "four", "one", "none"
 assert len(good) + len(ngood) == 16 and len(bad) + len(nbad) == 4
+assert len(small + NP) - 1 == 19 and len(good) - 1 == 6 and small[0] in good and len(NP) == 10   # "nineteen further", "six" of the first nine
 assert sum(p["statistic"] > Z99 for p in MS) + len(mgood) == 19 and len(mbad) == 1
 assert sum(p["statistic"] > Z99 for p in FS + NF) == 20
 # no direction with the omission is as long as the longest of any run with the longer iteration

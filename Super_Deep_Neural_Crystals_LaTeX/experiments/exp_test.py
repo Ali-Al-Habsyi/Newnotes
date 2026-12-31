@@ -43,7 +43,11 @@ D3  The crystals of exp_learning.py: for every bound and every seed of the sweep
     loss on the evaluation observations and the largest norm of a direction since the record before are kept for
     every record of the run. For the runs with more steps, the keys that speak of solutions that were not found
     and of the steps at which every solution was found refer to the 5000 steps; the solutions that were not found
-    within the first 500 steps are counted under keys of their own ("within_the_cap").
+    within the first 500 steps are counted under keys of their own ("within_the_cap"). For these runs the loss on
+    the evaluation observations is also computed before and after every step whose direction has a norm above 16,
+    which is more than any direction of the runs as first computed had at a step at which every solution was found
+    ("long_directions": the step, the steps of training that followed it, the norm, the two losses, and whether
+    every solution of the batch was found, within the 5000 steps and within the first 500).
 
 Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 14 minutes on 4 cores)
 """
@@ -61,6 +65,7 @@ import exp_learning as L
 RES = {}
 Z95 = 1.6448536269514722            # the point that a standard normal variable exceeds with probability 0.05
 MORE = 5000                         # D3, "more steps": the steps of Fixed-point iteration for an observation in all
+JUMP = 16.0                         # D3, "more steps": the loss is kept before and after a step with a longer direction
 
 
 def stat(delta):
@@ -281,6 +286,13 @@ def train(a):
         out.update(share_of_solutions_not_found_within_the_cap=float(np.nanmean(tr['train_nonconv_cap_mean'])),
                    share_of_solutions_not_found_within_the_cap_in_the_last_steps=float(tr['train_nonconv_cap_mean'][-1]),
                    steps_of_the_iteration_in_all=int(a['more']))
+    if 'jumps' in r:                                    # the runs with the key jump: the steps along long directions
+        out.update(long_directions=[dict(step=int(j['step']), steps_of_training_that_followed=int(a['T'] - 1 - j['step']),
+                                         norm=float(j['norm']), every_solution_found=bool(j['found']),
+                                         every_solution_found_within_the_cap=bool(j['found_within_cap']),
+                                         loss_on_the_evaluation_observations_before=float(j['loss_before']),
+                                         loss_on_the_evaluation_observations_after=float(j['loss_after']))
+                                    for j in r['jumps']])
     return out
 
 
@@ -333,7 +345,7 @@ def d3_trained_crystals():
         jobs.append(dict(rule='exact', found_only=False, group='small step', **small))     # the same run as without the key
         jobs.append(dict(rule='tf', group='small step', **small))
         jobs.append(dict(rule='exact', found_only=True, group='small step, found only', **small))
-        jobs.append(dict(rule='exact', found_only=True, more=MORE, group=ms, **small))
+        jobs.append(dict(rule='exact', found_only=True, more=MORE, jump=JUMP, group=ms, **small))
         if seed not in cfg['sweep_seeds']:                              # further runs under the bound best_tf
             jobs.append(dict(rule='tf', seed=seed, kappa=best_tf, T=cfg['T_sweep'], rec=cfg['rec_sweep'], group='further'))
     for seed in new_seeds:
@@ -341,7 +353,7 @@ def d3_trained_crystals():
         jobs.append(dict(rule='exact', found_only=False, group='small step', **small))
         jobs.append(dict(rule='tf', group='small step', **small))
         jobs.append(dict(rule='exact', found_only=True, group='small step, found only', **small))
-        jobs.append(dict(rule='exact', found_only=True, more=MORE, group=ms, **small))
+        jobs.append(dict(rule='exact', found_only=True, more=MORE, jump=JUMP, group=ms, **small))
     loose = [k for k in cfg['sweep_kappas'] if k is None or k >= 4]     # the bounds under which solutions were not found
     for kap in loose:
         for seed in cfg['sweep_seeds']:
@@ -380,7 +392,7 @@ def d3_trained_crystals():
         for k in ('largest_direction_where_every_solution_was_found', 'share_of_solutions_not_found_in_training',
                   'share_of_solutions_not_found_in_the_last_steps', 'last_steps', 'observations_in_training',
                   'share_of_solutions_not_found_within_the_cap', 'share_of_solutions_not_found_within_the_cap_in_the_last_steps',
-                  'steps_of_the_iteration_in_all', 'records'):
+                  'steps_of_the_iteration_in_all', 'records', 'long_directions'):
             if k in second:
                 plain = k in ('last_steps', 'observations_in_training', 'steps_of_the_iteration_in_all')
                 out[k + ('' if plain else '_over_the_splits')] = second[k]
@@ -413,7 +425,8 @@ def d3_trained_crystals():
     small_pairs = lambda group, seeds: [dict(group=group, kappa=None, seed=seed,
                                              **pair(ev[('small step', None, seed, 'tf')], ev[(group, None, seed, 'exact')]))
                                         for seed in seeds]
-    more = dict(steps_of_the_iteration_in_all=MORE, small_step=small_pairs(ms, small_seeds),
+    more = dict(steps_of_the_iteration_in_all=MORE, long_directions_are_those_above=JUMP,
+                small_step=small_pairs(ms, small_seeds),
                 best_against_best=[dict(kappa_without=best_tf, seed=seed, **pair(under_best(seed), ev[(ms, None, seed, 'exact')]))
                                    for seed in small_seeds])
     # ten further seeds, run after the two changes had been chosen: the three kinds of runs over the splits
