@@ -39,8 +39,11 @@ D3  The crystals of exp_learning.py: for every bound and every seed of the sweep
     5000 steps, and with only the observations left out whose solution is not found then either ("more steps").
     Both changes were chosen after the runs of the first ten seeds had been examined; the three kinds of runs over
     the splits and training without interdependency are therefore run with the small step for ten further seeds.
-    For the runs with the small step the loss on the evaluation observations and the largest norm of a direction
-    are kept for every record of the run.
+    For the runs over the splits with the small step, and for the runs of the sweep that are made once more, the
+    loss on the evaluation observations and the largest norm of a direction since the record before are kept for
+    every record of the run. For the runs with more steps, the keys that speak of solutions that were not found
+    and of the steps at which every solution was found refer to the 5000 steps; the solutions that were not found
+    within the first 500 steps are counted under keys of their own ("within_the_cap").
 
 Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 14 minutes on 4 cores)
 """
@@ -272,7 +275,8 @@ def train(a):
                    last_steps=rec, observations_in_training=int(a['T'] * L.CFG['batch']),
                    # record k is taken before step k * rec; the largest norm is over the steps since the record before
                    records=dict(step=[int(t) for t in tr['t']], loss_on_the_evaluation_observations=tr['L_mask'],
-                                largest_direction_since_the_record_before=tr['train_gnorm_max']))
+                                largest_direction_since_the_record_before=[None if v != v else v          # none before the first
+                                                                           for v in tr['train_gnorm_max']]))
     if 'train_nonconv_cap_mean' in tr:                  # the runs with the key more: not found within the first 500 steps
         out.update(share_of_solutions_not_found_within_the_cap=float(np.nanmean(tr['train_nonconv_cap_mean'])),
                    share_of_solutions_not_found_within_the_cap_in_the_last_steps=float(tr['train_nonconv_cap_mean'][-1]),

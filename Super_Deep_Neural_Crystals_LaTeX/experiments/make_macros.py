@@ -665,7 +665,9 @@ assert all(p["steps_between_records"] == last for p in small + FS + MS + NP + NF
 def records(p):
     r = p["records_over_the_splits"]
     assert r["step"] == list(range(0, c["small_step"]["steps"] + 1, last))
-    return r["loss_on_the_evaluation_observations"], r["largest_direction_since_the_record_before"]
+    g = r["largest_direction_since_the_record_before"]
+    assert g[0] is None and all(v is not None for v in g[1:])        # the first record has no steps before it
+    return r["loss_on_the_evaluation_observations"], [np.nan] + g[1:]
 
 
 # the run of the seven with the longest direction: the loss at the record after it, at the record before, and the first
@@ -747,6 +749,13 @@ put("TestNewMoreBadGrad", f(mbad[0]["largest_direction_over_the_splits"], 1))
 los, gmx = records(mbad[0])
 assert gmx[-1] == mbad[0]["largest_direction_over_the_splits"] and los[-1] > 1.1 * los[-2]
 put("TestNewMoreBadBefore", f(los[-2], 2)); put("TestNewMoreBadAfter", f(los[-1], 2))
+# a gradient of this length does not set every run back: another of the nine had a longer one within its last steps,
+# at a step at which every solution was found, and ended ahead of its partner
+mlate = max(mgood, key=lambda q: q["largest_direction_in_the_last_steps_over_the_splits"])
+assert (mlate["largest_direction_in_the_last_steps_over_the_splits"] == mlate["largest_direction_over_the_splits"]
+        == mlate["largest_direction_where_every_solution_was_found_over_the_splits"])
+assert float(f(mlate["largest_direction_over_the_splits"], 1)) > float(f(mbad[0]["largest_direction_over_the_splits"], 1)) and mlate["statistic"] > Z99
+put("TestNewMoreLateGrad", f(mlate["largest_direction_over_the_splits"], 1)); put("TestNewMoreLateCrit", f(mlate["crit_over_the_splits"], 2))
 # the counts over the twenty runs of each kind: "sixteen", "nineteen", "all twenty"; "four", "one", "none"
 assert len(good) + len(ngood) == 16 and len(bad) + len(nbad) == 4
 assert sum(p["statistic"] > Z99 for p in MS) + len(mgood) == 19 and len(mbad) == 1
