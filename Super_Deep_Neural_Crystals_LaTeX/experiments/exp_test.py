@@ -29,13 +29,20 @@ D3  The crystals of exp_learning.py: for every bound and every seed of the sweep
     Ordinary NN-training under the bound of its best mean criterion is run for the same ten seeds, and compared
     with training over the splits without a bound with the small step.
     The direction of a step over the splits is computed from the state that Fixed-point iteration ends at. Where
-    the iteration has not found the solution within its 500 steps, that state is no solution and the direction is
-    no gradient. For every run the largest norm of a direction during training is kept, for the runs with the
-    small step also the largest norm over the steps at which every solution was found, and these runs, and the
+    the iteration has not found the solution within its 500 steps, that state is no solution, and the direction is
+    the gradient only as far as the state is close to one. For every run the largest norm of a direction during
+    training is kept, for the runs over the splits with the small step and for the runs that are made once more
+    also the largest norm over the steps at which every solution was found. The runs with the small step, and the
     runs of the sweep under the bounds 4 and 8 and without a bound, are made once more with the observations whose
-    solution was not found left out of the direction ("found only").
+    solution was not found left out of the direction ("found only"). The runs with the small step are made a third
+    time with the iteration continued, for the observations whose solution was not found within 500 steps, up to
+    5000 steps, and with only the observations left out whose solution is not found then either ("more steps").
+    Both changes were chosen after the runs of the first ten seeds had been examined; the three kinds of runs over
+    the splits and training without interdependency are therefore run with the small step for ten further seeds.
+    For the runs with the small step the loss on the evaluation observations and the largest norm of a direction
+    are kept for every record of the run.
 
-Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 8 minutes on 4 cores)
+Usage:  python3 exp_test.py      (writes results_test.json next to this file; about 14 minutes on 4 cores)
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
@@ -50,6 +57,7 @@ import exp_learning as L
 
 RES = {}
 Z95 = 1.6448536269514722            # the point that a standard normal variable exceeds with probability 0.05
+MORE = 5000                         # D3, "more steps": the steps of Fixed-point iteration for an observation in all
 
 
 def stat(delta):
@@ -251,16 +259,24 @@ def d2_square():
 def train(a):
     r = L.task_train(a)
     tr = r['traj']
+    rec = int(a.get('rec', L.CFG['rec']))                               # the steps between two records
     out = dict(a=a, status=r['status'], crit=(r['final']['crit'] if r['final'] else None), theta=r['theta'],
                largest_direction=float(np.nanmax(tr['train_gnorm_max'])),
                largest_direction_in_the_last_steps=float(tr['train_gnorm_max'][-1]),
-               norm_of_the_parameters=float(tr['theta_norm'][-1]))
+               norm_of_the_parameters=float(tr['theta_norm'][-1]), steps_between_records=rec)
     if 'train_gnorm_found_max' in tr:                   # the runs over the splits with the key found_only
-        assert a['T'] % a.get('rec', L.CFG['rec']) == 0                 # the records cover equally many steps
+        assert a['T'] % rec == 0                                        # the records cover equally many steps
         out.update(largest_direction_where_every_solution_was_found=float(np.nanmax(tr['train_gnorm_found_max'])),
                    share_of_solutions_not_found_in_training=float(np.nanmean(tr['train_nonconv_mean'])),
                    share_of_solutions_not_found_in_the_last_steps=float(tr['train_nonconv_mean'][-1]),
-                   last_steps=int(a.get('rec', L.CFG['rec'])), observations_in_training=int(a['T'] * L.CFG['batch']))
+                   last_steps=rec, observations_in_training=int(a['T'] * L.CFG['batch']),
+                   # record k is taken before step k * rec; the largest norm is over the steps since the record before
+                   records=dict(step=[int(t) for t in tr['t']], loss_on_the_evaluation_observations=tr['L_mask'],
+                                largest_direction_since_the_record_before=tr['train_gnorm_max']))
+    if 'train_nonconv_cap_mean' in tr:                  # the runs with the key more: not found within the first 500 steps
+        out.update(share_of_solutions_not_found_within_the_cap=float(np.nanmean(tr['train_nonconv_cap_mean'])),
+                   share_of_solutions_not_found_within_the_cap_in_the_last_steps=float(tr['train_nonconv_cap_mean'][-1]),
+                   steps_of_the_iteration_in_all=int(a['more']))
     return out
 
 
@@ -298,6 +314,8 @@ def d3_trained_crystals():
     name_c, tau_c, eta_c = cfg['B2'][2]                                 # "(c) B1 init, 10x smaller step"
     small_seeds = list(range(10))                                       # the seeds of the sweep come first
     assert small_seeds[:len(cfg['sweep_seeds'])] == cfg['sweep_seeds']
+    new_seeds = list(range(10, 20))                                     # run after the two changes had been chosen
+    ms = 'small step, more steps'
     # the bound under which ordinary NN-training has its best criterion in the mean over the seeds of the sweep
     best_tf = min(cfg['sweep_kappas'], key=lambda k: np.mean([stored[(k, 'tf', s)] for s in cfg['sweep_seeds']]))
     assert best_tf is not None
@@ -311,8 +329,15 @@ def d3_trained_crystals():
         jobs.append(dict(rule='exact', found_only=False, group='small step', **small))     # the same run as without the key
         jobs.append(dict(rule='tf', group='small step', **small))
         jobs.append(dict(rule='exact', found_only=True, group='small step, found only', **small))
+        jobs.append(dict(rule='exact', found_only=True, more=MORE, group=ms, **small))
         if seed not in cfg['sweep_seeds']:                              # further runs under the bound best_tf
             jobs.append(dict(rule='tf', seed=seed, kappa=best_tf, T=cfg['T_sweep'], rec=cfg['rec_sweep'], group='further'))
+    for seed in new_seeds:
+        small = dict(seed=seed, kappa=None, tau=tau_c, eta0=eta_c, T=cfg['T_B2'])
+        jobs.append(dict(rule='exact', found_only=False, group='small step', **small))
+        jobs.append(dict(rule='tf', group='small step', **small))
+        jobs.append(dict(rule='exact', found_only=True, group='small step, found only', **small))
+        jobs.append(dict(rule='exact', found_only=True, more=MORE, group=ms, **small))
     loose = [k for k in cfg['sweep_kappas'] if k is None or k >= 4]     # the bounds under which solutions were not found
     for kap in loose:
         for seed in cfg['sweep_seeds']:
@@ -349,9 +374,13 @@ def d3_trained_crystals():
                    crit_train_without=first['crit_train'], crit_train_over_the_splits=second['crit_train'],
                    largest_direction_in_the_last_steps_over_the_splits=second['largest_direction_in_the_last_steps'])
         for k in ('largest_direction_where_every_solution_was_found', 'share_of_solutions_not_found_in_training',
-                  'share_of_solutions_not_found_in_the_last_steps', 'last_steps', 'observations_in_training'):
+                  'share_of_solutions_not_found_in_the_last_steps', 'last_steps', 'observations_in_training',
+                  'share_of_solutions_not_found_within_the_cap', 'share_of_solutions_not_found_within_the_cap_in_the_last_steps',
+                  'steps_of_the_iteration_in_all', 'records'):
             if k in second:
-                out[k + ('' if k in ('last_steps', 'observations_in_training') else '_over_the_splits')] = second[k]
+                plain = k in ('last_steps', 'observations_in_training', 'steps_of_the_iteration_in_all')
+                out[k + ('' if plain else '_over_the_splits')] = second[k]
+        out['steps_between_records'] = second['steps_between_records']
         return out
     pairs = []
     for group, kaps, seeds in (('sweep', cfg['sweep_kappas'], cfg['sweep_seeds']), ('small step', [None], small_seeds)):
@@ -376,12 +405,23 @@ def d3_trained_crystals():
                  sweep=[dict(group='sweep, found only', kappa=kap, seed=seed,
                              **pair(ev[('sweep', kap, seed, 'tf')], ev[('sweep, found only', kap, seed, 'exact')]))
                         for kap in loose for seed in cfg['sweep_seeds']])
+    # the runs with the small step a third time: more steps of the iteration for the observations not found within 500
+    small_pairs = lambda group, seeds: [dict(group=group, kappa=None, seed=seed,
+                                             **pair(ev[('small step', None, seed, 'tf')], ev[(group, None, seed, 'exact')]))
+                                        for seed in seeds]
+    more = dict(steps_of_the_iteration_in_all=MORE, small_step=small_pairs(ms, small_seeds),
+                best_against_best=[dict(kappa_without=best_tf, seed=seed, **pair(under_best(seed), ev[(ms, None, seed, 'exact')]))
+                                   for seed in small_seeds])
+    # ten further seeds, run after the two changes had been chosen: the three kinds of runs over the splits
+    new = dict(seeds=new_seeds, pairs=small_pairs('small step', new_seeds), found_only=small_pairs(fo, new_seeds),
+               more_steps=small_pairs(ms, new_seeds))
     RES['D3'] = dict(m=int(Xte.shape[0]), splits=int(len(cr.subsets)), steps=cfg['T_sweep'], bounds=cfg['sweep_kappas'],
                      seeds=cfg['sweep_seeds'], seeds_of_the_small_step=small_seeds,
                      small_step=dict(name=name_c, tau=tau_c, eta0=eta_c, steps=cfg['T_B2']),
                      eta0_of_the_sweep=cfg['eta0'], reproduction_of_the_sweep=worst_reproduction, pairs=pairs,
                      best_against_best=best, training_observations_of_crit_train=int(Xtr1.shape[0]),
-                     solutions_found_only=found)
+                     solutions_found_only=found, more_steps=more, new_seeds=new,
+                     evaluation_observations=int(L.EVAL['X'].shape[0]))
 
 
 if __name__ == '__main__':

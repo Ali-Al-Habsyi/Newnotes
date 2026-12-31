@@ -554,10 +554,11 @@ assert sum(p["largest_direction_over_the_splits"] > 1000 for p in bad) == 2
 put("TestSmallNormFarA", f(far[0], 1)); put("TestSmallNormFarB", f(far[1], 1))
 put("TestSmallNormLo", down(min(near), 1)); put("TestSmallNormHi", up(max(near), 1))
 put("TestSmallNc", up(100 * nonconv(small), 1)); put("TestSmallUpdate", sci_up(update(small)))
-# the length of the longest step does not tell the seven from the three: one of the three has a shorter one than one of
-# the seven, and that run met a long step within its last steps
+# the largest norm of a direction does not tell the seven from the three: one of the seven has a longer direction than
+# TestSmallGradBadA, the largest of one of the three, and that run of the three met a long direction within its last steps
 late = [p for p in bad if p["largest_direction_over_the_splits"] < max(q["largest_direction_over_the_splits"] for q in good)]
 assert len(late) == 1 and late[0]["largest_direction_over_the_splits"] == gb[0]
+assert gb[0] <= float(f(gb[0], 1)) < max(q["largest_direction_over_the_splits"] for q in good) < 1000
 last_good = max(p["largest_direction_in_the_last_steps_over_the_splits"] for p in good)
 put("TestSmallGradLate", f(late[0]["largest_direction_in_the_last_steps_over_the_splits"], 1))
 put("TestSmallGradLateGood", up(last_good, 1))
@@ -604,14 +605,22 @@ mean_tf = dict((k, np.mean([p["crit_without"] for p in P if p["group"] == "sweep
 assert min(mean_tf, key=mean_tf.get) == 4.0 and all(b["kappa_without"] == 4.0 for b in BB + FB)           # "the bound 4"
 assert [b["crit_without"] for b in BB[:3]] == [p["crit_without"] for p in P if p["group"] == "sweep" and p["kappa"] == 4.0]
 put("TestFourLo", down(min(b["crit_without"] for b in BB), 2)); put("TestFourHi", up(max(b["crit_without"] for b in BB), 2))
-# every crystal of the document that was trained without interdependency: the runs of the table, the ten with the small
-# step, the seven further ones under the bound 4, and the three runs of 12000 steps under the bound 0.9
+# every crystal of the document that was trained without interdependency: the runs of the table, the twenty with the
+# small step, the seven further ones under the bound 4, and the three runs of 12000 steps under the bound 0.9
+NEW = c["new_seeds"]
+NP, NF, NM = NEW["pairs"], NEW["found_only"], NEW["more_steps"]
+MS, MB = c["more_steps"]["small_step"], c["more_steps"]["best_against_best"]
+assert NEW["seeds"] == list(range(10, 20)) == [p["seed"] for p in NP] == [p["seed"] for p in NF] == [p["seed"] for p in NM]
+assert [p["seed"] for p in MS] == list(range(10)) == [p["seed"] for p in MB]
+assert all(a["crit_without"] == b["crit_without"] == d["crit_without"] for a, b, d in zip(NP, NF, NM))    # the same partners
+assert all(a["crit_without"] == b["crit_without"] for a, b in zip(MS, small)) and all(a["crit_without"] == b["crit_without"] for a, b in zip(MB, BB))
 b_one_tf = [r["final"]["crit"] for r in L["B1"]["runs"] if r["rule"] == "tf"]
-every_tf = [p["crit_without"] for p in P] + [b["crit_without"] for b in BB[3:]] + b_one_tf
-assert len(b_one_tf) == 3 and len(every_tf) == 35
+every_tf = [p["crit_without"] for p in P] + [b["crit_without"] for b in BB[3:]] + b_one_tf + [p["crit_without"] for p in NP]
+assert len(b_one_tf) == 3 and len(every_tf) == 45
 put("TestWithoutRuns", len(every_tf))
 assert max(p["crit_over_the_splits"] for p in good) < min(every_tf)               # each of the seven is ahead of every one
-assert sum(p["crit_over_the_splits"] < min(every_tf) for p in FS) == 9            # "nine of the ten"
+ahead = lambda ps: sum(p["crit_over_the_splits"] < min(every_tf) for p in ps)
+assert ahead(FS) == 9
 bgood = [b for b in BB if b["seed"] in [p["seed"] for p in good]]
 bbad = [b for b in BB if b["seed"] in [p["seed"] for p in bad]]
 assert len(bgood) == 7 and all(b["statistic"] > Z99 for b in bgood) and all(b["statistic"] < -Z99 for b in bbad)
@@ -648,13 +657,137 @@ back = [q for p in loose if p["statistic"] < 0 for q in FW if q["kappa"] == p["k
 assert len(back) == 3 and sum(q["kappa"] == 8.0 for q in back) == 2 and sum(q["kappa"] is None for q in back) == 1
 assert all(q["crit_over_the_splits"] < float(up(max(p["crit_over_the_splits"] for p in loose if p["statistic"] > 0), 2)) for q in back)
 # with one split drawn for every test observation
-allp = P + BB + FS + FB + FW
+# ------------------------------------------------------------------ the records of two runs with the small step
+put("TestEvalObs", c["evaluation_observations"])
+assert all(p["steps_between_records"] == last for p in small + FS + MS + NP + NF + NM)       # a record every TestSmallLast steps
+
+
+def records(p):
+    r = p["records_over_the_splits"]
+    assert r["step"] == list(range(0, c["small_step"]["steps"] + 1, last))
+    return r["loss_on_the_evaluation_observations"], r["largest_direction_since_the_record_before"]
+
+
+# the run of the seven with the longest direction: the loss at the record after it, at the record before, and the first
+# later record at which the loss is below the one before
+g7 = max(good, key=lambda q: q["largest_direction_over_the_splits"])
+los, gmx = records(g7)
+k = int(np.nanargmax(gmx))
+assert gmx[k] == g7["largest_direction_over_the_splits"] and 1 < k < len(los) - 1
+assert los[k] > 1.5 * los[k - 1]
+kb = next(j for j in range(k + 1, len(los)) if los[j] < los[k - 1])
+put("TestSmallGoodBefore", f(los[k - 1], 2)); put("TestSmallGoodAfter", f(los[k], 2))
+put("TestSmallGoodBack", f(los[kb], 2)); put("TestSmallGoodBackSteps", (kb - k) * last)
+# the run of the three with the long direction within its last steps
+los, gmx = records(late[0])
+assert gmx[-1] == late[0]["largest_direction_in_the_last_steps_over_the_splits"] and los[-1] > 1.3 * los[-2]
+put("TestSmallLateBefore", f(los[-2], 2)); put("TestSmallLateAfter", f(los[-1], 2))
+
+# ------------------------------------------------------------------ more steps of the iteration (the first ten seeds)
+put("TestMoreSteps", c["more_steps"]["steps_of_the_iteration_in_all"])
+assert all(p["steps_of_the_iteration_in_all"] == c["more_steps"]["steps_of_the_iteration_in_all"] > cfg["cap"] for p in MS + NM)
+
+
+def within_cap(p):
+    """the observations of the training of a run whose solution was not found within the first steps of the iteration"""
+    a = p["share_of_solutions_not_found_within_the_cap_over_the_splits"] * obs
+    assert abs(a - round(a)) < 1e-6
+    return int(round(a))
+
+
+put("TestMoreCapLo", min(within_cap(p) for p in MS)); put("TestMoreCapHi", max(within_cap(p) for p in MS))
+put("TestMoreLeftLo", min(unfound(p) for p in MS)); put("TestMoreLeftHi", max(unfound(p) for p in MS))
+assert all(0 < unfound(p) < 0.1 * within_cap(p) for p in MS + NM)                 # "most", "those few"
+# the longest direction of each run is at a step at which every solution was found, and it is longer than any direction
+# of the first ten runs over the steps at which every solution was found within the first steps
+assert all(p["largest_direction_over_the_splits"] == p["largest_direction_where_every_solution_was_found_over_the_splits"] for p in MS)
+put("TestMoreGradLo", down(min(p["largest_direction_over_the_splits"] for p in MS), 1))
+put("TestMoreGradHi", up(max(p["largest_direction_over_the_splits"] for p in MS), 1))
+assert float(down(min(p["largest_direction_over_the_splits"] for p in MS), 1)) > float(up(gfound, 1))
+assert all(p["statistic"] > Z99 for p in MS)                                      # "all ten", against the same ten partners
+put("TestMoreCritLo", down(min(p["crit_over_the_splits"] for p in MS), 2)); put("TestMoreCritHi", up(max(p["crit_over_the_splits"] for p in MS), 2))
+put("TestMoreLo", down(min(p["statistic"] for p in MS), 1)); put("TestMoreHi", up(max(p["statistic"] for p in MS), 1))
+# against the runs under the bound 4: nine of the ten, and the tenth
+mb = sorted(MB, key=lambda q: q["statistic"])
+assert 0 < mb[0]["statistic"] < Z95 and all(q["statistic"] > Z99 for q in mb[1:]) and len(mb) == 10
+put("TestMoreBestOdd", f(mb[0]["statistic"], 1))
+put("TestMoreBestLo", down(mb[1]["statistic"], 1)); put("TestMoreBestHi", up(mb[-1]["statistic"], 1))
+
+# ------------------------------------------------------------------ ten further seeds, run after the two changes were chosen
+put("TestNewCritTLo", down(min(p["crit_without"] for p in NP), 2)); put("TestNewCritTHi", up(max(p["crit_without"] for p in NP), 2))
+ngood = [p for p in NP if p["statistic"] > 0]
+nbad = [p for p in NP if p["statistic"] < 0]
+assert len(ngood) == 9 and len(nbad) == 1 and all(p["statistic"] > Z99 for p in ngood) and nbad[0]["statistic"] < -Z99      # "nine", "one"
+put("TestNewFirstCritLo", down(min(p["crit_over_the_splits"] for p in ngood), 2))
+put("TestNewFirstCritHi", up(max(p["crit_over_the_splits"] for p in ngood), 2))
+put("TestNewFirstBadCrit", f(nbad[0]["crit_over_the_splits"], 2)); put("TestNewFirstBad", neg(f(nbad[0]["statistic"], 1)))
+put("TestNewFirstBadGrad", f(nbad[0]["largest_direction_over_the_splits"], 1))
+put("TestNewFirstBadNorm", f(nbad[0]["norm_of_the_parameters_over_the_splits"], 1))
+assert nbad[0]["largest_direction_over_the_splits"] > 1000 > max(p["largest_direction_over_the_splits"] for p in ngood)
+assert nbad[0]["largest_direction_where_every_solution_was_found_over_the_splits"] < float(up(gfound, 1))  # that step had an observation not found
+assert nbad[0]["norm_of_the_parameters_over_the_splits"] > 20 > max(p["norm_of_the_parameters_over_the_splits"] for p in ngood + NF + NM + MS)
+assert float(up(max(p["crit_over_the_splits"] for p in ngood), 2)) < 1 < nbad[0]["crit_over_the_splits"]
+put("TestNewFirstLo", down(min(p["statistic"] for p in ngood), 1)); put("TestNewFirstHi", up(max(p["statistic"] for p in ngood), 1))
+assert all(p["statistic"] > Z99 for p in NF)                                      # with the omission: all ten
+put("TestNewFoundCritLo", down(min(p["crit_over_the_splits"] for p in NF), 2)); put("TestNewFoundCritHi", up(max(p["crit_over_the_splits"] for p in NF), 2))
+put("TestNewFoundGrad", up(max(p["largest_direction_over_the_splits"] for p in NF), 1))
+put("TestNewFoundLo", down(min(p["statistic"] for p in NF), 1)); put("TestNewFoundHi", up(max(p["statistic"] for p in NF), 1))
+mgood = [p for p in NM if p["statistic"] > 0]
+mbad = [p for p in NM if p["statistic"] < 0]
+assert len(mgood) == 9 and len(mbad) == 1 and all(p["statistic"] > Z99 for p in mgood) and mbad[0]["statistic"] < -Z99      # "nine", "one"
+put("TestNewMoreCritLo", down(min(p["crit_over_the_splits"] for p in mgood), 2))
+put("TestNewMoreCritHi", up(max(p["crit_over_the_splits"] for p in mgood), 2))
+put("TestNewMoreLo", down(min(p["statistic"] for p in mgood), 1)); put("TestNewMoreHi", up(max(p["statistic"] for p in mgood), 1))
+put("TestNewMoreBadCrit", f(mbad[0]["crit_over_the_splits"], 2)); put("TestNewMoreBad", neg(f(mbad[0]["statistic"], 1)))
+assert float(up(max(p["crit_over_the_splits"] for p in mgood), 2)) < float(f(mbad[0]["crit_over_the_splits"], 2))
+# in that run the longest direction is a gradient (every solution found) within the last steps
+assert (mbad[0]["largest_direction_over_the_splits"] == mbad[0]["largest_direction_in_the_last_steps_over_the_splits"]
+        == mbad[0]["largest_direction_where_every_solution_was_found_over_the_splits"])
+put("TestNewMoreBadGrad", f(mbad[0]["largest_direction_over_the_splits"], 1))
+los, gmx = records(mbad[0])
+assert gmx[-1] == mbad[0]["largest_direction_over_the_splits"] and los[-1] > 1.1 * los[-2]
+put("TestNewMoreBadBefore", f(los[-2], 2)); put("TestNewMoreBadAfter", f(los[-1], 2))
+# the counts over the twenty runs of each kind: "sixteen", "nineteen", "all twenty"; "four", "one", "none"
+assert len(good) + len(ngood) == 16 and len(bad) + len(nbad) == 4
+assert sum(p["statistic"] > Z99 for p in MS) + len(mgood) == 19 and len(mbad) == 1
+assert sum(p["statistic"] > Z99 for p in FS + NF) == 20
+# no direction with the omission is as long as the longest of any run with the longer iteration
+assert max(p["largest_direction_over_the_splits"] for p in FS + NF) < min(p["largest_direction_over_the_splits"] for p in MS + NM)
+# the crystals that are ahead of every crystal that was trained without interdependency
+put("TestAheadFirst", ahead(small) + ahead(NP)); put("TestAheadFound", ahead(FS) + ahead(NF)); put("TestAheadMore", ahead(MS) + ahead(NM))
+put("TestAheadAll", ahead(small) + ahead(NP) + ahead(FS) + ahead(NF) + ahead(MS) + ahead(NM))
+put("TestSmallAll", len(small + NP + FS + NF + MS + NM))
+assert len(small + NP) == len(FS + NF) == len(MS + NM) == 20 and ahead(small) == 7
+# the solutions for the test observations of the crystals of the third set and of the further seeds
+put("TestNewNc", up(100 * nonconv(MS + NP + NF + NM), 1)); put("TestNewUpdate", sci_up(update(MS + NP + NF + NM)))
+# the summary of exp_learning.py says of the run (c) that its longest direction is at a step with a solution not found
+assert small[0]["largest_direction_where_every_solution_was_found_over_the_splits"] < small[0]["largest_direction_over_the_splits"]
+assert abs(small[0]["largest_direction_over_the_splits"] - B2["(c)"]["train_gnorm_max"]) < 1e-9
+
+# ------------------------------------------------------------------ the runs of the table without a bound, before and after
+nb = [p for p in loose if p["kappa"] is None]                                     # with the direction as first computed
+assert [p["seed"] for p in nb] == [p["seed"] for p in wn] == [0, 1, 2]
+assert nb[0]["statistic"] > Z99 and nb[1]["statistic"] > Z99 and nb[2]["statistic"] < -Z99
+put("TestNoneFirstA", f(nb[0]["statistic"], 1)); put("TestNoneFirstB", f(nb[1]["statistic"], 1)); put("TestNoneFirstC", neg(f(nb[2]["statistic"], 1)))
+# "two of three pairs either way, and not in the same two"
+assert sum(p["statistic"] > Z99 for p in nb) == 2 == sum(p["statistic"] > Z99 for p in wn)
+assert [p["statistic"] > 0 for p in nb] != [p["statistic"] > 0 for p in wn]
+# the run that came back, and the run with the smallest criterion of the runs of the table over the splits
+assert nb[1]["crit_over_the_splits"] == min(p["crit_over_the_splits"] for p in P if p["group"] == "sweep")
+assert wn[1]["crit_over_the_splits"] > 1 > nb[1]["crit_over_the_splits"] and wn[2]["crit_over_the_splits"] < 1 < nb[2]["crit_over_the_splits"]
+put("TestNoneBestFirst", f(nb[1]["crit_over_the_splits"], 2)); put("TestNoneBestFound", f(wn[1]["crit_over_the_splits"], 2))
+put("TestNoneBackFirst", f(nb[2]["crit_over_the_splits"], 2)); put("TestNoneBackFound", f(wn[2]["crit_over_the_splits"], 2))
+put("TestFoundSweepGrad", up(max(p["largest_direction_over_the_splits"] for p in FW), 1))
+
+# ------------------------------------------------------------------ with one split drawn for every test observation
+allp = P + BB + FS + FB + FW + MS + MB + NP + NF + NM
 flip = [p for p in allp if (p["statistic"] > 0) != (p["statistic_one_split"] > 0)]
-assert len(flip) == 1 and flip[0] is wn[1]                                        # the one that changes its sign
-rest = [p for p in allp if p is not flip[0]]
+assert len(flip) == 2 and flip[0] is wn[1] and flip[1] is mb[0]                   # the two that change their sign
+rest = [p for p in allp if not any(p is q for q in flip)]
 assert all(abs(p["statistic_one_split"]) < abs(p["statistic"]) for p in rest)
 put("TestPairs", len(allp)); put("TestOneSame", len(rest))
-put("TestOneSmall", sum(abs(p["statistic_one_split"]) < Z95 for p in rest)); put("TestOneFlip", f(flip[0]["statistic_one_split"], 1))
+put("TestOneSmall", sum(abs(p["statistic_one_split"]) < Z95 for p in rest))
+put("TestOneFlip", f(flip[0]["statistic_one_split"], 1)); put("TestOneFlipB", neg(f(flip[1]["statistic_one_split"], 1)))
 
 names = [o.split("{")[1] for o in out]
 assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]

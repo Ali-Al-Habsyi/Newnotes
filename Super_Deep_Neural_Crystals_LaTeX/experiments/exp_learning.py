@@ -177,6 +177,23 @@ class Crystal:
         out, h = self.F(x, Wt, Mot, b)
         return x, out, h, dict(it=it, err=float(errs.max()), its=its, errs=errs)
 
+    def more_sweeps(self, x, data, obsD, Wt, Mot, b, tol, sweeps):
+        """the fixed-point iteration of `solve`, continued from the states x for at most `sweeps` further sweeps; a
+        sample stops when its sup-norm update is < tol.  Returns the states and the last update sizes."""
+        freeF = (~obsD).astype(float)
+        base = np.where(obsD, data, 0.0)
+        x, errs = x.copy(), np.full(x.shape[0], np.inf)
+        act = np.arange(x.shape[0])
+        for _ in range(sweeps):
+            out, _h = self.F(x[act], Wt, Mot, b)
+            xn = base[act] + freeF[act] * out
+            errs[act] = np.abs(xn - x[act]).max(1)
+            x[act] = xn
+            act = act[errs[act] >= tol]
+            if act.size == 0:
+                break
+        return x, errs
+
     def loss_du(self, out, data, freeD, freeN):
         """per-sample loss on the free nodes and its cotangent du = D_out^T dl/dx at the pre-activation u
         (continuous: (x - d)(1 - x^2); token: p - onehot), already restricted to the free coordinates."""
@@ -244,15 +261,25 @@ class Crystal:
         da = (nu @ Mo) * (1.0 - h * h)
         return [(da.T @ x) * S / B, gMo, da.sum(0) / B]
 
-    def exact_grad(self, theta, S, data, obsN, direct=False, tol=1e-10, cap=500, found_only=False):
+    def exact_grad(self, theta, S, data, obsN, direct=False, tol=1e-10, cap=500, found_only=False, more=0):
         """rule (i): masked equilibrium + adjoint gradient of the mean loss on the free nodes.  Where the fixed-point
         iteration has not found the solution of an observation within `cap` sweeps, the state is its last iterate, and
-        what the adjoint system gives there is not a gradient.  With found_only such observations are left out of the
-        direction: their part of the sum over the batch is zero."""
+        what the adjoint system gives there is the gradient only as far as that iterate is close to a solution.  With
+        more > cap such an observation is iterated further, up to `more` sweeps in all (info["errs_cap"] keeps the
+        update sizes after `cap` sweeps).  With found_only the observations whose solution is not found are left
+        out of the direction: their part of the sum over the batch is zero."""
         W, Mo, b = theta
         Weff = W * S
         obsD = np.repeat(obsN, self.d, axis=1)
-        x, out, h, info = self.solve(data, obsD, np.ascontiguousarray(Weff.T), np.ascontiguousarray(Mo.T), b, tol, cap)
+        Wt, Mot = np.ascontiguousarray(Weff.T), np.ascontiguousarray(Mo.T)
+        x, out, h, info = self.solve(data, obsD, Wt, Mot, b, tol, cap)
+        if more > cap:
+            info["errs_cap"] = info["errs"]
+            j = np.flatnonzero(info["errs"] >= tol)
+            if j.size:
+                info["errs"] = info["errs"].copy()
+                x[j], info["errs"][j] = self.more_sweeps(x[j], data[j], obsD[j], Wt, Mot, b, tol, more - cap)
+                out, h = self.F(x, Wt, Mot, b)
         freeD = (~obsD).astype(float)
         per, du = self.loss_du(out, data, freeD, (~obsN).astype(float))
         if found_only:
@@ -542,11 +569,14 @@ def diagnostics(cr, theta, ev, kappa, eta_ref=0.01, direct=False):
 
 
 def task_train(a):
-    """One SGD run.  a = dict(rule, seed, kappa[, eta0, T, tau, rec, found_only]).  kappa = None: no rescaling.
+    """One SGD run.  a = dict(rule, seed, kappa[, eta0, T, tau, rec, found_only, more]).  kappa = None: no rescaling.
     Without a certificate (kappa None or >= 1) the adjoint systems are solved directly instead of iteratively.  If
     a has the key found_only (rule "exact"), the trajectory also keeps the norm of the direction over the steps at
     which every solution of the batch was found, and with found_only = True the observations whose solution was not
-    found are left out of the direction."""
+    found are left out of the direction.  If a has the key more, an observation whose solution was not found within
+    the cap of sweeps is iterated up to `more` sweeps in all, and the trajectory also keeps the share of the
+    observations that were not found within the cap (train_nonconv_cap); train_nonconv is then the share that was
+    not found within `more` sweeps."""
     cfg, cr, ev = CFG, CR5, EVAL
     rule, seed, kappa = a["rule"], a["seed"], a["kappa"]
     eta0, T, tau, rec = a.get("eta0", cfg["eta0"]), a.get("T", cfg["T_B1"]), a.get("tau", cfg["tau"]), a.get("rec", cfg["rec"])
@@ -557,9 +587,11 @@ def task_train(a):
     S, Xtr, B = cr.S(), DATA["Xtr"], cfg["batch"]
     traj, prev = {}, [flat(theta)]
     win = dict(loss=[], sweeps=[], nonconv=[], gnorm=[])
-    found_only = a.get("found_only", False)
+    found_only, more = a.get("found_only", False), a.get("more", 0)
     if "found_only" in a:
         win["gnorm_found"] = []
+    if "more" in a:
+        win["nonconv_cap"] = []
     t_cpu, status = time.time(), "completed"
 
     def record(t):
@@ -581,8 +613,10 @@ def task_train(a):
             data = Xtr[rngb.integers(0, Xtr.shape[0], B)]
             obsN = cr.subsets[rngm.integers(0, len(cr.subsets), B)]      # drawn for every rule (aligned random streams)
             if rule == "exact":
-                per, g, info = cr.exact_grad(theta, S, data, obsN, direct=direct, found_only=found_only)
+                per, g, info = cr.exact_grad(theta, S, data, obsN, direct=direct, found_only=found_only, more=more)
                 win["sweeps"].append(info["it"]); win["nonconv"].append(float((info["errs"] >= cfg["tol"]).mean()))
+                if "nonconv_cap" in win:
+                    win["nonconv_cap"].append(float((info.get("errs_cap", info["errs"]) >= cfg["tol"]).mean()))
                 if "gnorm_found" in win and info["errs"].max() < cfg["tol"]:
                     win["gnorm_found"].append(float(np.linalg.norm(flat(g))))
             else:
@@ -1493,8 +1527,9 @@ def FINDINGS(R, f, g, avg):
       "(norm of theta %s -> %s, bound %s) into saturated units and then *stalls* there: loss %s (untrained: %s), rho(A_UU) up to %s on single samples, up to %s %% of the evaluation samples "
       "with rho >= 1, %s %% of the training samples not converged; no NaN. (c) With a 10x smaller step it survives and gives the best model of all experiments (test criterion %s, MSE %s / %s "
       "at k = 1 / 4, token accuracy %s ... %s for all k), although the iteration is only marginally contracting (rho up to %s, %s sweeps per minibatch on average, cap hit in %s %% of the windows). "
-      "The instability has a simple cause: the equilibrium depends on theta through (I - A_UU)^{-1}, so the gradient of a sample is amplified by about 1/(1 - rho); "
-      "minibatch gradient norms reach %s in (a) and %s in (c), against window means of about %s and %s (%s under the certificate in B1)."
+      "Where rho is close to 1 the factor (I - A_UU)^{-1} is large, and where the forward iteration hits the cap the direction is computed from a state that is no equilibrium "
+      "and need not be a gradient; the norm of the minibatch direction reaches %s in (a) and %s in (c), against window means of about %s and %s (%s under the certificate in B1). "
+      "In (c) the maximum is at such a step: over the steps at which every solution was found the largest norm is smaller (exp_test.py, D3)."
       % (f(ca["L_mask_min"], 2), f(max(ca["L_mask_traj"][1:]), 2), f(ca["train_sweeps_mean_overall"], 0), cfg["cap"], f(100 * ca["train_nonconv_mean_overall"], 2), f(ca["test_crit"]),
          f(min(sel(None, "exact", "test_crit"))), f(max(sel(None, "exact", "test_crit"))), f(cb["theta_norm_first"], 0), f(cb["theta_norm_final"], 0), g(cb["bound_final"], 2), f(cb["L_mask_final"], 1),
          f(cert[UN]["complete_graph"]["crit"], 1), f(cb["rho_max_traj_max"], 2), f(100 * cb["rho_frac_ge1_max"], 1), f(100 * cb["train_nonconv_mean_overall"], 1), f(cc["test_crit"]),
