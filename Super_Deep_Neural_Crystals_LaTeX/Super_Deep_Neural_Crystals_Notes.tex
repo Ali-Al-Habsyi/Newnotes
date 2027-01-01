@@ -19,10 +19,10 @@
 %     comment.
 %   * Paragraphs that start with \textbf{Answer.} and the sections after
 %     the notes (from THE FORM OF SOLUTION on) answer the open questions.
-%   * This file holds the first two of four batches of notebook pages
-%     (pages 1 to 39). Pages 1 to 20 are covered by the typed text; no
-%     typed text covers pages 21 to 39, which are set from the notebook.
-%     The later batches are to be added after them.
+%   * This file holds the first three of four batches of notebook pages
+%     (pages 1 to 59). Pages 1 to 20 are covered by the typed text; no
+%     typed text covers pages 21 to 59, which are set from the notebook.
+%     The last batch is to be added after them.
 %  Compile with:  pdflatex (twice).  The picture of Figure 1,
 %  star_system_attention.jpg, has to be in the same folder.
 %  The numbers of the section EXPERIMENTS are the macros \exp... below;
@@ -141,6 +141,15 @@
   \draw (0.60,1.1) -- (1.40,0); \draw (0.33,0.6) -- (0.77,0);}}
 \newcommand{\symfan}{\symglyph{\draw (1.1,2.2) -- (1.1,0.9); \draw (0.1,0) -- (1.1,0.9) -- (2.1,0); \draw (1.1,0.9) -- (1.1,0);}}
 \newcommand{\symnest}{\symglyph{\draw (0,0) -- (1.2,2.2); \draw (0.98,1.8) -- (2.3,0); \draw (0.72,0) -- (1.12,0.8) -- (1.52,0);}}
+% The signs of pp. 44 and 45: \symfanfour, a stem that divides into four branches; \symnestmirror, the mirror
+% image of \symnest.
+\newcommand{\symfanfour}{\symglyph{\draw (1.3,2.2) -- (1.3,1.1); \draw (0,0) -- (1.3,1.1) -- (2.6,0); \draw (0.85,0) -- (1.3,1.1) -- (1.75,0);}}
+\newcommand{\symnestmirror}{\symglyph{\draw (2.3,0) -- (1.1,2.2); \draw (1.32,1.8) -- (0,0); \draw (1.58,0) -- (1.18,0.8) -- (0.78,0);}}
+% The row of eleven asterisks with which the notebook divides its side-notes (pp. 43, 45 and 52).
+\newcommand{\asterisks}{\par\medskip\noindent\hfil$\ast\quad\ast\quad\ast\quad\ast\quad\ast\quad\ast\quad\ast\quad\ast\quad\ast\quad\ast\quad\ast$\hfil\par\medskip}
+% A numbered placeholder for the argument of an activation, as the notebook writes it on pp. 46 and 50: a number
+% that stands on three dots.
+\newcommand{\pl}[1]{\overset{#1}{\cdots}}
 
 % ---------------------------------------------------------------- numbers of the experiments
 % To renew them:  cd experiments; python3 exp_structure.py; python3 exp_learning.py; python3 exp_two_node.py;
@@ -1817,6 +1826,625 @@ Note that full interdependency provides a way to train the parameters. But ordin
 % CORRECTED: the notebook opens the quotation mark before "optimal degree of concatenation" and does not close it.
 
 \answer The notebook does not define $\sigma_{\alpha,\beta}$. Our reading is the activation that departs from the assumed equality in the one way that treats all parts alike: each part $\mathbf{z}_i$ is replaced by $\alpha\,\mathbf{z}_i + \beta\,\bar{\mathbf{z}}$, with $\bar{\mathbf{z}}$ the mean of the $n$ parts, before $\sigma$ acts (Definition~\ref{def:sigmaab}). For $\beta = 0$ this is concatenation, with the slope $\alpha$ of the first attempt, and for $\alpha = 0$ it is addition with normalization; the pair is the degree of concatenation, and both numbers are parameters that Stochastic Gradient Descent learns with the others, since $\sigma_{\alpha,\beta}$ is a parameter matrix followed by $\sigma$. The optimum is not at $\beta = 0$ in general, because $\beta \neq 0$ is what allows data-nodes to act together (Proposition~\ref{prop:universal}); the gain that the two numbers add to a tree is at most the factor $|\alpha| + |\beta|$ (Proposition~\ref{prop:sigmaab}). The generalization replaces the two numbers by a matrix that mixes the parts, and, when this matrix may depend on the parts themselves, it is the attention of the LLM's: this is the essence of the $\oplus$-operator that the notes look for, and it is component 2 of the LOOM. Ordinary NN-training of (1) to (5), with the observations at the right-hand sides, is the direction $2\,\bb^\top\mathbf{r}$ of the section on Stochastic Gradient Descent; it is the third row of Table~\ref{tab:sweep}, and what it is a baseline for, and what it approximates, is said after Proposition~\ref{prop:linear}.
+
+% ====================================================================== NOTEBOOK pp. 40 to 59 (the third batch)
+% From here to the heading THE FORM OF SOLUTION OF ALL SUPER DEEP NEURAL CRYSTALS the text is that of the notebook
+% pages 40 to 59, which no typed text covers. The pages 40 to 43 continue the notes of p.39 without a heading; a
+% row of eleven asterisks closes them on p.43, and further rows of eleven asterisks divide the side-notes that
+% follow (pp. 45 and 52). Words that the notebook underlines are set in italics. Where the notebook strikes a
+% word out and writes another in its place, the word that stands is set, and the comment names the other.
+
+% ---------------------------------------------------------------------- notebook p.40
+% NOTEBOOK p.40: the first line of the page is indented a little. The notebook writes "Trans crystallization"
+% with a small gap. "LLM-embedding" is underlined. After "Tree-transformation" an s stands that may be in
+% brackets. The three signs after "can" are a script R, a script A and a heavily inked P before a script S; no
+% comma stands between R(a,s) and A(s). The words "-> offline." stand at the right below the end of their line.
+% The letter before "-learning" in the last of the three methods is small and not certain; it is set as x.
+% The last line of the page is written below the last ruled line.
+Transcrystallization through the (hyper)parametric (D)RL being resolution to the problem of long-term prediction and inference, through continuous updating of The Fixed Point.
+
+All are endogenous and exogenous, the data is gathered in a stratified manner, observational, not experimental.
+
+You should implement scenario-generation through predicted data and artificial data, e.g.
+
+You can, in fact, start C-Cycle-I Informatics using the most rudimentary technology.
+
+%%A:p40a%%
+
+Tree-transformation(s) are a form of \textit{LLM-embedding} in the OAGSI, and all their long-term interdependent derivatives can be calculated.
+
+In the Reinforcement Learner that Hyperparametrizes the OAGSI, or the SDNC, can $\mathcal{R}(a, s)$, $\mathcal{A}(s)$, $\mathbb{P}\,\mathcal{S}_{t+1}(s_t, a_t)$, be stochastic. Hyperparametrize this RL for the optimal degree of stochasticity. Q-learning can suffice to train. DQN-learning if the hyperparameter-space becomes very high. Policy-optimization can happen online, or offline: PPO $\to$ Online, Q-learning $\to$ Online, $x$-learning $\to$ offline. You need online learning, for the environment is difficult.
+% CORRECTED: the notebook has no sign between "or offline" and "PPO"; the colon is ours.
+
+%%A:p40b%%
+
+% ---------------------------------------------------------------------- notebook p.41
+% NOTEBOOK p.41: the second sign in curly brackets after "optimize" is a large rounded E, written like a large
+% epsilon. In the last paragraph "does" is written above the line, and "this gives" begins with a small letter
+% after the full stop. The last sign of the page is a small capital T.
+% CORRECTED: the notebook has "Just all the contemporary theory", without a verb; "use" is supplied. It has
+% "find way to optimize", without the article.
+There might be emergent capacities to the OAGSI.
+
+For a first implementation might you want to integrate Convolutional layers in your system of equations for the OAGSI.
+
+Used in LLM's are Transformers and Attention mechanisms, that can also be applied to the prediction of futures in your SDNC. This had been a put forward task set out by Google Brain, but an OAGSI does not yet exist. You can be the first to develop it.
+
+Just use all the contemporary theory of Neural Networks, including the theory of LLM's, and let the Hyperparametric (D)RL work!
+
+Problem: find a way to optimize $\{R_t\}$ and $\{\mathcal{E}\}$ for the optimization of $\pi$. This is optimization of the process of transcrystallization.
+
+Transcrystallization does not require the training of many distinct Neural Networks, but does require the continuous correction towards the appropriate Neural Network. This gives a new hyperparameter over which to optimize, namely $T$.
+
+%%A:p41%%
+
+% ---------------------------------------------------------------------- notebook p.42
+% NOTEBOOK p.42: the sign before "(NN)" is the sign "for all", and the set is a script S. In "the amount of
+% variables" the word "parameters" is struck out and "variables" follows it. The second formula is written
+% "n_2(p) ="; above its argument the notebook adds "d, p" with an arrow that points down at it, and p.43 writes
+% n_2(d, p), as here. The sentence runs on across the first formula.
+The hyperparametric Reinforcement Learning Agent is truly NEW. So do we have another problem: Parameter Optimization $\forall\, (\mathrm{NN}) \in \mathcal{S}$.
+
+{\emergencystretch=2em Under ordinary neural networks as dependency function, $p$ variables, non-branchment in tree, and variation over the amount of variables to affect any variable, we have
+\begin{equation*}
+n_1(p) = \Bigg(\sum_{0 \leq k \leq p-1} \binom{p-1}{k}\Bigg)^{p}, \qquad p \geq 2,
+\end{equation*}
+combinations, under the additional restriction of fixed neural networks other than the aforementioned degrees of freedom for variability. This is a lot.\par}
+
+The hyperparametric RL is truly NEW, as groundbreaking as the attention-mechanism in LLM's.
+
+Under additional NN-depth variability, we have
+\begin{equation*}
+n_2(d, p) = \Bigg(d \cdot \sum_{0 \leq k \leq p-1} \binom{p-1}{k}\Bigg)^{p}, \qquad p \geq 2,\ d \geq 1.
+\end{equation*}
+
+The final SDNC should consist of CNN's or attention network or a mix, and interdependent training, and Hyperparametric Deep Reinforcement Learner.
+
+We assume alike Neural networks not to differ much in Parameter Estimation. This is a fundamental assumption.
+
+%%A:p42%%
+
+% ---------------------------------------------------------------------- notebook p.43
+% NOTEBOOK p.43: a full stop stands after "Immense data", before the last "+". The row of eleven asterisks
+% closes the notes; the sentence after it has no full stop.
+Another problem: smooth transition between CNN's and the attention mechanism.
+
+You might utilize, also, linear regression + interdependent SGD + Hyperparametric RL + Immense data. + Higher-order linear-term inclusion (through Taylor's Theorem).
+
+The interdependence SGD + Hyperparametric (D)RL are essential additions. The hyperparametric DRL makes the latter model, in fact, non-linear.
+
+It is important to note that
+\begin{equation*}
+n_2(d, p) = \Bigg(d \cdot \sum_{0 \leq k \leq p-1} \binom{p-1}{k}\Bigg)^{p}
+\end{equation*}
+already approximately equals $125^5 \approx 30 \cdot 10^9$ (30 billion), for $d = 5$, $p = 5$. It might hence be wise to deploy Deep Reinforcement Learning, as is done in many video games, as opposed to ordinary Reinforcement Learning.
+
+%%A:p43%%
+
+\asterisks
+
+Next follow side-notes on the subject of Super-deep-neural crystals, as made by us, for your inspection and correction
+
+% ---------------------------------------------------------------------- notebook p.44
+% NOTEBOOK p.44: the two lines "Generalization of SDNC's to p datanodes and arbitrary interlink-diagrams."
+% stand at the top of the page, above an empty line, and end with a full stop; they are set as a heading. The
+% sign after "interlink-diagram", here and on p.45, is a small drawing: a stem that divides into four branches.
+% In the display the sign (+) of the first aggregation is preceded by "(|| =)" in brackets, as here. The rows
+% of the display are the branches of the tree: the first stands beside the dot after M_AN_A, the others below it.
+% CORRECTED: the notebook has "interliklink-diagrams" in its second line. It leaves the three brackets of the
+% first row of the display open, and one bracket in each of the other rows; they are closed here.
+\heading{GENERALIZATION OF SDNC'S TO $p$ DATA-NODES\\ AND ARBITRARY INTERLINK-DIAGRAMS}
+
+The generalization to $p$ data-nodes is not difficult. Consider an SDNC with interlink-diagram \symfanfour, and generalize this SDNC.
+\begin{align*}
+\bx_A = \sigma(\bM_{A1}\sigma(\bM_{A2} \cdots \sigma(\bM_{AN_A} \cdot\ &\chain{B_1}{} \\
+(\cat =)\ \ \oplus\ &\chain{B_2}{} \\
+\oplus\ &\ \vdots \\
+\oplus\ &\chain{B_p}{}) \cdots ))
+\end{align*}
+
+You did already perform this generalization before, without realizing it. Generalization of all other interlink-diagrams to $p$-nodes is trivial. Now consider generalization of interlink-diagrams. The interlink-diagram \symfanfour, magnified, looks as follows
+% NOTEBOOK p.44: the drawing. A tree that lies on its side, without arrows; its nodes are filled dots. The trunk
+% runs from the left through four dots, with the labels "sigma(M_A1", "sigma(M_A2" and three dots above it, then
+% three dots, then a larger dot with the label "sigma(M_AN_A". Five lines leave the larger dot to the right. The
+% first, the second and the last lead to branches with the dots of sigma(M_BkA1, sigma(M_BkA2, sigma(M_BkA3,
+% three dots, and sigma(M_BkAN_BkA, and with x_Bk at the end, for k = 1, 2 and p; the labels of the last
+% branch stand below it. The third and the fourth line are short and are followed by dots, and three dots stand
+% one above the other between the fourth line and the last branch. No label has a closing bracket.
+\begin{center}
+\begin{tikzpicture}[line cap=round, line join=round, thick, font=\footnotesize]
+  \tikzset{dot/.style={circle, fill, inner sep=1.3pt}}
+  % the trunk
+  \draw (-0.45,0) -- (2.55,0);
+  \foreach \x in {0, 0.95, 1.95, 2.55} {\node[dot] at (\x,0) {};}
+  \node[above] at (-0.05,0.06) {$\sigma(\bM_{A1}$};
+  \node[above] at (1.1,0.06) {$\sigma(\bM_{A2}$};
+  \node[above] at (1.98,0.1) {$\cdots$};
+  \node at (2.98,0) {$\cdots$};
+  \node[dot, inner sep=1.9pt] (H) at (3.4,0) {};
+  \node[above left] at (3.45,0.42) {$\sigma(\bM_{AN_A}$};
+  % the five lines that leave the hub
+  \draw (H) .. controls (3.5,1.2) and (3.85,1.95) .. (4.4,2.1);
+  \draw (H) -- (4.4,1.05);
+  \draw (H) -- (4.3,0.14);
+  \draw (H) -- (4.25,-0.68);
+  \draw (H) .. controls (3.5,-1.2) and (3.85,-1.95) .. (4.4,-2.1);
+  \node at (4.95,0.16) {$\cdots$};
+  \node at (4.9,-0.74) {$\cdots$};
+  \node at (4.4,-1.3) {$\vdots$};
+  % the branches 1, 2 and p
+  \foreach \y/\k/\pos in {2.1/1/above, 1.05/2/above, -2.1/p/below} {
+    \draw (4.4,\y) -- (7.8,\y);
+    \draw (9.75,\y) -- (11.85,\y);
+    \foreach \x in {4.4, 6.1, 7.8, 9.75, 11.85} {\node[dot] at (\x,\y) {};}
+    \node at (8.78,\y) {$\cdots$};
+    \node[\pos] at (4.7,\y) {$\sigma(\bM_{B_{\k}A1}$};
+    \node[\pos] at (6.4,\y) {$\sigma(\bM_{B_{\k}A2}$};
+    \node[\pos] at (8.1,\y) {$\sigma(\bM_{B_{\k}A3}$};
+    \node[\pos] at (10.75,\y) {$\sigma(\bM_{B_{\k}AN_{B_{\k}A}}$};
+    \node[right] at (11.95,\y) {$\bx_{B_{\k}}$};
+  }
+\end{tikzpicture}
+\end{center}
+Each node of the above graph gives the interlink-diagram the opportunity to split.
+
+% ---------------------------------------------------------------------- notebook p.45
+% NOTEBOOK p.45: "only" is written above the line. The three signs in the brackets are small drawings of
+% interlink-diagrams, as on p.29: a long stroke that rises to the right with three short strokes that descend
+% from it; a peak with a smaller peak that hangs from its right flank; and the mirror image of the latter. The
+% notebook writes "the reading of LLM" first and "the reading of LLM's" after it. It writes the paradigm with
+% the index "sol" at all four letters here, and without it at A and b on p.51.
+% CORRECTED: the notebook has "in an SDNC's does not bring falsehood". In the first display the sign of
+% equality is small and blotted.
+This do we only do at the node for $\sigma(\bM_{AN_A}$, since we tried to model the interlink-diagram \symfanfour, the other interlink-diagrams should not be difficult to construct: (\symstair, \symnest, \symnestmirror, \dots). We note that $p$ data-nodes also means $p$ interlink-trees. We may use MARL's or RL's, MARL's to link multiple SDNC's, RL's to transcrystallize a single SDNC. Now turn to the reading of LLM. We did previously write about [Cross-DL]$_{D_f}$. This is the SDNC. Now turn to the reading of LLM's for Large omni-observant model and Large Economic Model in C-Cycle-I Informatics and C-Cycle-I Finance.
+
+%%A:p45%%
+
+\asterisks
+
+Even parameter-sharing in an SDNC does not bring falsehood to the $\tilde{\bx}^{sol} = \tilde{\bA}^{sol}\tilde{\bx}^{sol} + \tilde{\bb}^{sol}$-paradigm. Consider
+\begin{equation*}
+\bx_A = \sigma(\bM_A[\sigma(\bM_{BA}\bx_B) \cat \sigma(\bM_{CA}\bx_C) \cat \sigma(\bM_{DA}\bx_D) \cat \sigma(\bM_{EA}\bx_E)])
+\end{equation*}
+and fix $\bM_{BA} \equiv \bM_{CA}$, so that
+\begin{equation*}
+\bx_A = \sigma(\bM_A[\sigma(\bM_{BA}\bx_B) \cat \sigma(\bM_{BA}\bx_C) \cat \sigma(\bM_{DA}\bx_D) \cat \sigma(\bM_{EA}\bx_E)])
+\end{equation*}
+Then,
+% ---------------------------------------------------------------------- notebook p.46
+% NOTEBOOK p.46: the notebook marks the arguments of the activations by numbers that stand on three dots: 1 for
+% the outer activation and 21, 22, 23, 24 for the four inner ones. The column in square brackets is a
+% row-concatenation, its entries one above the other.
+% CORRECTED: the notebook gives the four inner activations one and the same argument, the whole concatenation:
+% it writes ".21. = M_BA x_B || M_CA x_C || M_DA x_D || M_EA x_E" and ".24. = .23. = .22. = .21.". Each of the
+% four acts on its own part, and the four parts are set here. The notebook leaves the bracket open that it opens
+% before e_i in the first and in the second row of the column, and it closes the display of .1. with one bracket
+% too many.
+\begin{equation*}
+\dd{\bx_A}{\bM_{BA,ij}} = \sigma'(\pl{1})\,\bM_A \cdot \begin{bmatrix} \sigma'(\pl{21})\Big(\mathbf{e}_i\mathbf{e}_j^\top\bx_B + \bM_{BA}\dd{\bx_B}{\bM_{BA,ij}}\Big) \\[8pt] \sigma'(\pl{22})\Big(\mathbf{e}_i\mathbf{e}_j^\top\bx_C + \bM_{BA}\dd{\bx_C}{\bM_{BA,ij}}\Big) \\[8pt] \sigma'(\pl{23})\,\bM_{DA}\dd{\bx_D}{\bM_{BA,ij}} \\[8pt] \sigma'(\pl{24})\,\bM_{EA}\dd{\bx_E}{\bM_{BA,ij}} \end{bmatrix}
+\end{equation*}
+where
+\begin{align*}
+\pl{1} &= \bM_A[\sigma(\bM_{BA}\bx_B) \cat \sigma(\bM_{CA}\bx_C) \cat \sigma(\bM_{DA}\bx_D) \cat \sigma(\bM_{EA}\bx_E)], \\
+\pl{21} &= \bM_{BA}\bx_B, \qquad \pl{22} = \bM_{CA}\bx_C, \qquad \pl{23} = \bM_{DA}\bx_D, \qquad \pl{24} = \bM_{EA}\bx_E,
+\end{align*}
+and
+\begin{align*}
+\bx_A &= \bx_A(\bx_B, \bx_C, \bx_D, \bx_E, \tilde{\bM}), \\
+\bx_B &= \bx_B(\bx_A, \bx_C, \bx_D, \bx_E, \tilde{\bM}), \\
+\bx_C &= \bx_C(\bx_A, \bx_B, \bx_D, \bx_E, \tilde{\bM}), \\
+\bx_D &= \bx_D(\bx_A, \bx_B, \bx_C, \bx_E, \tilde{\bM}), \\
+\bx_E &= \bx_E(\bx_A, \bx_B, \bx_C, \bx_D, \tilde{\bM}),
+\end{align*}
+\begin{align*}
+\tilde{\bM} = \{&\bM_{BA}, \bM_{CA}, \bM_{DA}, \bM_{EA}, \\
+&\bM_{AB}, \bM_{CB}, \bM_{DB}, \bM_{EB}, \\
+&\bM_{AC}, \bM_{BC}, \bM_{DC}, \bM_{EC}, \\
+&\bM_{AD}, \bM_{BD}, \bM_{CD}, \bM_{ED}, \\
+&\bM_{AE}, \bM_{BE}, \bM_{CE}, \bM_{DE}\}.
+\end{align*}
+
+% ---------------------------------------------------------------------- notebook p.47
+% NOTEBOOK p.47: the drawing. The five letters A, B, C, D, E stand on a circle, A at the top and the others
+% clockwise. The circle and all the chords between the five points are drawn, and every connection carries
+% arrows in both directions. Five labels stand outside the circle, each with a line to one of its arcs: M_AE at
+% the arc between E and A, M_AB between A and B, M_BC between B and C, M_CD between C and D, and M_DE between
+% D and E. The tag (I) stands at the right. The word after "derives its" is short and not certain; it is read as
+% "hue". The notebook writes the last argument of x_A as M here, without the tilde of p.46, and the last of the
+% five letters in "are all universal approximators" is written like a small c.
+% CORRECTED: the notebook has "Parameters estimation is dependent on I", without the brackets of the tag.
+Note that the problem considered is of the smallest scale and derives its hue from the diagram
+\begin{center}
+\begin{tikzpicture}[line cap=round, semithick, >={Stealth[length=4.2pt]}, font=\small]
+  \foreach \n/\a in {A/90, B/18, C/-54, D/-126, E/162} {
+    \coordinate (\n) at (\a:1.85);
+    \node at (\a:2.2) {$\n$};
+  }
+  \foreach \u/\v in {A/B, B/C, C/D, D/E, E/A} {
+    \draw[->, shorten >=1.5pt, shorten <=1.5pt] (\u) to[bend left=33] (\v);
+    \draw[->, shorten >=1.5pt, shorten <=1.5pt] (\v) to[bend left=8] (\u);
+  }
+  \foreach \u/\v in {A/C, A/D, B/D, B/E, C/E} {
+    \draw[->, shorten >=1.5pt, shorten <=1.5pt] (\u) to[bend left=6] (\v);
+    \draw[->, shorten >=1.5pt, shorten <=1.5pt] (\v) to[bend left=6] (\u);
+  }
+  \foreach \lab/\a/\b in {AB/54/46, BC/-18/-14, CD/-90/-90, DE/-162/-166, AE/126/134} {
+    \node (l\lab) at (\b:3.35) {$\bM_{\lab}$};
+    \draw[thin] (l\lab) -- (\a:1.98);
+  }
+  \node at (5.0,-0.5) {(I)};
+\end{tikzpicture}
+\end{center}
+The latter diagram is full of weights from the collection $\tilde{\bM}$. We note that the result is the Neural Network
+\begin{equation*}
+\bar{\bx} = \mathbf{P}_1(\sigma(\mathbf{P}_2\sigma(\mathbf{P}_3\bar{\bx})))
+\end{equation*}
+and that $\bx_A = \bx_A(\bx_B, \bx_C, \bx_D, \bx_E, \bM)$ is a neural network, and so are $\bx_B$, $\bx_C$, $\bx_D$, $\bx_E$. The theory of Deep Learning hence carries over to the theory of SDNC's. One important example hereof lies in the Universal Approximation theorem, which is to say that $\bx_A$, $\bx_B$, $\bx_C$, $\bx_D$, $\bx_E$ are all universal approximators, for continuous, non-polynomial $\sigma$. Parameter estimation is dependent on (I), as it allows for full interdependency, important for the modelling of $D_f$ and [Cross-DL]$^{s}_{D_f}$.
+
+% ---------------------------------------------------------------------- notebook p.48
+% NOTEBOOK p.48: the word "The" before "however" stands in the margin. The notebook writes the collection of the
+% bias terms with the letter b and a tilde, which it also uses for the b of the paradigm, and the sign of union
+% carries a dot. The set after "s in" is a script S.
+% CORRECTED: the notebook has "The however carries over", without a noun; "theory" is supplied, from the
+% sentence "The theory of Deep Learning hence carries over" of p.47. It has "Whense".
+We note the exclusion of bias terms. The theory however carries over to the inclusion of bias terms, whence
+\begin{align*}
+\tilde{\bb} = \{&\bb_{BA}, \bb_{CA}, \bb_{DA}, \bb_{EA}, \\
+&\bb_{AB}, \bb_{CB}, \bb_{DB}, \bb_{EB}, \\
+&\bb_{AC}, \bb_{BC}, \bb_{DC}, \bb_{EC}, \\
+&\bb_{AD}, \bb_{BD}, \bb_{CD}, \bb_{ED}, \\
+&\bb_{AE}, \bb_{BE}, \bb_{CE}, \bb_{DE}\}
+\end{align*}
+and one might take the full parameter collection $\tilde{P}$ to be
+\begin{equation*}
+\tilde{P} = \tilde{\bM} \mathbin{\dot{\cup}} \tilde{\bb}.
+\end{equation*}
+
+Taking derivatives w.r.t. $\bb_{BA,ij}$, e.g. is similar to taking derivatives w.r.t. $\bM_{BA,ij}$.
+
+%%A:p47%%
+
+It might be interesting to let [Cross-DL]$^{s}_{D_f}$ vary over various $s \in \mathcal{S} \equiv$ the Universe; and thereby search for interdependent zones in the separable space of the observable and non-observable universe.
+
+%%A:p48%%
+
+The Reason for our interest in a model that in fact is a restriction of a neural network lies in the nature of interdependency, and the well-adaptedness of the model to the latter. An immense Neural Network having SDNC's as sub-model might be
+% ---------------------------------------------------------------------- notebook p.49
+% NOTEBOOK p.49: in "parameter-counts" a letter is struck out and an r is written above it. The first
+% "premonition" runs into the edge of the page and lacks its last letter. The words "Interdependent SDNC and
+% Hyperparametric DRL" stand on a line of their own, as here.
+infeasible to train due to the immense parameter-counts. For the same reason do we choose models in econometrics, and not simply throw a neural network at a problem. There is hence justification to an LLM's attention-mechanism, the SDNC's tree-structure, perhaps to a Neural Web-structure too. The structure must be based on premonition which might be on the nature of premonition.
+
+The utilization of a hyperparametric DRL that controls the hyperparameters of the SDNC is founded in the need for long-term inference, and the need thereby to avoid the model's convergence to a fixed point. The choice of depths and widths in the SDNC might otherwise, too, be arbitrary, not founded in theory. The training of the combination
+\begin{center}
+Interdependent SDNC and Hyperparametric DRL
+\end{center}
+might boil down to the training of 2 SDNC's and one policy $\pi$ for hyperparametric DRL.
+
+The interdependency structure unifies
+% ---------------------------------------------------------------------- notebook p.50
+% NOTEBOOK p.50: the notebook sets "microcosmos" between a low and a high single quotation mark, and it writes
+% "micro cosms" in two words after it. The word after "This is" is read as "one"; it may be "our". The two
+% systems have one brace at the left each. In the second system the notebook numbers the arguments of the
+% activations from 1 to 6, each number on three dots.
+% CORRECTED: at the left of the first equation the notebook seems to write x_1; x is meant. In the last
+% fraction of the page it sets the tilde on y, and not on M. The notebook has "then" with a small letter after
+% the full stop.
+the learning of multiple neural networks. This is highly desirable in the modelling of [Cross-DL]$^{s}_{D_f}$.
+
+One might be interested in Interdependency "microcosmos", and thus have multiple instances of [Cross-DL]$^{s}_{D_f}$. We might connect these microcosms through an intermittent link, or a MADRL that unifies the movement of the multiple instances of [Cross-DL]$^{s}_{D_f}$. One problem resides in the optimization of the parameters of the MADRL. This is one area of our active research. We also, still, have to yet deploy SDNC's.
+
+%%A:p50%%
+
+The validity of the parameter-estimation through implicit differentiation toward $\big\{\dd{\bx}{\bM}\big\}$ is based on the chain-rule and product-rule. Suppose
+\begin{equation*}
+\left\{\begin{aligned}
+\bx(\by, \tilde{\bM}) &= \sigma(\bM_1\sigma(\bM_2\sigma(\bM_3\by(\bx, \tilde{\bM})))) \\
+\by(\bx, \tilde{\bM}) &= \sigma(\bM_4\sigma(\bM_5\sigma(\bM_6\bx(\by, \tilde{\bM}))))
+\end{aligned}\right.
+\end{equation*}
+Now take $\dd{\bx}{\bM_7}$, with $\bM_7$ independent of $\tilde{\bM}$. Then
+\begin{equation*}
+\left\{\begin{aligned}
+\dd{\bx(\by, \tilde{\bM})}{\bM_7} &= \sigma'(\pl{1})\bM_1\sigma'(\pl{2})\bM_2\sigma'(\pl{3}) \cdot \bM_3 \cdot \dd{\by(\bx, \tilde{\bM})}{\bM_7} \\[4pt]
+\dd{\by(\bx, \tilde{\bM})}{\bM_7} &= \sigma'(\pl{4})\bM_4\sigma'(\pl{5})\bM_5\sigma'(\pl{6}) \cdot \bM_6\,\dd{\bx(\by, \tilde{\bM})}{\bM_7}
+\end{aligned}\right.
+\end{equation*}
+
+% ---------------------------------------------------------------------- notebook p.51
+% NOTEBOOK p.51: a brace stands before the first display. The "= 0" of the second display stands alone on the
+% next line, at the right. In "with b non-trivial" a few letters are struck out before "with", and a sign is
+% struck out before the last M of the paragraph.
+% CORRECTED: the notebook has "Our for x^sol = A x^sol + b" and "a parameter-matrix-(-element)".
+This system of equations results in the form of
+\begin{align*}
+&\begin{bmatrix} \dd{\bx}{\bM_7} \\[5pt] \dd{\by}{\bM_7} \end{bmatrix} = \tilde{\bA} \cdot \begin{bmatrix} \dd{\bx}{\bM_7} \\[5pt] \dd{\by}{\bM_7} \end{bmatrix} \\[4pt]
+\iff\quad &\begin{bmatrix} \dd{\bx}{\bM_7} \\[5pt] \dd{\by}{\bM_7} \end{bmatrix} - \tilde{\bA}\begin{bmatrix} \dd{\bx}{\bM_7} \\[5pt] \dd{\by}{\bM_7} \end{bmatrix} = (\bI - \tilde{\bA})\begin{bmatrix} \dd{\bx}{\bM_7} \\[5pt] \dd{\by}{\bM_7} \end{bmatrix} = \bzero \\[4pt]
+\iff\quad &\begin{bmatrix} \dd{\bx}{\bM_7} \\[5pt] \dd{\by}{\bM_7} \end{bmatrix} = \bzero.
+\end{align*}
+
+This gives an illustration on the correctness of our implicit differentiation. Our form $\tilde{\bx}^{sol} = \tilde{\bA}\tilde{\bx}^{sol} + \tilde{\bb}$, with $\tilde{\bb}$ non-trivial comes from the result of the product-rule in differentiating w.r.t. a parameter-matrix(-element) in $\tilde{\bM}$.
+
+The form $\tilde{\bx}^{sol} = \tilde{\bA}\tilde{\bx}^{sol} + \tilde{\bb}$ works for all interdependent neural networks, no matter how exotic, as long as there is a clear input-channel, and output-channel in every sub-equation in the (exotic) SDNC. Note that
+% ---------------------------------------------------------------------- notebook p.52
+% NOTEBOOK p.52: in "Supremacy" a letter or two are blotted out. Two rows of eleven asterisks stand on this page.
+% In the display the matrix M_(T_i + 1),j is written at the upper right, and an arrow leads from it to the dot
+% before x_j; it is set at the place of that dot. The large circle with k = 1 below it and T_i above it is the
+% sign of a repeated composition. The notebook begins "Through the operation" with a capital letter, after the
+% display, and the p of p_data carries a hat.
+% CORRECTED: the notebook has "the creation of model that are used to infer" and "This why Mathematical
+% Economics 1"; "is" is supplied.
+LLM's, too, are exotic.
+
+%%A:p51%%
+
+Supremacy of [Cross-DL]$^{s}_{D_f}$ should result from Deep Learning Engineering, Computer implementation, and performance monitoring. Experimentation, trial and error.
+
+\asterisks
+
+The points we made in the latter section are on the importance of structure in the creation of models that are used to infer. This is why Mathematical Economics 1 and Mathematical Economics 2 were, in fact, important BSc courses. Hence should we, again, read up on Industrial Organization and Advanced Microeconomic Theory, and Theory of Markets: Microeconomic Theory. Economic Theory is essential to econometrics.
+
+%%A:p52%%
+
+\asterisks
+
+It is possible to aggregate $\{\bx_j\}_{j \in I} \setminus \{\bx_i\}$ in
+\begin{equation*}
+\bx_i = \Big(\mathop{\bigcirc}\limits_{k=1}^{T_i}\ \sigma_{\alpha,\beta,k} \circ \bM_k\,\cdot\,\Big) \circ \Big(\bigoplus_{j \in I \setminus \{i\}} \bM_{T_i+1,j} \cdot \bx_j\Big)
+\end{equation*}
+through the operation $\oplus \equiv +$ or $\oplus \equiv \E_{\bx_j \sim \hat{p}_{data}}$. This has the same effect for the SDNC as it has the effect on LLM's; the $(\alpha, 1-\alpha)$-weighting of each element of $\{\bx_j\}_{j \in I \setminus \{i\}}$
+% ---------------------------------------------------------------------- notebook p.53
+% NOTEBOOK p.53: "can" is written above the line in "so we can superposition them". The notebook sets the title
+% of the paper between quotation marks. After "in fact works!" the next sentence begins with a small letter.
+% The last line of the page ends with "etc." and two small signs.
+% CORRECTED: the notebook has "among other reason" and "requires outputs predefined an loaded in a vocabulary".
+happens through the matrices $\{\bM_{T_i+1,j}\}_{j \in I \setminus \{i\}}$. Concatenation, however, is another aggregator. Thus, choose the proper aggregator.
+
+We need the exactly proper aggregation of $\{\bx_j\}_{j \in I \setminus \{i\}}$. Hence the tree-like structure-possibility. It is not known what tree works exactly right, so we can superposition them using a hyperparametric DRL. A tree-aggregation architecture is almost similar to an attention mechanism. We note that this section resulted from a final understanding of the aggregation operator.
+
+%%A:p53a%%
+
+The reason that $\oplus \equiv +$ in the paper "Attention is all you need" is, among other reasons, the absence of knowledge on whether Multi-head attention in fact works! The architecture in this paper requires outputs predefined and loaded in a vocabulary. This do we not require, and in fact prefer not to have, for our model should make discoveries, and give new imagery on, e.g., the infinitesimal. The architecture, however, might bring one good basis for a tree. Note, moreover, that multi-headed attention is a type of tree, and the specialization has given LLM's their success. It is hence important that we consider $\bx_i$ as a function, that is a tree of trees of tree, etc.
+
+% ---------------------------------------------------------------------- notebook p.54
+% NOTEBOOK p.54: the drawing. Four boxes stand inside one large box with rounded corners: "RMSnorm 1" and "RMS
+% Norm 2" in an upper row, "Masked group-query attention" and "Feed forward" below them. An arrow enters from the
+% left into RMSnorm 1, and a line branches from it, passes above RMSnorm 1 and ends with an arrow at a circled
+% plus. An arrow leads from RMSnorm 1 down to the attention, and one from the attention up to the circled plus.
+% From a box "Rope", which stands outside at the left, an arrow leads into the attention. An arrow leads from
+% the circled plus to RMS Norm 2, and a line branches from it, passes above RMS Norm 2 and ends with an arrow at
+% a second circled plus; an arrow leads from RMS Norm 2 down to Feed forward, and one from Feed forward up to
+% the second circled plus, from which an arrow leaves the large box to the right. In the last sentence of the
+% page "you" is struck out and "we" is written above it.
+This corresponds better to an LLM, and trees might be the properly sought-after generalization.
+
+One should aggregate the trees of trees-structure with ordinary Feed forward Neural Network to obtain the proper generalization, and have adequate back-up in ordinary deep neural networks in the development of SDNC's. We note that the deep feed-forward neural network is a generalization of
+\begin{equation*}
+\mathrm{FFN}(\bx) = \max(0, \bx\mathbf{W}_1 + \bb_1)\mathbf{W}_2 + \bb_2
+\end{equation*}
+in the direction of greater depth and arbitrary activation function.
+
+%%A:p54%%
+
+The attention-mechanism, and subsequent aggregation in the form of adding and normalization is where LLM's derive their success from. Note, also, just how deep LLM's truly are, a sub-architecture
+\begin{center}
+\begin{tikzpicture}[line cap=round, line join=round, thick, >={Stealth[length=5pt]}, font=\small,
+    box/.style={draw, rounded corners=2pt, minimum height=0.72cm, inner xsep=5pt},
+    plus/.style={draw, circle, inner sep=0.8pt}]
+  \draw[rounded corners=7pt] (0.1,-2.45) rectangle (10.95,1.45);
+  \node[box] (n1) at (2.25,0) {RMSnorm 1};
+  \node[box, align=center, minimum width=4.1cm] (att) at (3.45,-1.55) {Masked group-query\\ attention};
+  \node[plus] (p1) at (5.1,0) {$+$};
+  \node[box] (n2) at (7.5,0) {RMS Norm 2};
+  \node[box, minimum width=3.1cm] (ff) at (8.75,-1.55) {Feed forward};
+  \node[plus] (p2) at (10.0,0) {$+$};
+  \node[box, rounded corners=0pt] (rope) at (-1.1,-1.55) {Rope};
+  \draw[->] (-0.75,0) -- (n1);
+  \draw[->] (0.65,0) |- (2.25,0.95) -| (p1);
+  \draw[->] (n1) -- (n1 |- att.north);
+  \draw[->] (rope) -- (att);
+  \draw[->] (p1 |- att.north) -- (p1);
+  \draw[->] (p1) -- (n2);
+  \draw[->] (5.75,0) |- (7.5,0.95) -| (p2);
+  \draw[->] (n2) -- (n2 |- ff.north);
+  \draw[->] (p2 |- ff.north) -- (p2);
+  \draw[->] (p2) -- (11.7,0);
+\end{tikzpicture}
+\end{center}
+can be repeated 28 times, as done in Llama 3.2, with 3B parameters. This is the depth that we should imagine to need for
+% ---------------------------------------------------------------------- notebook p.55
+% NOTEBOOK p.55: a few letters are struck out before "except". In "We must find" the word "You" is struck out
+% and "We" is written above it. The sentence on parallel computing stands in square brackets.
+our models, except that model-parameter-count can go up to 1T, immense indeed. Much data is needed, and the proper architectures. For demonstration, and initiation, might we start small, and scale up from there. This is the OAGSI effort of C-Cycle-I. The architectures of small LLM's should provide hints on the smaller architectures for smaller versions of OAGSI and SDNC's.
+
+We must find an OAGSI-equivalent of the attention-mechanism. The trees-of-trees architecture is one candidate.
+
+Of course, any ordinary feed-forward might suffice as a first implementation of the sub-architectures in SDNC's. Therefore, in adding complexity to the model should we add parallelizability (in computing), stochastic process for the fixed-point of convergence, the nature of interdependence, and the nature of reality. Whether the trees-of-trees subarchitecture models the nature of reality is questionable. It does, however, allow for parallel computing (check this). [Parallel computing is a method of processing where a large, complex task is broken down into smaller pieces that are solved at the same time using multiple processors or GPU cores.]
+
+%%A:p55%%
+
+% ---------------------------------------------------------------------- notebook p.56
+% NOTEBOOK p.56: a full stop stands after "this translates to" before the chain (I). The tags (I), (II) and
+% (III) stand at the left of their chains. In the chain (III) the "(O)" is raised before AGSI. The remark "(This
+% gives Every explosion as a result of one explosion)" stands at the right of the line "(III) -> (II) -> (I).",
+% in three short lines, and "one" is written above the line. "latter" is written above the line in "our latter
+% discussion". The notebook writes "eachother" in one word, "the Large Omni-observation model" here and
+% "omni-observant model" above.
+We might want to integrate self-reinforcing improvement to our SDNC's. For a Large Economic Model this translates to
+\begin{equation*}
+\text{(I)}\qquad \mathrm{ME}_1 \to \mathrm{LEM}_1 \to \mathrm{ME}_2 \to \mathrm{LEM}_2 \to \mathrm{ME}_3 \to \mathrm{LEM}_3 \to \cdots
+\end{equation*}
+For an omni-observant model this translates to
+\begin{equation*}
+\text{(II)}\qquad \mathrm{OO}_1 \to \mathrm{LOOM}_1 \to \mathrm{OO}_2 \to \mathrm{LOOM}_2 \to \mathrm{OO}_3 \to \mathrm{LOOM}_3 \to \cdots
+\end{equation*}
+An omni-Observant model might be a Large Model on General Intelligence. We next consider the OAGSI with(out) the O.
+\begin{equation*}
+\text{(III)}\qquad \mathrm{AI}_1 \to {}^{(\mathrm{O})}\mathrm{AGSI}_1 \to \mathrm{AI}_2 \to {}^{(\mathrm{O})}\mathrm{AGSI}_2 \to \mathrm{AI}_3 \to {}^{(\mathrm{O})}\mathrm{AGSI}_3 \to \cdots
+\end{equation*}
+This undoubtedly yields intelligence explosions in any field of specialisation. Note that the AI's might also reinforce each other, with element-wise directed edges drawable as
+\begin{equation*}
+\text{(III)} \to \text{(II)} \to \text{(I)}. \qquad \text{(This gives Every explosion as a result of one explosion)}
+\end{equation*}
+It is our task, left, to formalize the above and make exact, and formulate exactly, our latter discussion.
+
+%%A:p56%%
+
+The interaction between (I), (II) and (III) is intricate. We model 4 machines: the Large Econometrics model, the Large Omni-observation model, the Large
+% ---------------------------------------------------------------------- notebook p.57
+% NOTEBOOK p.57: the four lines of the list are numbered, and the sign in their brackets is a wavy arrow.
+% The drawing. Four columns of boxes stand under the heads "(2) LOOM", "(1) LEM_1", "(3) LAGIM" and "(4)
+% LEM_2"; "(LOOM)" is written below the first head, and "(LLM)", "(LAGIM)" and "(LEM)" above the other three.
+% The rows are OO_i, E_1i, AGI_i (AI_1 in the first), E_2i and, below them, LOOM_i, LEM_1i, LAGIM_i, LEM_2i, for
+% i = 1, 2, 3; a short arrow and vertical dots follow below each column. In every cycle i the arrows are: down
+% each column, from the state to its model and from the model to the next state; a double line from OO_i that
+% arches over E_1i, of which the lower line ends at AGI_i and the upper one turns down and ends at LAGIM_i;
+% E_1i -> LOOM_i; AGI_i -> LOOM_i; AGI_i -> LEM_1i; E_1i -> LEM_2i; AGI_i -> LEM_2i; LEM_1i -> E_2i; and one
+% arrow from LEM_1i to LEM_2i that passes below LAGIM_i and is crossed out at two places. Where lines cross, the
+% notebook draws small bridges. This is the drawing from which the typed diagram of the third attempt was made;
+% the heads of the columns, the crossed arrows and the legend are not in the typed diagram.
+% CORRECTED: the notebook has "faulthy" in the legend.
+Artificial General Intelligence model, and the large Econometric Model. The four models are abbreviated as follows:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+1. & LEM$_1$ & ($\leadsto$ EASI$_1$) \\
+2. & LOOM & ($\leadsto$ OASI) \\
+3. & LAGIM & ($\leadsto$ Super Intelligence) \\
+4. & LEM$_2$ & ($\leadsto$ EASI$_2$)
+\end{tabular}
+\end{center}
+The interaction between the models reads as follows
+\begin{center}
+\begin{tikzpicture}[line cap=round, line join=round, semithick, >={Stealth[length=4.5pt]}, font=\small,
+    nd/.style={draw, thin, fill=white, rounded corners=1.5pt, minimum height=0.66cm, minimum width=1.25cm, inner sep=2.5pt}]
+  % the heads of the columns
+  \node at (0,1.6) {(2) LOOM};        \node[font=\footnotesize] at (0,1.15) {(LOOM)};
+  \node at (3.5,1.45) {(1) LEM$_1$};  \node[font=\footnotesize] at (3.5,1.9) {(LLM)};
+  \node at (7,1.45) {(3) LAGIM};      \node[font=\footnotesize] at (7,1.9) {(LAGIM)};
+  \node at (10.5,1.45) {(4) LEM$_2$}; \node[font=\footnotesize] at (10.5,1.9) {(LEM)};
+  % the boxes of the three cycles
+  \foreach \i/\y/\a in {1/0/AI, 2/-3.3/AGI, 3/-6.6/AGI} {
+    \node[nd] (OO\i)    at (0,\y)           {OO$_{\i}$};
+    \node[nd] (E1\i)    at (3.5,\y)         {E$_{1\i}$};
+    \node[nd] (AG\i)    at (7,\y)           {\a$_{\i}$};
+    \node[nd] (E2\i)    at (10.5,\y)        {E$_{2\i}$};
+    \node[nd] (LOOM\i)  at (0,{\y-1.45})    {LOOM$_{\i}$};
+    \node[nd] (LEM1\i)  at (3.5,{\y-1.45})  {LEM$_{1\i}$};
+    \node[nd] (LAGIM\i) at (7,{\y-1.45})    {LAGIM$_{\i}$};
+    \node[nd] (LEM2\i)  at (10.5,{\y-1.45}) {LEM$_{2\i}$};
+  }
+  % the arrows within a cycle
+  \foreach \i/\y in {1/0, 2/-3.3, 3/-6.6} {
+    \draw[->] (OO\i) -- (LOOM\i);
+    \draw[->] (E1\i) -- (LEM1\i);
+    \draw[->] (AG\i) -- (LAGIM\i);
+    \draw[->] (E2\i) -- (LEM2\i);
+    % the double line from OO_i that arches over E_1i
+    \draw[->] ($(OO\i.east)+(0,0.07)$) to[out=0,in=180] ($(E1\i.north)+(0,0.2)$) to[out=0,in=180] ($(AG\i.west)+(0,0.07)$);
+    \draw[->] ($(OO\i.east)+(0,0.21)$) to[out=0,in=180] ($(E1\i.north)+(0,0.4)$) to[out=0,in=90] (5.55,{\y-0.25})
+              -- (5.55,{\y-1.2}) to[out=-90,in=180] (LAGIM\i.west);
+    \draw[->] (E1\i.south west) -- (LOOM\i.north east);
+    \draw[->] ($(AG\i.south west)+(0,0.1)$) -- ($(LOOM\i.east)+(0,0.08)$);
+    \draw[->] ($(AG\i.south west)+(0.18,0)$) -- (LEM1\i.north east);
+    \draw[->] ($(E1\i.east)+(0,-0.1)$) -- ($(LEM2\i.west)+(0,0.12)$);
+    \draw[->] (AG\i.south east) -- (LEM2\i.north west);
+    \draw[->] ($(LEM1\i.east)+(0,0.12)$) -- ($(E2\i.west)+(0,-0.1)$);
+    % the crossed arrow
+    \draw[->] (LEM1\i.south east) to[out=-35,in=180] node[pos=0.5, inner sep=0pt] {$\times$} (7,{\y-2.12})
+              to[out=0,in=215] node[pos=0.5, inner sep=0pt] {$\times$} (LEM2\i.south west);
+  }
+  % from cycle to cycle
+  \foreach \a/\b in {LOOM1/OO2, LEM11/E12, LAGIM1/AG2, LEM21/E22, LOOM2/OO3, LEM12/E13, LAGIM2/AG3, LEM22/E23}
+    {\draw[->] (\a) -- (\b);}
+  \foreach \n/\x in {LOOM3/0, LEM13/3.5, LAGIM3/7, LEM23/10.5} {
+    \draw[->] (\n) -- ++(0,-0.85);
+    \node at (\x,-9.3) {$\vdots$};
+  }
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\begin{tabular}{@{}r@{\ :\ \ }l@{}}
+$\to$ & One directed direct relationship. \\
+\tikz[baseline=-0.6ex]{\draw[->, semithick, >={Stealth[length=4.5pt]}] (0,0) -- (0.75,0); \node[inner sep=0pt] at (0.3,0) {$\times$};} & faulty $\to$.
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------------- notebook p.58
+% NOTEBOOK p.58: the two drawings. In the first, three small squares with the numbers 1, 2 and 3 stand at the
+% corners of a triangle, 1 at the upper left, 2 at the upper right and 3 below; arrows lead from 1 to 2, from 2
+% to 3 and from 3 to 1. A sign of equality joins each square to its name: "(1) LLM (LEM_1)", "LOOM (2)" and
+% "LAGIM (3)". In the second, a square with the number 4 stands above the squares 1, 2 and 3, which stand in a
+% row; an arrow leads from each of the three to the square 4. Signs of equality join the square 4 to "LEM_2 (4)"
+% above it and the three squares to "(1) LLM (LEM_1)", "LOOM (2)" and "LAGIM (3)" below them. The words "-> The
+% Tetrahedron." stand at the lower right of the second drawing. In "Thus do we have" the word "you" is struck
+% out and "we" is written above it. In the last line of the list the E of "LEM" carries a tilde.
+Note that
+\begin{center}
+\begin{tikzpicture}[line cap=round, thick, font=\small, sq/.style={draw, minimum size=0.55cm, inner sep=1pt},
+    mid arrow/.style={postaction={decorate, decoration={markings, mark=at position 0.58 with {\arrow{Stealth[length=5pt]}}}}}]
+  \node[sq] (a) at (0,0) {1};
+  \node[sq] (b) at (2.8,0) {2};
+  \node[sq] (c) at (1.4,-1.3) {3};
+  \draw[mid arrow] (a) -- (b);
+  \draw[mid arrow] (b) -- (c);
+  \draw[mid arrow] (c) -- (a);
+  \node[anchor=east] at (-0.4,0) {(1) LLM (LEM$_1$) $=$};
+  \node[anchor=west] at (3.2,0) {$=$ LOOM (2)};
+  \node[rotate=90] at (1.4,-1.9) {$=$};
+  \node at (1.4,-2.35) {LAGIM (3)};
+\end{tikzpicture}
+\end{center}
+and that
+\begin{center}
+\begin{tikzpicture}[line cap=round, thick, font=\small, sq/.style={draw, minimum size=0.55cm, inner sep=1pt},
+    mid arrow/.style={postaction={decorate, decoration={markings, mark=at position 0.58 with {\arrow{Stealth[length=5pt]}}}}}]
+  \node[sq] (d) at (2.2,1.7) {4};
+  \node[sq] (a) at (0,0) {1};
+  \node[sq] (b) at (2.2,0) {2};
+  \node[sq] (c) at (4.4,0) {3};
+  \draw[mid arrow] (a) -- (d);
+  \draw[mid arrow] (b) -- (d);
+  \draw[mid arrow] (c) -- (d);
+  \node[rotate=90] at (2.2,2.3) {$=$};
+  \node at (2.2,2.75) {LEM$_2$ (4)};
+  \foreach \x in {0, 2.2, 4.4} {\node[rotate=90] at (\x,-0.6) {$=$};}
+  \node[align=center] at (0,-1.3) {(1) LLM\\ (LEM$_1$)};
+  \node[align=center] at (2.2,-1.3) {LOOM\\ (2)};
+  \node at (4.4,-1.08) {LAGIM (3)};
+  \node[anchor=west] at (5.6,-1.75) {$\to$ The Tetrahedron.};
+\end{tikzpicture}
+\end{center}
+
+It should moreover be noted that the interdependent SDNC accounts for the problem of self-fulfilling prophecies, and Feedback loops.
+
+Thus do we have 4 complex machines to construct. We must rush; there is little time. To repeat:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+1. & LEM$_1$ & (LEM, LLM) \\
+2. & LOOM & \\
+3. & LAGIM & \\
+4. & LEM$_2$ & (L$\tilde{\mathrm{E}}$M)
+\end{tabular}
+\end{center}
+Configured according to the Tetrahedron.
+
+%%A:p58%%
+
+% ---------------------------------------------------------------------- notebook p.59
+% NOTEBOOK p.59: the digits after "Opus" are read as 5.5; the notebook writes its 5 like an S, as in 125^5 on
+% p.43.
+% CORRECTED: the notebook has "All suggestion to the contrary are merely fictive".
+Use AI however much you wish. The machine that resembles OAGSI just has to work.
+
+The true utility of OAGSI stems from the contribution towards available data from whensoever and wheresoever you might find it. So it is not just humans producing language. It is nature revealing itself, and us, humans, observing and analyzing. Hence, data-collection through data-mills, any vehicle, any living being, wherever.
+
+In all likelihood, will the superintelligence not be hostile. All suggestions to the contrary are merely fictive. This is just a non-sentient ultra-intelligent machine, never lacking data, only requiring advanced technology for computation and observation.
+
+Just implement this. Use every means possible.
+
+The implications are staggering; How can Claude Code Opus 5.5 code so well? Extrapolate this to Omni-observance and all of the 4 pending constructions of superintelligence.
+
+%%A:p59%%
 
 % ====================================================================== THE FORM OF SOLUTION
 \heading{THE FORM OF SOLUTION OF ALL SUPER DEEP NEURAL CRYSTALS}
