@@ -33,7 +33,9 @@
   "notebook_125_to_5": 30517578125,
   "ratio": 9.313225746154785,
   "with_splits": 31457280,
-  "log2_with_splits": 24.90689059560852
+  "log2_with_splits": 24.90689059560852,
+  "networks": 371280,
+  "log2_networks": 18.502148077057555
  },
  "E2": {
   "trials": 300,
@@ -133,11 +135,14 @@
   "final_error": 2.7755575615628914e-17,
   "initial_error": 4.5818423000409,
   "euclid": {
-   "norm_2": 0.848528137423857,
-   "rho_abs": 1.2000000000000002,
-   "largest_delay": 2,
-   "growth_per_tick": 1.0840513638052562,
-   "without_delays_after_400": 2.927516060105194e-29
+   "c": 0.55,
+   "norm_2": 0.9526279441628827,
+   "rho": 0.9526279441628827,
+   "rho_abs": 1.0999999999999999,
+   "largest_delay": 1,
+   "steps": 400,
+   "growth_per_tick": 1.0659646009778188,
+   "without_delays_after_400": 2.844024431902744e-09
   }
  },
  "E7": {

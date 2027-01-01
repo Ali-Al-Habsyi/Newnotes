@@ -17,7 +17,8 @@ E4  The four machines: the condition of the Tetrahedron and the condition of the
 E5  Self-reinforcing improvement on a model's own data: a normal distribution that is fitted, in every cycle,
     to N draws from the fit of the cycle before.
 E6  Parallel and asynchronous computing: Fixed-point iteration of a crystal with outdated values of the other
-    data-nodes, and a linear map that contracts in the Euclidean norm and grows under delays.
+    data-nodes, and a linear crystal over three data-nodes with one entry each that contracts in the Euclidean
+    norm and grows under delays of one step.
 E7  Shared parameters and thresholds (pages 45 to 48): (I - A)^{-1} b, with the b of page 46 for a matrix
     that is shared by two interlinks and with the b of a threshold, against finite differences.
 E8  Aggregators: an attention over two branches is not a sum of functions of the branches, and an attention
@@ -75,6 +76,12 @@ e1["notebook_125_to_5"] = 125 ** 5
 e1["ratio"] = 125 ** 5 / n2(5, 5)
 e1["with_splits"] = n1(5) * (2 ** 5 - 2)
 e1["log2_with_splits"] = math.log2(n1(5) * (2 ** 5 - 2))
+# the different neural networks of five data-nodes (the count of the theorem on the count), by enumeration:
+# a set of free data-nodes that is neither empty nor everything, and for each of them a set of interlinks into it
+networks = sum(comb(5, u) * 2 ** (u * 4) for u in range(1, 5))
+assert networks == (1 + 2 ** 4) ** 5 - 1 - 2 ** 20
+e1["networks"] = networks
+e1["log2_networks"] = math.log2(networks)
 R["E1"] = e1
 
 # ---------------------------------------------------------------------------------------------------- E2
@@ -397,29 +404,34 @@ e6 = {"N": N, "kappa": kappa, "sweeps_to_1e-10": sweeps_needed, "largest_delay":
       "ticks_to_1e-10": ticks_needed, "updates_per_data_node_to_1e-10": updates_needed / N, "final_error": err,
       "initial_error": e0}
 assert ticks_needed is not None and err < 1e-10
-# a contraction in the Euclidean norm that grows under delays
-A = 0.6 * np.array([[1.0, 1.0], [-1.0, 1.0]])
-Dd = 2
-hist2 = [np.array([1.0, 0.3])]
+# a contraction in the Euclidean norm that grows under delays: three data-nodes with one entry each, none of
+# which reads itself.  Every data-node is computed in every step; the value of each other data-node may be one
+# step old, and the older or the newer one is taken, whichever makes the new value larger in absolute value.
+cc = 0.55
+A = cc * np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]])
+assert np.all(np.diag(A) == 0)
+Dd = 1
+start3 = np.array([1.0, 0.3, -0.5])
+hist2 = [start3.copy()]
 for t in range(400):
-    z = hist2[-1]
-    new = np.zeros(2)
-    for i in range(2):
-        j = 1 - i
+    new = np.zeros(3)
+    for i in range(3):
+        srcs = [j for j in range(3) if j != i]
         best = None
-        for delay in range(0, min(Dd, len(hist2) - 1) + 1):
-            val = A[i, i] * z[i] + A[i, j] * hist2[-1 - delay][j]
+        for delays in itertools.product(range(0, min(Dd, len(hist2) - 1) + 1), repeat=2):
+            val = sum(A[i, j] * hist2[-1 - dl][j] for j, dl in zip(srcs, delays))
             if best is None or abs(val) > abs(best):
                 best = val
         new[i] = best
     hist2.append(new)
 hh = np.abs(np.array(hist2)).max(axis=1)
-z = np.array([1.0, 0.3])
+z = start3.copy()
 for _ in range(400):
     z = A @ z
-e6["euclid"] = {"norm_2": float(np.linalg.norm(A, 2)), "rho_abs": rho(np.abs(A)), "largest_delay": Dd,
-                "growth_per_tick": float((hh[-1] / hh[-201]) ** (1 / 200)), "without_delays_after_400": float(np.abs(z).max())}
-assert e6["euclid"]["growth_per_tick"] > 1 and e6["euclid"]["norm_2"] < 1
+e6["euclid"] = {"c": cc, "norm_2": float(np.linalg.norm(A, 2)), "rho": rho(A), "rho_abs": rho(np.abs(A)), "largest_delay": Dd,
+                "steps": 400, "growth_per_tick": float((hh[-1] / hh[-201]) ** (1 / 200)),
+                "without_delays_after_400": float(np.abs(z).max())}
+assert e6["euclid"]["growth_per_tick"] > 1 and e6["euclid"]["norm_2"] < 1 < e6["euclid"]["rho_abs"]
 R["E6"] = e6
 
 # ---------------------------------------------------------------------------------------------------- E7

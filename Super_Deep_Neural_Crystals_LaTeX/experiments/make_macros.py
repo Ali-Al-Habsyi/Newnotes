@@ -846,6 +846,7 @@ g = PG["E1"]
 assert g["n1_5"] == 1048576 == 2 ** 20 and g["n2_5_5"] == 3276800000 == 80 ** 5 and g["base"] == 80
 assert g["notebook_125_to_5"] == 30517578125 and 9 < g["ratio"] < 10 and g["with_splits"] == 31457280
 assert abs(g["log2_with_splits"] - 24.9) < 0.01
+assert g["networks"] == 371280 and abs(g["log2_networks"] - 18.5) < 0.01     # "18.5 bits" in the text
 assert all(b["count"] == (b["d"] * 2 ** (b["p"] - 1)) ** b["p"] for b in g["brute"])
 put("PgCountCases", len(g["brute"]))
 put("PgCountLargest", max(b["count"] for b in g["brute"]))
@@ -889,7 +890,8 @@ assert g["kappa"] == 0.9 and g["share_updated_per_tick"] == 0.5 and g["final_err
 put("PgAsyncSweeps", g["sweeps_to_1e-10"]); put("PgAsyncDelay", g["largest_delay"]); put("PgAsyncTicks", g["ticks_to_1e-10"])
 put("PgAsyncUpdates", f(g["updates_per_data_node_to_1e-10"], 0))
 eu = g["euclid"]
-assert eu["largest_delay"] == 2 and abs(eu["norm_2"] - 0.6 * math.sqrt(2)) < 1e-12 and abs(eu["rho_abs"] - 1.2) < 1e-12
+assert eu["largest_delay"] == 1 and eu["c"] == 0.55 and eu["steps"] == 400
+assert abs(eu["norm_2"] - 0.55 * math.sqrt(3)) < 1e-12 and abs(eu["rho_abs"] - 1.1) < 1e-12 and abs(eu["rho"] - eu["norm_2"]) < 1e-12
 put("PgAsyncGrowth", down(eu["growth_per_tick"], 3)); put("PgAsyncFree", sci_up(eu["without_delays_after_400"]))
 g = PG["E7"]
 put("PgDerivEntries", g["entries"]); put("PgDerivErr", sci_up(max(g["err_shared"], g["err_single"], g["err_threshold"])))
