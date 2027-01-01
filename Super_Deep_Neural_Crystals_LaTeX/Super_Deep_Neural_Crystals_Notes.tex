@@ -19,10 +19,10 @@
 %     comment.
 %   * Paragraphs that start with \textbf{Answer.} and the sections after
 %     the notes (from THE FORM OF SOLUTION on) answer the open questions.
-%   * This file holds the first three of four batches of notebook pages
-%     (pages 1 to 59). Pages 1 to 20 are covered by the typed text; no
-%     typed text covers pages 21 to 59, which are set from the notebook.
-%     The last batch is to be added after them.
+%   * This file holds all four batches of notebook pages (pages 1 to 65,
+%     the whole of the notes). Pages 1 to 20 are covered by the typed
+%     text; no typed text covers pages 21 to 65, which are set from the
+%     notebook.
 %  Compile with:  pdflatex (twice).  The picture of Figure 1,
 %  star_system_attention.jpg, has to be in the same folder.
 %  The numbers of the section EXPERIMENTS are the macros \exp... below;
@@ -2506,6 +2506,297 @@ Just implement this. Use every means possible.
 The implications are staggering; How can Claude Code Opus 5.5 code so well? Extrapolate this to Omni-observance and all of the 4 pending constructions of superintelligence.
 
 \answer These paragraphs go beyond what the mathematics of this file decides, and we say what it supports. It supports the second paragraph fully: by Proposition~\ref{prop:selfimp} the accuracy of inference is bounded by what is observed, and the bound falls only with new data-nodes, so that the utility of an omni-observant model does stem from the data that are brought to it, from wherever they come. On hostility the file is silent, and a measured statement is this. A crystal computes the solution of its model equations for parameters that minimize a loss, and its agent maximizes a reward; it has no aim beside these, and in this sense the machine of the notebook, which is not sentient, is not hostile. Harm does not need hostility, however. A machine that acts, as the data-node $\mathrm{AGI}$ does in the diagram, does what its reward rewards, also where the reward was specified incompletely; and by Proposition~\ref{prop:machines} a ring of machines can fail to settle although each machine is stable by itself. The suggestions to the contrary are therefore not all fictive: those that concern the specification of the aim, and the loops among the machines and the world, are questions of engineering, and the conditions of this file, the bounds on the gains and the tests on new observations, are among the means to answer them. Why a language model codes as well as the one that the notebook names can be said in the terms of this file as well. Code is a data-node of text for which immense data exist; its test is sharp, since a program runs or fails, so that the loss says plainly what is right; the architecture is the deep stack of attention and feed-forward trees of page 54; and the model can run what it writes and read the result, which is a loop of observation. The extrapolation to omni-observance holds as far as these conditions carry over. By Theorem~\ref{thm:multi} the loss that can be attained does not rise with any kind of input that is added, and for the squared error it falls whenever the input changes the conditional expectation of what is inferred. What does not carry over by itself is the data and the test: the states of an economy or of nature have to be observed before they can be learned, which is the data-collection that the notebook calls for, and a prediction about them is tested only by the time that has to pass, and by an outcome on which the prediction itself can act.
+
+% ====================================================================== NOTEBOOK pp. 60 to 65 (the fourth batch)
+% From here to the heading THE FORM OF SOLUTION OF ALL SUPER DEEP NEURAL CRYSTALS the text is that of the notebook
+% pages 60 to 65, the last pages of the notes, which no typed text covers. The notebook numbers two successive
+% pages 64; the second of them is called "the second p.64" in the comments. The page 65 has three lines, and the
+% pages that follow it are empty. Words that the notebook underlines are set in italics.
+
+% ---------------------------------------------------------------------- notebook p.60
+% NOTEBOOK p.60: the page continues p.59 without a heading. Two rows of asterisks enclose the passage that begins
+% with a quotation mark; the first row has eleven asterisks and the second twelve. The passage has one closing
+% quotation mark, after "mimicry.", and it ends without a full stop. The name in it is hard to read; it is read
+% as "Phineas Horton" and "Dr Horton", with the capital H of "Hence" six lines above it, which is written in the
+% same way; "Welton", "Worton" and "Norton" are the other readings. The notebook does not name a source. In the
+% last lines of the page a vertical stroke separates the words "Solve Intelligence ~> solve everything else.",
+% which stand at the right in three short lines, from the two lines on x; the arrow is a wavy one.
+% CORRECTED: the notebook has "repeated several time" and "one must posses".
+Document the formalizations in this book and implement the OAGSI.
+
+The very many parameters in the OAGSI might be reason for worry. Hence, if necessary, downscale each $\bx_p = \sigma \dots \bM \dots \sigma$ to, e.g. an FFN following a MoE, repeated several times. This is but one example. See LLM's for a broader definition.
+
+We turn to various architectures for interdependence next. (LLM-inspired)
+
+%%ANSWER-P60A%%
+
+\asterisks
+
+{\emergencystretch=1.5em "Every attempt at creating artificial intelligence had only ever resulted in mimicry." Because to be truly self-aware one must possess the ability to think and feel. So, you used a scan of your own mind to complete Phineas Horton's Original AI code. It was Dr Horton's source code that was the genesis of all artificial intelligence that followed. And then you and your colleagues created life\par}
+
+\asterisks
+
+%%ANSWER-P60B%%
+
+There are levels to modelling.
+\begin{equation*}
+(\text{The modelling of})^{x}\ \text{Economics/Physics/etc.} \qquad x \in \{1, 2, 3, \dots\} = \N_{>0}.
+\end{equation*}
+$x \geq 2 \Rightarrow$ Use Neural Emulation.
+
+Solve Intelligence $\leadsto$ solve everything else.
+
+% ---------------------------------------------------------------------- notebook p.61
+% NOTEBOOK p.61: the notebook sets an arrow above x_i and above F, and two arrows above the x of the argument; they
+% are set in bold here. It writes "Large Omn-Observant Model." with "(LOOM)" on a line of its own below, and
+% "starsystem" in one word. "does" is underlined. No full stop ends the sentence before the drawing.
+% NOTEBOOK p.61: the drawing. The notebook writes square brackets in the place of boxes. An arrow enters from the
+% left into [encoded x], and an arrow leads on to ["Token embedding layer], which has an opening quotation mark and
+% no closing one. From the right end of this box a line runs down, back to the left below the first row, and down
+% again, and ends with an arrow at [RMSNorm 1], before which an opening bracket is written twice. An arrow leads
+% to [StarSystem Attention], written in two lines, and one from there to a circled plus. A line branches off
+% before [RMSNorm 1], passes above this row and comes down into the circled plus. From [RoPE], which stands at the
+% right edge of the page above this row, a curved arrow leads into the right side of [StarSystem Attention]. From
+% the circled plus a line runs down, to the left below the row and down again, and ends with an arrow at
+% [Pre RMSNorm 2]; an arrow leads to [FFN] and one from there to a second circled plus, into which a second line
+% comes straight down from the first circled plus. A frame is drawn around these two rows, and at its right stand
+% an arrow that points at it and "Nx". From the second circled plus a line leaves the frame downward, runs to the
+% left and down, and ends with an arrow at [RMS norm Final]; an arrow leads to ["Tied output layer], written in
+% three lines with an opening quotation mark only, and an arrow leaves it to the right.
+Study the interpretation of types of neural emulations. Therefore, study intelligence, study the brain.
+
+%%ANSWER-P61A%%
+
+Transcrystallization is essential.
+\begin{equation*}
+\bx_i = \mathbf{F}_\theta(\bx_{I \setminus \{i\}}), \qquad i \in I.
+\end{equation*}
+LLM $\leadsto$ Large Omni-Observant Model. (LOOM)
+
+Multimodality? LLM (MMLLM) $\leadsto$ MMLOOM
+
+Requires full symmetry in star-system as transformer.
+
+The Omni-observation. Omni-observant extension of LLM's \textit{does} work.
+\begin{center}
+\begin{tikzpicture}[line cap=round, line join=round, thick, >={Stealth[length=5pt]}, font=\small,
+    box/.style={draw, minimum height=0.72cm, inner xsep=5pt},
+    plus/.style={draw, circle, inner sep=0.8pt}]
+  % first row
+  \node[box] (enc) at (1.0,0) {encoded $\bx$};
+  \node[box] (emb) at (5.2,0) {"Token embedding layer"};
+  \draw[->] (-0.9,0) -- (enc);
+  \draw[->] (enc) -- (emb);
+  % the frame around the two rows that are repeated
+  \draw (-0.45,-4.35) rectangle (8.45,-0.95);
+  \node at (9.55,-3.55) {$\leftarrow N\times$};
+  % second row
+  \node[box] (n1) at (1.6,-1.95) {RMSNorm 1};
+  \node[box, align=center] (ssa) at (4.95,-1.95) {StarSystem\\ Attention};
+  \node[plus] (p1) at (7.7,-1.95) {$+$};
+  \node[box] (rope) at (9.9,-1.35) {RoPE};
+  \draw[->] (emb.east) -- (8.9,0) -- (8.9,-0.55) -- (-1.0,-0.55) -- (-1.0,-1.95) -- (n1);
+  \draw[->] (0.0,-1.95) -- (0.0,-1.22) -- (7.7,-1.22) -- (p1);
+  \draw[->] (n1) -- (ssa);
+  \draw[->] ([yshift=-1.5mm]ssa.east) -- ([yshift=-1.5mm]p1.west);
+  \draw[->] (rope.west) to[out=180, in=15] ([yshift=2.2mm]ssa.east);
+  % third row
+  \node[box] (n2) at (1.95,-3.6) {Pre RMSNorm 2};
+  \node[box] (ffn) at (4.95,-3.6) {FFN};
+  \node[plus] (p2) at (7.7,-3.6) {$+$};
+  \draw[->] (p1) -- (p2);
+  \draw[->] (7.7,-2.72) -- (-0.1,-2.72) -- (-0.1,-3.6) -- (n2);
+  \draw[->] (n2) -- (ffn);
+  \draw[->] (ffn) -- (p2);
+  % fourth row
+  \node[box] (nf) at (1.7,-5.45) {RMS norm Final};
+  \node[box, align=center] (tied) at (5.6,-5.45) {"Tied output layer"};
+  \draw[->] (p2) -- (7.7,-4.8) -- (-1.0,-4.8) -- (-1.0,-5.45) -- (nf);
+  \draw[->] (nf) -- (tied);
+  \draw[->] (tied) -- (8.9,-5.45);
+\end{tikzpicture}
+\end{center}
+
+%%ANSWER-P61B%%
+
+% ---------------------------------------------------------------------- notebook p.62
+% NOTEBOOK p.62: the first line begins with a small letter, after the drawing of p.61. In the first formula a
+% circled plus is blotted out between the first SSA and the bracket that follows it. In the formula of the loop
+% every x was first written with the index 0, which is blotted out, and i-1 is written below it. The words
+% "where (+) = "Add + Norm" so treat as + in differentiation." stand in three short lines at the right of
+% "return x_D". The loop is written as in a program, "for i in range(D):", and it is meant for i = 1, ..., D.
+% The sign after "interdependent derivatives in SSA" is read as an index i; it can also be read as a semicolon.
+% No full stop ends the sentence "This would give an adapted backpropagation". In the last formula of the page
+% the numbers 2 and 1 are raised, and the plus signs have no circle.
+% CORRECTED: in the formulas of this page the notebook writes "RMSProp2" and "RMSProp1", once "RMProp1", and in
+% the last formula "RMSProp" with a raised 2 and a raised 1, for the two normalizations that its drawing on p.61
+% calls RMSNorm 1 and RMSNorm 2; the line of the output has "RMSNorm". They are set as RMSNorm throughout. In the
+% last formula the notebook closes three brackets at the end of its second line, which leaves the bracket of FFN
+% open; a fourth is added.
+the derivatives read as following the functional form.
+\begin{align*}
+&\bx_1 = (\mathrm{FFN}(\mathrm{RMSNorm2}(\mathrm{SSA}(\mathrm{RMSNorm1}(\bx_0) \oplus \bx_0) \\
+&\qquad\qquad\qquad\qquad\qquad \oplus\ (\mathrm{SSA}(\mathrm{RMSNorm1}(\bx_0) \oplus \bx_0))))) \\[8pt]
+&\text{for } i \text{ in range}(D)\text{:} \\
+&\qquad \bx_i = (\mathrm{FFN}(\mathrm{RMSNorm2}(\mathrm{SSA}(\mathrm{RMSNorm1}(\bx_{i-1}) \oplus \bx_{i-1}) \\
+&\qquad\qquad\qquad\qquad\qquad\qquad \oplus\ (\mathrm{SSA}(\mathrm{RMSNorm1}(\bx_{i-1}) \oplus \bx_{i-1}))))) \\
+&\text{return } \bx_D
+\end{align*}
+where $\oplus$ = "Add + Norm" so treat as $+$ in differentiation.
+\begin{equation*}
+\text{Output} = \mathrm{TiedOutputLayer}(\mathrm{RMSNorm}(\bx_D))
+\end{equation*}
+Now take derivatives. We take interdependent derivatives in $\mathrm{SSA}_i$ and ordinary derivatives elsewhere. We need some kind of backpropagation algorithm for this. This is yet to be developed. E.g., by Claude. This would not be easy to do by hand. This would give an adapted backpropagation.
+
+%%ANSWER-P62%%
+
+Again do we note that
+\begin{align*}
+\bx_1 &= \mathrm{FFN}(\mathrm{RMSNorm}^2(\mathrm{SSA}_{\tilde{\bM}}(\mathrm{RMSNorm}^1(\bx_0) + \bx_0) \\
+&\qquad\qquad\qquad\qquad + (\mathrm{SSA}_{\tilde{\bM}}(\mathrm{RMSNorm}^1(\bx_0) + \bx_0)))) \\
+&=: F(R^2(S_{\tilde{\bM}}(R^1(\bx_0) + \bx_0) + S_{\tilde{\bM}}(R^1(\bx_0) + \bx_0)))
+\end{align*}
+% ---------------------------------------------------------------------- notebook p.63
+% NOTEBOOK p.63: the equation for x_0 stands at the right of "This gives :", on the same line. In "A loss L is
+% defined" the letter L is written above the line. The letter for what is observed is read as a capital Y, here
+% and on p.64. The last formula of the page opens a bracket after the fraction and closes one bracket only; a
+% second is added.
+% NOTEBOOK p.63: above the letter R the notebook writes one stroke in most places of these three formulas, which
+% can be read as the number 1 or as a prime, and two strokes once, in the first half of the formula for x_2. It is
+% set as R^1 where the normalization itself is meant, in the formula for x_1, and as the derivative of R^1 where
+% a derivative of x follows it as a factor. After x_1(M) and x_{i-1}(M) the notebook closes one bracket in the
+% place of two.
+% CORRECTED: in the formula for x_2 the first S has no prime in the notebook. In the second half of the formula
+% for x_i the notebook has "x_1(M)", or "x_i(M)", as the argument of the derivative of R^1, where its first half
+% has x_{i-1}(M). The notebook has "The notation "..." denote long chain-rule expression and have been
+% abbreviated" and "And SGD need the derivative".
+This gives:\hfill $\bx_0 = \bigoplus_{i=1}^{p} \tilde{\bx}_i$\hfill\mbox{}
+\begin{align*}
+\dd{\bx_1}{\tilde{\bM}} &= F'(\dots)\,R^{2\prime}(\dots)\Big[S'_{\tilde{\bM}}(R^1(\bx_0) \oplus \bx_0) \oplus S'_{\tilde{\bM}}(R^1(\bx_0) \oplus \bx_0)\Big] \\[4pt]
+\dd{\bx_2}{\tilde{\bM}} &= F'(\dots)\,R^{2\prime}(\dots)\Big[S'_{\tilde{\bM}}(\dots) \cdot \Big(R^{1\prime}(\bx_1(\tilde{\bM}))\dd{\bx_1}{\tilde{\bM}} \oplus \dd{\bx_1}{\tilde{\bM}}\Big) \\
+&\qquad\qquad\qquad\qquad \oplus\; S'_{\tilde{\bM}}(\dots) \cdot \Big(R^{1\prime}(\bx_1(\tilde{\bM}))\dd{\bx_1}{\tilde{\bM}} \oplus \dd{\bx_1}{\tilde{\bM}}\Big)\Big] \\[4pt]
+\dd{\bx_i}{\tilde{\bM}} &= F'(\dots)\,R^{2\prime}(\dots)\Big[S'_{\tilde{\bM}}(\dots)\Big(R^{1\prime}(\bx_{i-1}(\tilde{\bM}))\dd{\bx_{i-1}}{\tilde{\bM}} \oplus \dd{\bx_{i-1}}{\tilde{\bM}}\Big) \\
+&\qquad\qquad\qquad\qquad \oplus\; S'_{\tilde{\bM}}(\dots)\Big(R^{1\prime}(\bx_{i-1}(\tilde{\bM}))\dd{\bx_{i-1}}{\tilde{\bM}} \oplus \dd{\bx_{i-1}}{\tilde{\bM}}\Big)\Big]
+\end{align*}
+for $i \geq 2$. The $S'_{\tilde{\bM}}$ utilize the interdependent SDNC-supremacy. The notation "$\dots$" denotes long chain-rule expressions, which have been abbreviated for practical purposes.
+
+%%ANSWER-P63A%%
+
+A loss $L$ is defined through $\theta \mapsto L(Y, f_\theta(\bx); \theta)$. And SGD needs the derivative $\frac{\partial}{\partial \theta}(L(Y, f_\theta(\bx); \theta))$.
+
+% ---------------------------------------------------------------------- notebook p.64
+% NOTEBOOK p.64: the page number is written over. After "become more complex," the words "so does" are struck
+% out. A long dash stands at the end of the line after "interdependence", before "structure". The word before
+% "a final touch" is read as "on"; "as" is possible. The words "infininterlinks", here, and "infininterlinking",
+% on the next page, are written as one word each; they are words of the notebook. The ending of "compactified"
+% is not certain. The sign after the sum of the series is a semicolon.
+% CORRECTED: the notebook has "This concludes algorithm of backpropagation", "Note that that the optimal
+% architecture" and "; is not true that".
+We set the requirement
+\begin{equation*}
+\dd{L(Y, f_\theta(\bx); \theta)}{\theta} = G\Big(Y, f_\theta(\bx), \frac{\partial}{\partial \theta} f_\theta(\bx); \theta\Big)
+\end{equation*}
+for some $G$ defined by $L$. This is an additional regularity constraint, and it also holds for the calculation of ordinary SDNC-derivatives, which seem impossible to track otherwise.
+
+%%ANSWER-P64A%%
+
+This concludes the algorithm of backpropagation for the first version of OAGSI. Note that the optimal architecture of OAGSI had just been defined. As the inter\-de\-pen\-dence-struc\-ture becomes more complex, so does $S'_{\tilde{\bM}}$ become more complex, though we desire for parallelizability in forward and backward propagation, so choose the proper SDNC as SSA. This model mixes LLM's and Omni-observance, and perhaps requires reinforcement-learning on a final touch. The deployment of the OAGSI integrates many infininterlinks, and is highly complex, hence. Perhaps, the amount of transformers, too, might be compactified, so that we have OAGSI that scales through both machinery and model sophistication. Note that $\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$; it is not true that an infinite amount of computational steps requires
+% ---------------------------------------------------------------------- notebook, the second p.64
+% NOTEBOOK, the second p.64: this page follows the page 64 and carries the same number. "infininterlinking" is
+% divided at the end of a line the second time, as "infininter-linking". After "(Star-System Attention)" the
+% notebook has no sign. The closing quotation mark of "Attention is all you need architecture" stands after
+% "architecture". The three lines that end with that word are written smaller, beside the drawing.
+% CORRECTED: the notebook has "all derivatives all impacted".
+infinite time, and infininterlinking can give great sophistication to models used to frame the OAGSI. For now the given optimal model, integrating LLM's and SDNC's, suffices. Further sophistication comes later.
+
+%%ANSWER-P64B%%
+
+It should be noted that, in fact, all derivatives are impacted by the interdependency constraint of SSA (Star-System Attention); this do we desire. Will SGD still converge, however? The answer, hopefully, is yes. The interdependency constraint integrates infininterlinking into the model, and an approximate solution still is a solution. Note the "Attention is all you need architecture".
+
+Include the below figure through copy-pasting from "Attention is all you need".
+
+% NOTEBOOK, the second p.64: the drawing is a copy by hand of the figure of the model architecture in the paper
+% "Attention is all you need". The figure of the paper itself is not pasted in here; it is redrawn after it and
+% after the copy of the notebook. Where the two differ, the paper is followed: the notebook writes "FFN" in the
+% right column and "Feed forward" in the left one, "Output prob", "linear" and "softm" (cut off by the edge of
+% the page); it draws the lines that pass around a sub-layer for both sub-layers of the left column and for the
+% lowest sub-layer of the right column only; it leaves the two signs for the positional encoding, a wave in a
+% circle, without a label; and it writes "Nx" at the left of the left column and at the right of the right one.
+\begin{center}
+\begin{tikzpicture}[scale=0.8, transform shape, line cap=round, line join=round, thick, >={Stealth[length=5pt]}, font=\small,
+    box/.style={draw, rounded corners=2pt, minimum height=0.8cm, minimum width=3.0cm, align=center},
+    plus/.style={draw, circle, inner sep=0.8pt},
+    pe/.pic={\draw (0,0) circle (0.3); \draw[domain=-0.2:0.2, samples=30, smooth, variable=\t] plot ({\t},{0.14*sin(\t*900)});}]
+  % ------------------------------------------------ the left column
+  \node (inp) at (0,-0.35) {Inputs};
+  \node[box] (iemb) at (0,0.8) {Input Embedding};
+  \node[plus] (ip) at (0,2.0) {$+$};
+  \pic at (-1.35,2.0) {pe};
+  \node[align=center, font=\footnotesize] at (-2.75,2.0) {Positional\\ Encoding};
+  \draw (-1.05,2.0) -- (ip);
+  \draw[->] (inp) -- (iemb);
+  \draw[->] (iemb) -- (ip);
+  \draw[rounded corners=6pt] (-2.1,2.45) rectangle (1.9,7.35);
+  \node at (-2.65,4.95) {$N\times$};
+  \node[box] (imha) at (0,3.75) {Multi-Head\\ Attention};
+  \node[box, minimum height=0.6cm] (ian1) at (0,4.6) {Add \& Norm};
+  \node[box] (iff) at (0,5.95) {Feed Forward};
+  \node[box, minimum height=0.6cm] (ian2) at (0,6.75) {Add \& Norm};
+  \draw[->] (ip) -- (imha.south);
+  \draw[->] (0,3.0) -| ([xshift=-7mm]imha.south);
+  \draw[->] (0,3.0) -| ([xshift=7mm]imha.south);
+  \draw[->] (0,2.72) -- (-1.85,2.72) |- (ian1.west);
+  \draw[->] (ian1) -- (iff);
+  \draw[->] (0,5.2) -- (-1.85,5.2) |- (ian2.west);
+  % ------------------------------------------------ the right column
+  \node (outp) at (6.2,-0.35) {Outputs (shifted right)};
+  \node[box] (oemb) at (6.2,0.8) {Output Embedding};
+  \node[plus] (op) at (6.2,2.0) {$+$};
+  \pic at (7.55,2.0) {pe};
+  \node[align=center, font=\footnotesize] at (8.95,2.0) {Positional\\ Encoding};
+  \draw (7.25,2.0) -- (op);
+  \draw[->] (outp) -- (oemb);
+  \draw[->] (oemb) -- (op);
+  \draw[rounded corners=6pt] (4.3,2.45) rectangle (8.3,10.05);
+  \node at (8.85,6.5) {$N\times$};
+  \node[box] (omma) at (6.2,3.85) {Masked Multi-Head\\ Attention};
+  \node[box, minimum height=0.6cm] (oan1) at (6.2,4.75) {Add \& Norm};
+  \node[box] (omha) at (6.2,6.45) {Multi-Head\\ Attention};
+  \node[box, minimum height=0.6cm] (oan2) at (6.2,7.3) {Add \& Norm};
+  \node[box] (off) at (6.2,8.65) {Feed Forward};
+  \node[box, minimum height=0.6cm] (oan3) at (6.2,9.45) {Add \& Norm};
+  \draw[->] (op) -- (omma.south);
+  \draw[->] (6.2,3.0) -| ([xshift=-7mm]omma.south);
+  \draw[->] (6.2,3.0) -| ([xshift=7mm]omma.south);
+  \draw[->] (6.2,2.72) -- (8.05,2.72) |- (oan1.east);
+  \draw[->] (oan1.north) -- (6.2,5.4) -| ([xshift=8mm]omha.south);
+  \draw[->] (7.0,5.4) -- (8.05,5.4) |- (oan2.east);
+  \draw[->] (oan2) -- (off);
+  \draw[->] (6.2,7.9) -- (8.05,7.9) |- (oan3.east);
+  % from the left column into the right one
+  \draw[->] (ian2.north) -- (0,7.85) -- (3.1,7.85) -- (3.1,5.65) -| ([xshift=-8mm]omha.south);
+  \draw[->] (5.4,5.65) -| (omha.south);
+  % ------------------------------------------------ the output
+  \node[box] (lin) at (6.2,10.85) {Linear};
+  \node[box] (smx) at (6.2,12.05) {Softmax};
+  \node (prob) at (6.2,13.05) {Output Probabilities};
+  \draw[->] (oan3) -- (lin);
+  \draw[->] (lin) -- (smx);
+  \draw[->] (smx) -- (prob);
+\end{tikzpicture}
+\captionof{figure}{The architecture of "Attention is all you need" \cite{Vaswani}, redrawn after the figure of that paper and after the copy by hand on the second page 64 of the notebook.}\label{fig:transformer}
+\end{center}
+
+%%ANSWER-P64C%%
+
+% ---------------------------------------------------------------------- notebook p.65
+% NOTEBOOK p.65: the page has these three lines and is empty below them; it is the last page of the notes. After
+% OAGSI stands the Roman numeral I. "will" is underlined.
+Use Claude to let everything work out. This gives OAGSI I.
+
+SGD \textit{will} converge, probably.
+
+%%ANSWER-P65%%
 
 % ====================================================================== THE FORM OF SOLUTION
 \heading{THE FORM OF SOLUTION OF ALL SUPER DEEP NEURAL CRYSTALS}
