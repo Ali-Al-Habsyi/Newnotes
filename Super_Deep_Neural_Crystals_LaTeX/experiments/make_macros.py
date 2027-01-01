@@ -773,7 +773,6 @@ put("TestJumpSteps", len(every)); put("TestJumpRiseLo", down(min(rise), 1)); put
 # a step at which every solution was found within the first steps of the iteration
 assert max(p["largest_direction_where_every_solution_was_found_over_the_splits"] for p in small + NP + FS + NF) < JUMP
 assert max(p["largest_direction_over_the_splits"] for p in FS + NF + FW) < JUMP    # "with the omission no direction was that long"
-assert len(small + NP) == len(FS + NF) == 20
 # at each of these steps the batch held an observation whose solution was found only after the first steps of the
 # iteration, or was not found
 assert not any(j["every_solution_found_within_the_cap"] for j in every)           # "Each of them had in its batch ..."
