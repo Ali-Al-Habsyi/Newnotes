@@ -1,7 +1,7 @@
 # Experiments for the notes on Super Deep Neural Crystals
 
 The programs in this folder produce every number that the section EXPERIMENTS of
-`../Super_Deep_Neural_Crystals_Notes.tex` quotes. They need Python 3 with numpy, and `exp_structure.py` needs scipy as well;
+`../Super_Deep_Neural_Crystals_Notes.tex` quotes. They need Python 3 with numpy, and `exp_structure.py` and `exp_pages40to59.py` need scipy as well;
 all seeds are fixed.
 
 | program | what it does | writes | time |
@@ -13,7 +13,8 @@ all seeds are fixed.
 | `exp_untrained.py` | the criterion of the crystals of `exp_learning.py` before training, over all 30 splits | `results_untrained.json` | seconds |
 | `exp_extensions.py` | C1 to C9, for the notebook pages 21 to 39: the staircase system, which sources of a tree can interact, the first level as one neural network, the circular crystal, a recurrent crystal, the linear crystal under a normal distribution, the agent that switches between crystals, a convolutional crystal, the activation `sigma_{alpha,beta}` and universal approximation with and without thresholds | `results_extensions.json` | about half a minute |
 | `exp_test.py` | D0 to D3: the test for interdependency. The statistic for two fixed predictions with the same expected loss, for linear crystals under a normal distribution, for the example of the square, and for the crystals of `exp_learning.py`: for every bound and every run of its sweep, and for twenty runs without a bound with the small step, the crystal of ordinary NN-training against the crystal that was trained over the splits; ordinary NN-training under the bound of its best mean criterion, for the first ten of these runs, against training over the splits with the small step; with the observations whose solution Fixed-point iteration did not find left out of the direction, the twenty runs over the splits with the small step and the runs of the sweep under the bounds 4 and 8 and without a bound once more; and the twenty runs with the small step a third time, with up to 5000 steps of the iteration for the observations whose solution was not found within 500, and with the loss recorded before and after every step whose direction is longer than 16 | `results_test.json` | about 14 minutes on 4 cores |
-| `make_macros.py` | turns the seven result files into the LaTeX macros `\exp...` | standard output | at once |
+| `exp_pages40to59.py` | E1 to E9, for the notebook pages 40 to 59: the counts of page 42, alike networks, transcrystallization and prediction in the long term, the four machines and the Tetrahedron, a model that is fitted to its own data, Fixed-point iteration with outdated values, shared parameters and thresholds, the aggregators and the passage from attention to convolution, interdependent zones | `results_pages40to59.json` | about 20 seconds |
+| `make_macros.py` | turns the eight result files into the LaTeX macros `\exp...` | standard output | at once |
 
 `crystal_core.py` is the library that `exp_structure.py` and `exp_extensions.py` use, and `summary_structure.py` renders its summary.
 `run_log.txt` is the log of the run of `exp_structure.py` whose results are stored here.
@@ -48,6 +49,10 @@ python3 exp_extensions.py
 
 ```bash
 python3 exp_test.py
+```
+
+```bash
+python3 exp_pages40to59.py
 ```
 
 ```bash

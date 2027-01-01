@@ -2,8 +2,8 @@
 """Turn the numbers of the experiments into LaTeX macros.
 
 Reads results_structure.json, results_learning.json, results_two_node.json, results_count.json,
-results_untrained.json, results_extensions.json and results_test.json (next to this file) and
-prints one \\newcommand per number that the document quotes.  Usage:  python3 make_macros.py > macros.tex
+results_untrained.json, results_extensions.json, results_test.json and results_pages40to59.json (next to this
+file) and prints one \\newcommand per number that the document quotes.  Usage:  python3 make_macros.py > macros.tex
 """
 import json, math, os, sys
 import numpy as np
@@ -16,6 +16,7 @@ C = json.load(open(os.path.join(HERE, "results_count.json")))
 U0 = json.load(open(os.path.join(HERE, "results_untrained.json")))
 X = json.load(open(os.path.join(HERE, "results_extensions.json")))
 TT = json.load(open(os.path.join(HERE, "results_test.json")))
+PG = json.load(open(os.path.join(HERE, "results_pages40to59.json")))
 out = []
 
 
@@ -839,6 +840,70 @@ assert all(abs(p["statistic_one_split"]) < abs(p["statistic"]) for p in rest)
 put("TestPairs", len(allp)); put("TestOneSame", len(rest))
 put("TestOneSmall", sum(abs(p["statistic_one_split"]) < Z95 for p in rest))
 put("TestOneFlip", f(flip[0]["statistic_one_split"], 1)); put("TestOneFlipB", neg(f(flip[1]["statistic_one_split"], 1)))
+
+# ------------------------------------------------------------------ the notebook pages 40 to 59
+g = PG["E1"]
+assert g["n1_5"] == 1048576 == 2 ** 20 and g["n2_5_5"] == 3276800000 == 80 ** 5 and g["base"] == 80
+assert g["notebook_125_to_5"] == 30517578125 and 9 < g["ratio"] < 10 and g["with_splits"] == 31457280
+assert abs(g["log2_with_splits"] - 24.9) < 0.01
+assert all(b["count"] == (b["d"] * 2 ** (b["p"] - 1)) ** b["p"] for b in g["brute"])
+put("PgCountCases", len(g["brute"]))
+put("PgCountLargest", max(b["count"] for b in g["brute"]))
+g = PG["E2"]
+put("PgAlikeTrials", g["trials"])
+put("PgAlikeErr", sci_up(max(g["a_beta"], g["a_loss"], g["b_beta"], g["b_excess"])))
+assert g["c_difference_of_shared"] < 1e-12 and abs(g["c_beta_k"]) > 0.1
+put("PgAlikeDTrials", g["d_trials"]); put("PgAlikeDRatio", up(g["d_max_ratio"], 2))
+g = PG["E3"]
+assert g["to_zero"] + g["to_one"] == g["starts"]
+put("PgLongStarts", g["starts"]); put("PgLongZero", g["to_zero"]); put("PgLongOne", g["to_one"])
+put("PgLongCycle", sci_up(g["cycle_max_deviation"]))
+put("PgLongN", g["random_n"]); put("PgLongMean", f(g["random_mean"], 3)); put("PgLongVar", f(g["random_var"], 4))
+put("PgLongKs", up(g["random_ks"], 3))
+assert abs(g["random_mean"] - 0.5) < 0.005 and abs(g["random_var"] - 1 / 12) < 0.001
+put("PgLongBoundTrials", g["bound_trials"]); put("PgLongBoundA", up(g["bound_a_max_ratio"], 2)); put("PgLongBoundB", up(g["bound_b_max_ratio"], 2))
+g = PG["E4"]
+assert g["mismatches_tetrahedron"] == 0 == g["mismatches_diagram"] and g["near_one"] == 0
+put("PgMachTrials", g["trials"])
+assert [r_["g"] for r_ in g["ring"]] == [0.4, 0.6]
+assert all(abs(r_["rho"] - (0.5 + r_["g"])) < 1e-9 and abs(r_["growth_per_cycle"] - r_["rho"]) < 1e-9 for r_ in g["ring"])
+put("PgMachRingLo", f(g["ring"][0]["growth_per_cycle"], 2)); put("PgMachRingHi", f(g["ring"][1]["growth_per_cycle"], 2))
+cs = g["cascade"]
+assert (cs["a1"], cs["a2"], cs["a3"], cs["g23"], cs["g12"]) == (0.7, 0.5, 1.2, 0.3, 0.4)
+assert abs(cs["ratio_2_to_3"] - cs["limit_2_to_3"]) < 1e-9 and abs(cs["ratio_1_to_2"] - cs["limit_1_to_2"]) < 1e-9
+put("PgMachCascadeA", f(cs["ratio_2_to_3"], 4)); put("PgMachCascadeB", f(cs["ratio_1_to_2"], 4))
+nl = g["nonlinear"]
+assert nl["spread_of_final_states"] == 0.0 and nl["largest_link_gain"] == 3.0
+put("PgMachNonRho", up(nl["rho"], 2)); put("PgMachNonRow", f(nl["largest_row_sum"], 1)); put("PgMachNonStarts", nl["starts"])
+g = PG["E5"]
+assert [c_["N"] for c_ in g] == [10, 100] and all(c_["cycles"] == 200 for c_ in g)
+for c_, nm in zip(g, ("Ten", "Hundred")):
+    assert abs(c_["mean_log_step"] - c_["theory_log_step"]) < 0.001
+    put("PgCol" + nm + "Chains", c_["chains"])
+    put("PgCol" + nm + "Step", f(-c_["mean_log_step"], 4)); put("PgCol" + nm + "Theory", f(-c_["theory_log_step"], 4))
+put("PgColTenMedian", sci(g[0]["median_final_variance"])); put("PgColTenShare", f(100 * g[0]["share_below_1e-6"], 0))
+put("PgColHundredMedian", f(g[1]["median_final_variance"], 2)); put("PgColHundredShare", f(100 * g[1]["share_below_start"], 0))
+assert g[0]["share_below_start"] == 1.0
+g = PG["E6"]
+assert g["kappa"] == 0.9 and g["share_updated_per_tick"] == 0.5 and g["final_error"] < 1e-12
+put("PgAsyncSweeps", g["sweeps_to_1e-10"]); put("PgAsyncDelay", g["largest_delay"]); put("PgAsyncTicks", g["ticks_to_1e-10"])
+put("PgAsyncUpdates", f(g["updates_per_data_node_to_1e-10"], 0))
+eu = g["euclid"]
+assert eu["largest_delay"] == 2 and abs(eu["norm_2"] - 0.6 * math.sqrt(2)) < 1e-12 and abs(eu["rho_abs"] - 1.2) < 1e-12
+put("PgAsyncGrowth", down(eu["growth_per_tick"], 3)); put("PgAsyncFree", sci_up(eu["without_delays_after_400"]))
+g = PG["E7"]
+put("PgDerivEntries", g["entries"]); put("PgDerivErr", sci_up(max(g["err_shared"], g["err_single"], g["err_threshold"])))
+put("PgDerivSize", f(g["largest_derivative"], 3))
+g = PG["E8"]
+assert [d_["beta"] for d_ in g["defect"]] == [0.0, 0.5, 1.0, 4.0] and g["defect"][0]["defect"] == 0.0 and g["beta_0_distance_to_mean"] == 0.0
+put("PgAttHalf", f(-g["defect"][1]["defect"], 3)); put("PgAttOne", f(-g["defect"][2]["defect"], 3)); put("PgAttFour", f(-g["defect"][3]["defect"], 3))
+put("PgAttMax", sci_up(g["beta_200_distance_to_max"]))
+assert [c_["alpha"] for c_ in g["conv"]] == [1.0, 2.0, 4.0, 8.0, 16.0]
+put("PgConvOne", f(g["conv"][0]["max_error"], 2)); put("PgConvFour", f(g["conv"][2]["max_error"], 2))
+put("PgConvEight", sci(g["conv"][3]["max_error"])); put("PgConvSixteen", sci(g["conv"][4]["max_error"]))
+g = PG["E9"]
+assert g["not_zero_without_path"] == 0 == g["zero_with_path"] and sum(g["number_of_zones_with_a_cycle"].values()) == g["trials"]
+put("PgZonesTrials", g["trials"]); put("PgZonesN", g["N"]); put("PgZonesCyclic", g["trials"] - g["number_of_zones_with_a_cycle"]["0"])
 
 names = [o.split("{")[1] for o in out]
 assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]

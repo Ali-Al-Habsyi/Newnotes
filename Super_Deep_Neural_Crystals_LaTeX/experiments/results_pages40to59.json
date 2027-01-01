@@ -1,0 +1,209 @@
+{
+ "E1": {
+  "brute": [
+   {
+    "p": 2,
+    "d": 1,
+    "count": 4
+   },
+   {
+    "p": 3,
+    "d": 1,
+    "count": 64
+   },
+   {
+    "p": 3,
+    "d": 2,
+    "count": 512
+   },
+   {
+    "p": 4,
+    "d": 1,
+    "count": 4096
+   },
+   {
+    "p": 2,
+    "d": 3,
+    "count": 36
+   }
+  ],
+  "n1_5": 1048576,
+  "n2_5_5": 3276800000,
+  "base": 80,
+  "notebook_125_to_5": 30517578125,
+  "ratio": 9.313225746154785,
+  "with_splits": 31457280,
+  "log2_with_splits": 24.90689059560852
+ },
+ "E2": {
+  "trials": 300,
+  "a_beta": 1.3100631690576847e-14,
+  "a_loss": 2.042810365310288e-14,
+  "b_beta": 1.509903313490213e-14,
+  "b_excess": 3.019806626980426e-14,
+  "c_difference_of_shared": 0.0,
+  "c_beta_k": 0.2845697649737428,
+  "d_trials": 200,
+  "d_max_ratio": 0.0582206922621385,
+  "d_mean_ratio": 0.018533983442993604
+ },
+ "E3": {
+  "starts": 1201,
+  "to_zero": 600,
+  "to_one": 601,
+  "cycle_max_deviation": 1.1102230246251565e-16,
+  "random_n": 400000,
+  "random_mean": 0.5008717262829246,
+  "random_var": 0.08323125887887389,
+  "random_ks": 0.001991832863448423,
+  "bound_a_max_ratio": 0.544995799348591,
+  "bound_b_max_ratio": 0.4978112826540949,
+  "bound_trials": 50
+ },
+ "E4": {
+  "trials": 20000,
+  "mismatches_tetrahedron": 0,
+  "mismatches_diagram": 0,
+  "near_one": 0,
+  "ring": [
+   {
+    "g": 0.4,
+    "rho": 0.9,
+    "growth_per_cycle": 0.9
+   },
+   {
+    "g": 0.6,
+    "rho": 1.1000000000000012,
+    "growth_per_cycle": 1.1
+   }
+  ],
+  "cascade": {
+   "a1": 0.7,
+   "a2": 0.5,
+   "a3": 1.2,
+   "g23": 0.3,
+   "g12": 0.4,
+   "ratio_2_to_3": 0.4285714285714286,
+   "limit_2_to_3": 0.4285714285714286,
+   "ratio_1_to_2": 0.8000000000000002,
+   "limit_1_to_2": 0.8
+  },
+  "nonlinear": {
+   "rho": 0.9694329500821712,
+   "largest_row_sum": 9.5,
+   "largest_link_gain": 3.0,
+   "starts": 50,
+   "spread_of_final_states": 0.0
+  }
+ },
+ "E5": [
+  {
+   "N": 10,
+   "cycles": 200,
+   "chains": 4000,
+   "mean_log_step": -0.11553426859336872,
+   "theory_log_step": -0.11520647041674525,
+   "minus_one_over_N_minus_1": -0.1111111111111111,
+   "median_final_variance": 9.135733417806325e-11,
+   "share_below_1e-6": 0.901,
+   "share_below_start": 1.0,
+   "sd_of_final_mean": 2.5347589197802263
+  },
+  {
+   "N": 100,
+   "cycles": 200,
+   "chains": 2000,
+   "mean_log_step": -0.010328703068566364,
+   "theory_log_step": -0.010135018848272725,
+   "minus_one_over_N_minus_1": -0.010101010101010102,
+   "median_final_variance": 0.12765945540650858,
+   "share_below_1e-6": 0.0,
+   "share_below_start": 0.8495,
+   "sd_of_final_mean": 1.401108392188113
+  }
+ ],
+ "E6": {
+  "N": 5,
+  "kappa": 0.9,
+  "sweeps_to_1e-10": 11,
+  "largest_delay": 20,
+  "share_updated_per_tick": 0.5,
+  "ticks_to_1e-10": 159,
+  "updates_per_data_node_to_1e-10": 77.2,
+  "final_error": 2.7755575615628914e-17,
+  "initial_error": 4.5818423000409,
+  "euclid": {
+   "norm_2": 0.848528137423857,
+   "rho_abs": 1.2000000000000002,
+   "largest_delay": 2,
+   "growth_per_tick": 1.0840513638052562,
+   "without_delays_after_400": 2.927516060105194e-29
+  }
+ },
+ "E7": {
+  "N": 5,
+  "kappa": 0.8,
+  "rho_AUU": 0.1032377671971253,
+  "entries": 6,
+  "err_shared": 1.8817124074199665e-11,
+  "err_single": 4.492035237703418e-11,
+  "err_threshold": 1.678096550605801e-11,
+  "largest_derivative": 0.04125809110328005
+ },
+ "E8": {
+  "defect": [
+   {
+    "beta": 0.0,
+    "defect": 0.0
+   },
+   {
+    "beta": 0.5,
+    "defect": -0.9242343145200196
+   },
+   {
+    "beta": 1.0,
+    "defect": -1.5231883119115295
+   },
+   {
+    "beta": 4.0,
+    "defect": -1.9986585994781343
+   }
+  ],
+  "beta_200_distance_to_max": 0.0011920292202212135,
+  "beta_0_distance_to_mean": 0.0,
+  "conv": [
+   {
+    "alpha": 1.0,
+    "max_error": 1.9508995138819412
+   },
+   {
+    "alpha": 2.0,
+    "max_error": 0.9548022009640533
+   },
+   {
+    "alpha": 4.0,
+    "max_error": 0.1580800253125858
+   },
+   {
+    "alpha": 8.0,
+    "max_error": 0.002999366181598795
+   },
+   {
+    "alpha": 16.0,
+    "max_error": 1.0068501028470678e-06
+   }
+  ]
+ },
+ "E9": {
+  "trials": 2000,
+  "N": 8,
+  "not_zero_without_path": 0,
+  "zero_with_path": 0,
+  "number_of_zones_with_a_cycle": {
+   "0": 319,
+   "1": 1459,
+   "2": 213,
+   "3": 9
+  }
+ }
+}
