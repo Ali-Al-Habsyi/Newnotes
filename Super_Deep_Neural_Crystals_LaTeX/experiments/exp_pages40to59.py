@@ -54,21 +54,32 @@ def n2(d, p):
 
 
 def brute(p, d):
-    """every variable: a set of the other variables that affect it, and one of d depths"""
-    per_variable = 0
-    for r in range(p):
-        per_variable += sum(1 for _ in itertools.combinations(range(p - 1), r))
-    count = 0
-    for _ in itertools.product(range(per_variable * d), repeat=p):
-        count += 1
-    return count
+    """All cases, built one by one as objects: for every variable the set of the other variables that affect it
+    and one of d depths.  Returns the number of different cases and the number of different diagrams of
+    interlinks among them (a diagram is the matrix that has a 1 where the variable j affects the variable i)."""
+    per_variable = []
+    for i in range(p):
+        others = [j for j in range(p) if j != i]
+        choices = []
+        for r in range(p):
+            for affecting in itertools.combinations(others, r):
+                for depth in range(1, d + 1):
+                    choices.append((frozenset(affecting), depth))
+        per_variable.append(choices)
+    cases = set()
+    diagrams = set()
+    for case in itertools.product(*per_variable):
+        cases.add(case)
+        diagrams.add(tuple(tuple(1 if j in case[i][0] else 0 for j in range(p)) for i in range(p)))
+    assert all(diagram[i][i] == 0 for diagram in diagrams for i in range(p))
+    return len(cases), len(diagrams)
 
 
 e1 = {"brute": []}
 for p, d in ((2, 1), (3, 1), (3, 2), (4, 1), (2, 3)):
-    b = brute(p, d)
-    assert b == n2(d, p) and n2(1, p) == n1(p) == 2 ** (p * (p - 1))
-    e1["brute"].append({"p": p, "d": d, "count": b})
+    b, diagrams = brute(p, d)
+    assert b == n2(d, p) and diagrams == n1(p) == 2 ** (p * (p - 1)) and n2(1, p) == n1(p)
+    e1["brute"].append({"p": p, "d": d, "count": b, "diagrams": diagrams})
 e1["n1_5"] = n1(5)
 e1["n2_5_5"] = n2(5, 5)
 e1["base"] = 5 * sum(comb(4, k) for k in range(5))
@@ -306,8 +317,9 @@ a1, a2, a3, g23, g12 = 0.7, 0.5, 1.2, 0.3, 0.4
 s1, s2, s3 = 1.0, 1.0, 1.0
 for _ in range(300):
     s1, s2, s3 = a1 * s1 + g12 * s2, a2 * s2 + g23 * s3, a3 * s3
+assert min(s1, s2, s3) > 1e20          # all three states have grown, from the start (1, 1, 1)
 e4["cascade"] = {"a1": a1, "a2": a2, "a3": a3, "g23": g23, "g12": g12, "ratio_2_to_3": s2 / s3, "limit_2_to_3": g23 / (a3 - a2),
-                 "ratio_1_to_2": s1 / s2, "limit_1_to_2": g12 / (a3 - a1)}
+                 "ratio_1_to_2": s1 / s2, "limit_1_to_2": g12 / (a3 - a1), "cycles": 300, "states_after": [s1, s2, s3]}
 # four machines that are not linear, in the Tetrahedron, with gains above 1 on links
 H = np.array([[0.3, 0.0, 0.3, 0.0], [2.0, 0.3, 0.0, 0.0], [0.0, 0.5, 0.3, 0.0], [3.0, 3.0, 3.0, 0.5]])
 dim = 3

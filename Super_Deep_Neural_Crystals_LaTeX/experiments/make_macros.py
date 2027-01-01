@@ -847,7 +847,7 @@ assert g["n1_5"] == 1048576 == 2 ** 20 and g["n2_5_5"] == 3276800000 == 80 ** 5 
 assert g["notebook_125_to_5"] == 30517578125 and 9 < g["ratio"] < 10 and g["with_splits"] == 31457280
 assert abs(g["log2_with_splits"] - 24.9) < 0.01
 assert g["networks"] == 371280 and abs(g["log2_networks"] - 18.5) < 0.01     # "18.5 bits" in the text
-assert all(b["count"] == (b["d"] * 2 ** (b["p"] - 1)) ** b["p"] for b in g["brute"])
+assert all(b["count"] == (b["d"] * 2 ** (b["p"] - 1)) ** b["p"] and b["diagrams"] == 2 ** (b["p"] * (b["p"] - 1)) for b in g["brute"])
 put("PgCountCases", len(g["brute"]))
 put("PgCountLargest", max(b["count"] for b in g["brute"]))
 g = PG["E2"]
@@ -872,6 +872,7 @@ put("PgMachRingLo", f(g["ring"][0]["growth_per_cycle"], 2)); put("PgMachRingHi",
 cs = g["cascade"]
 assert (cs["a1"], cs["a2"], cs["a3"], cs["g23"], cs["g12"]) == (0.7, 0.5, 1.2, 0.3, 0.4)
 assert abs(cs["ratio_2_to_3"] - cs["limit_2_to_3"]) < 1e-9 and abs(cs["ratio_1_to_2"] - cs["limit_1_to_2"]) < 1e-9
+assert cs["cycles"] == 300 and min(cs["states_after"]) > 1e20          # "exceed 10^20 after 300 cycles" in the text
 put("PgMachCascadeA", f(cs["ratio_2_to_3"], 4)); put("PgMachCascadeB", f(cs["ratio_1_to_2"], 4))
 nl = g["nonlinear"]
 assert nl["spread_of_final_states"] == 0.0 and nl["largest_link_gain"] == 3.0
@@ -892,7 +893,7 @@ put("PgAsyncUpdates", f(g["updates_per_data_node_to_1e-10"], 0))
 eu = g["euclid"]
 assert eu["largest_delay"] == 1 and eu["c"] == 0.55 and eu["steps"] == 400
 assert abs(eu["norm_2"] - 0.55 * math.sqrt(3)) < 1e-12 and abs(eu["rho_abs"] - 1.1) < 1e-12 and abs(eu["rho"] - eu["norm_2"]) < 1e-12
-put("PgAsyncGrowth", down(eu["growth_per_tick"], 3)); put("PgAsyncFree", sci_up(eu["without_delays_after_400"]))
+put("PgAsyncGrowth", f(eu["growth_per_tick"], 3)); put("PgAsyncFree", sci_up(eu["without_delays_after_400"]))
 g = PG["E7"]
 put("PgDerivEntries", g["entries"]); put("PgDerivErr", sci_up(max(g["err_shared"], g["err_single"], g["err_threshold"])))
 put("PgDerivSize", f(g["largest_derivative"], 3))
@@ -901,8 +902,9 @@ assert [d_["beta"] for d_ in g["defect"]] == [0.0, 0.5, 1.0, 4.0] and g["defect"
 put("PgAttHalf", f(-g["defect"][1]["defect"], 3)); put("PgAttOne", f(-g["defect"][2]["defect"], 3)); put("PgAttFour", f(-g["defect"][3]["defect"], 3))
 put("PgAttMax", sci_up(g["beta_200_distance_to_max"]))
 assert [c_["alpha"] for c_ in g["conv"]] == [1.0, 2.0, 4.0, 8.0, 16.0]
-put("PgConvOne", f(g["conv"][0]["max_error"], 2)); put("PgConvFour", f(g["conv"][2]["max_error"], 2))
-put("PgConvEight", sci(g["conv"][3]["max_error"])); put("PgConvSixteen", sci(g["conv"][4]["max_error"]))
+# "at most": rounded up
+put("PgConvOne", up(g["conv"][0]["max_error"], 2)); put("PgConvFour", up(g["conv"][2]["max_error"], 2))
+put("PgConvEight", sci_up(g["conv"][3]["max_error"])); put("PgConvSixteen", sci_up(g["conv"][4]["max_error"]))
 g = PG["E9"]
 assert g["not_zero_without_path"] == 0 == g["zero_with_path"] and sum(g["number_of_zones_with_a_cycle"].values()) == g["trials"]
 put("PgZonesTrials", g["trials"]); put("PgZonesN", g["N"]); put("PgZonesCyclic", g["trials"] - g["number_of_zones_with_a_cycle"]["0"])
