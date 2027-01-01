@@ -45,7 +45,8 @@ D3  The crystals of exp_learning.py: for every bound and every seed of the sweep
     and of the steps at which every solution was found refer to the 5000 steps; the solutions that were not found
     within the first 500 steps are counted under keys of their own ("within_the_cap"). For these runs the loss on
     the evaluation observations is also computed before and after every step whose direction has a norm above 16,
-    which is more than any direction of the runs as first computed had at a step at which every solution was found
+    which is more than any direction of the runs with the small step, as first computed and with the omission, had
+    at a step at which every solution was found
     ("long_directions": the step, the steps of training that followed it, the norm, the two losses, and whether
     every solution of the batch was found, within the 5000 steps and within the first 500).
 

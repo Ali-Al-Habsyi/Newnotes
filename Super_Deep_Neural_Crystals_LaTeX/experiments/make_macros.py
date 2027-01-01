@@ -772,6 +772,8 @@ put("TestJumpSteps", len(every)); put("TestJumpRiseLo", down(min(rise), 1)); put
 # JUMP is more than any direction of the twenty runs as first computed, and of the twenty runs with the omission, had at
 # a step at which every solution was found within the first steps of the iteration
 assert max(p["largest_direction_where_every_solution_was_found_over_the_splits"] for p in small + NP + FS + NF) < JUMP
+assert max(p["largest_direction_over_the_splits"] for p in FS + NF + FW) < JUMP    # "with the omission no direction was that long"
+assert len(small + NP) == len(FS + NF) == 20
 # at each of these steps the batch held an observation whose solution was found only after the first steps of the
 # iteration, or was not found
 assert not any(j["every_solution_found_within_the_cap"] for j in every)           # "Each of them had in its batch ..."
@@ -780,6 +782,7 @@ assert sum(not j["every_solution_found"] for j in every) <= 1                   
 jb = max(long_steps(mbad[0]), key=lambda j: j["norm"])
 assert jb["norm"] == mbad[0]["largest_direction_over_the_splits"] and jb["every_solution_found"]
 assert jb["steps_of_training_that_followed"] < last and jb[LA] > 1.5 * jb[LB]
+assert jb["step"] == max(j["step"] for j in long_steps(mbad[0]))                  # "the last such step" of that run
 put("TestNewMoreBadLeft", jb["steps_of_training_that_followed"])
 put("TestNewMoreBadJumpBefore", f(jb[LB], 2)); put("TestNewMoreBadJumpAfter", f(jb[LA], 2))
 assert los[-1] > 1.1 * jb[LB] and float(f(los[-1], 2)) < float(f(jb[LA], 2))     # at the end between the two
